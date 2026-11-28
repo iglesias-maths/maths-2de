@@ -210,6 +210,7 @@ table{border-collapse:collapse}
 @keyframes flashr{0%,100%{background:var(--card)}30%{background:var(--redsoft)}}
 .bossend{position:relative;width:160px;margin:10px auto 0}.bossend .bsvg{width:160px}.bossend.won .bsvg{filter:grayscale(.6);transform:rotate(-8deg)}.bossend .crown{position:absolute;width:64px;height:48px;right:-18px;top:-14px;transform:rotate(14deg)}
 @media (prefers-reduced-motion:reduce){.bosshud.hit .bsvg,.bosshud.strike{animation:none}}
+.ovl{text-decoration:overline}
 @media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.actions{grid-template-columns:minmax(0,1fr)}.opts{grid-template-columns:minmax(0,1fr)}.ring{width:88px;height:88px}.ring b{font-size:32px}.ring small{bottom:11px}.player{padding:14px}.inrow{flex-direction:column}.go{min-height:48px}}
 </style>
@@ -274,10 +275,61 @@ const tabF=(roots,rows,lab)=>{const n=roots.length;let h='<table class="sgn"><tr
  rows.forEach(([lab,fn,forb])=>{h+=`<tr><td>${lab}</td><td></td>`;for(let i=0;i<=n;i++){h+=`<td>${fn(smp(i))>0?'+':'−'}</td>`;if(i<n){const r=roots[i];h+=`<td>${forb&&forb(r)?'‖':Math.abs(fn(r))<1e-9?'0':''}</td>`}}h+='<td></td></tr>'});return h+'</table>'};
 const tri=(ab,ac,bc,ang)=>`<svg viewBox="0 0 300 210" class="tri" role="img" aria-label="Triangle ABC rectangle en A"><polygon points="50,170 260,170 50,40" class="tf"/><path d="M50 152H68V170" fill="none" stroke="currentColor" stroke-width="2"/>${ang?`<path d="M222 170A38 38 0 0 1 228 150" fill="none" stroke="var(--red)" stroke-width="3"/><text x="214" y="162" text-anchor="end" class="ang">${ang}</text>`:''}<text x="30" y="192">A</text><text x="266" y="192">B</text><text x="34" y="36">C</text>${ab?`<text x="155" y="197" text-anchor="middle" class="lb">${ab}</text>`:''}${ac?`<text x="42" y="110" text-anchor="end" class="lb">${ac}</text>`:''}${bc?`<text x="164" y="96" class="lb">${bc}</text>`:''}</svg>`;
 
+const ens133=()=>{const K=P([[1,10,'a','p+1',10,1],[1,2,'5a','p+1',5,1],[1,4,'25a','p+2',25,2],[1,5,'2a','p+1',2,1],[1,20,'5a','p+2',5,2],[1,25,'4a','p+2',4,2],[3,4,'75a','p+2',25,2],[3,5,'6a','p+1',2,1]]),[n,d,num,ex,m,e]=K,X=box('a','10<sup>p</sup>'),g=box(num,`10<sup>${ex}</sup>`);
+ const bads=[box('a',`10<sup>${ex}</sup>`),box(num,'10<sup>p</sup>'),box(`${n===1?'':n}a`,`10<sup>p+${e+1}</sup>`),box(`${d}a`,`10<sup>${ex}</sup>`)].filter(x=>x!==g);
+ return {q:`x = ${X} est un nombre décimal (a ∈ ℤ, p ∈ ℕ). Écrire ${fx(n,d)} × x sous la forme ${box('k','10<sup>n</sup>')}.`,...qcm(g,bads),hint:`Multiplie le numérateur et le dénominateur par ${m} pour faire apparaître une puissance de 10 au dénominateur.`,sol:`${fx(n,d)} × ${X} = ${box(n===1?'a':n+'a',d+' × 10<sup>p</sup>')} = ${box((n===1?'a':n+'a')+' × '+m,d+' × '+m+' × 10<sup>p</sup>')} = ${box(num,'10<sup>'+e+'</sup> × 10<sup>p</sup>')} = ${g}. Comme ${num} ∈ ℤ et ${ex} ∈ ℕ, c’est encore un nombre décimal.`}};
+const ens135=()=>{const [n,d]=P([[1,9],[1,3],[2,3],[2,9],[4,9],[5,9]]),N=n===1?'10<sup>p</sup>':n+' × 10<sup>p</sup>',F=fx(n,d),s=R(0,2);
+ const sol=`On suppose que ${F} est un nombre décimal : il existe a ∈ ℤ et p ∈ ℕ tels que ${F} = ${box('a','10<sup>p</sup>')}. Par produit en croix : ${N} = ${d}a. Donc ${N} est un multiple de ${d}. C’est absurde, car la somme de ses chiffres vaut ${n}, qui n’est pas divisible par ${d}. L’hypothèse est fausse : ${F} n’est pas un nombre décimal.`;
+ if(s===0)return {q:`On veut démontrer par l’absurde que ${F} n’est pas un nombre décimal. Comment commence-t-on ?`,...qcm(`On suppose que ${F} est décimal : ${F} = ${box('a','10<sup>p</sup>')} avec a ∈ ℤ et p ∈ ℕ`,[`On suppose que ${F} est un entier`,`On calcule ${F} à la calculatrice`,`On suppose que ${F} n’est pas rationnel`]),hint:'Dans un raisonnement par l’absurde, on suppose le contraire de ce que l’on veut démontrer.',sol};
+ if(s===1)return {q:`On suppose que ${F} = ${box('a','10<sup>p</sup>')} (a ∈ ℤ, p ∈ ℕ). Quelle égalité obtient-on par produit en croix ?`,...qcm(`${N} = ${d}a`,[`${d} × 10<sup>p</sup> = ${n===1?'':n}a`,`10<sup>p</sup> = ${d} + a`,`${n===1?'':n}a = ${d} × 10<sup>p</sup>`].filter(x=>x!==`${N} = ${d}a`)),hint:'Produit en croix : si x/y = z/t alors x × t = y × z.',sol};
+ return {q:`On a obtenu ${N} = ${d}a, avec a entier. Pourquoi est-ce absurde ?`,...qcm(`${N} serait un multiple de ${d}, or la somme de ses chiffres vaut ${n}, qui n’est pas divisible par ${d}`,['10<sup>p</sup> est toujours un nombre pair',`a serait forcément négatif`,`p ne peut pas être un entier naturel`]),hint:`Utilise le critère de divisibilité par ${d}.`,sol}};
+
+const decExp=(n,d)=>{const ip=Math.floor(n/d);let r=n%d;const seen={},dg=[];while(r&&seen[r]===undefined){seen[r]=dg.length;r*=10;dg.push(Math.floor(r/d));r%=d}if(!r)return {ip,pre:dg.join(''),per:''};const st=seen[r];return {ip,pre:dg.slice(0,st).join(''),per:dg.slice(st).join('')}};
+const ens82=()=>{let n,d,e;do{d=P([3,6,7,9,11,12,13,15,22,27,33,37]);n=R(d+1,600);e=decExp(n,d)}while(gcd(n,d)!==1||!e.per||e.per.length>6);
+ const per=e.per,rot=k=>per.slice(k)+per.slice(0,k),cand=[];if(per.length>1){cand.push(rot(1),rot(per.length-1),per.slice(0,-1))}else{cand.push(String((+per+1)%10),String((+per+5)%10))}cand.push(e.pre?e.pre+per:String(e.ip%10)+per);
+ const show=`${e.ip},${e.pre}<span class="ovl">${per}</span><span class="ovl">${per}</span>…`;
+ return {q:`On pose la division de ${n} par ${d}. Quelle est la période de l’écriture décimale de ${fx(n,d)} (le bloc de chiffres qui se répète) ?`,...qcm(per,shuf(cand)),hint:'Pose la division (ou utilise la calculatrice) et repère le bloc de chiffres qui revient indéfiniment.',sol:`${fx(n,d)} = ${show} La période est ${per}${e.pre?` (elle commence après « ${e.pre} »)`:''}. Le développement est illimité et périodique : ${fx(n,d)} ∈ ℚ mais ${fx(n,d)} ∉ 𝔻 (son dénominateur ${d} contient un facteur premier autre que 2 et 5).`}};
+const arith42=L=>{const N=P([12,18,20,24,30,36,42]),ds=divsA(N).filter(x=>x>1&&x<N),d=P(ds),q=N/d;
+ if(L===1){const k=R(-9,9);return {q:`b = ${N}k avec k ∈ ℤ. Calculer b pour k = ${fm(k)}.`,a:N*k,hint:'Remplace k par sa valeur.',sol:`k = ${fm(k)} ⟹ b = ${N} × ${par(k)} = ${fm(N*k)}`}}
+ const s=R(0,3);
+ if(s===0)return {q:`b = ${N}k avec k ∈ ℤ. Pour montrer que b est un multiple de ${d}, on écrit b = ${d} × …`,...qcm(`${q}k`,[`${d}k`,`${N}k`,`${q}`,`${N-d}k`].filter(x=>x!==`${q}k`)),hint:`${N} = ${d} × ?`,sol:`b = ${N}k = ${d} × ${q}k. On pose ensuite p = ${q}k avec p ∈ ℤ, donc b = ${d}p : b est un multiple de ${d}.`};
+ if(s===1)return {q:`b = ${N}k = ${d} × ${q}k, avec k ∈ ℤ. On pose p = ${q}k. Pourquoi p est-il un entier relatif ?`,...qcm(`Car k ∈ ℤ, donc ${q}k ∈ ℤ`,[`Car ${q} est un nombre premier`,`Car b est positif`,`Car p = ${d}`]),hint:'Le produit de deux entiers relatifs est un entier relatif.',sol:`k ∈ ℤ, donc ${q}k ∈ ℤ : on peut poser p = ${q}k avec p ∈ ℤ. Alors b = ${d}p, donc b est un multiple de ${d}.`};
+ if(s===2)return {q:`b = ${N}k avec k ∈ ℤ. On pose p = ${q}k (p ∈ ℤ). Que peut-on écrire et conclure ?`,...qcm(`b = ${d}p, donc b est un multiple de ${d}`,[`b = ${q}p, donc b est un multiple de ${q*q}`,`b = p + ${d}, donc b est un multiple de ${d}`,`b = ${d}p, donc ${d} est un multiple de b`]),hint:`Remplace ${q}k par p dans b = ${d} × ${q}k.`,sol:`b = ${N}k = ${d} × ${q}k = ${d}p avec p ∈ ℤ. Donc b est un multiple de ${d} (et ${d} est un diviseur de b).`};
+ const e=P([...ds.filter(x=>x!==d),...[5,7,8,9,11].filter(x=>N%x)]),ok=N%e===0;
+ return {q:`b = ${N}k avec k ∈ ℤ. b est-il toujours divisible par ${e} ?`,choices:['Oui','Non'],ans:ok?0:1,hint:`Regarde si ${e} divise ${N}.`,sol:ok?`Oui : b = ${N}k = ${e} × ${N/e}k. On pose p = ${N/e}k avec p ∈ ℤ, donc b = ${e}p est un multiple de ${e}.`:`Non : pour k = 1, b = ${N}, qui n’est pas divisible par ${e} (${N} = ${e} × ${Math.floor(N/e)} + ${N%e}).`}};
+
+const divsA=n=>{const d=[];for(let i=1;i<=n;i++)if(n%i===0)d.push(i);return d};
+const arithMult=()=>{const k=P([6,7,8,9,11,12,13,15]),lo=R(20,90),hi=lo+R(40,80),f=Math.ceil(lo/k),l=Math.floor(hi/k),list=[];for(let i=f;i<=l;i++)list.push(`${k} × ${i} = ${k*i}`);
+ return {q:`Combien y a-t-il de multiples de ${k} compris entre ${lo} et ${hi} ?`,a:l-f+1,hint:`Cherche le premier multiple de ${k} supérieur ou égal à ${lo}, puis avance de ${k} en ${k}.`,sol:`${list.join(' ; ')}. Il y en a ${l-f+1}.`}};
+const arithLetters=L=>{const op=P(['+','−','×']),E={'+':['a(k + k′)','k + k′'],'−':['a(k − k′)','k − k′'],'×':['a × akk′','akk′']}[op],ex=`m ${op} n`;
+ const sol=`m = k × a et n = k′ × a, avec k et k′ entiers relatifs. ${op==='×'?`m × n = k × a × k′ × a = a × a × k × k′ = a × akk′. On pose p = akk′ (p ∈ ℤ car a, k, k′ ∈ ℤ)`:`${ex} = k × a ${op} k′ × a = ${E[0]}. On pose p = ${E[1]} (p ∈ ℤ car k et k′ ∈ ℤ)`}, donc ${ex} = a × p : ${ex} est un multiple de a, donc divisible par a.`;
+ const s=L===2?R(0,1):R(2,3);
+ if(s===0)return {q:'a, m et n sont trois entiers ; m et n sont des multiples de a. Comment les écrire ?',...qcm('m = k × a et n = k′ × a, avec k et k′ entiers relatifs',['m = a + k et n = a + k′','m = k × a et n = k × a, avec le même entier k','a = k × m et a = k′ × n']),hint:'« m est un multiple de a » signifie qu’il existe un entier k tel que m = k × a. Attention : m et n n’ont pas forcément le même k.',sol};
+ if(s===1)return {q:`m = k × a et n = k′ × a (k, k′ ∈ ℤ). Factoriser ${ex}.`,...qcm(`${ex} = ${E[0]}`,[`${ex} = a(k × k′)`,`${ex} = 2a(k + k′)`,`${ex} = a + (k ${op==='×'?'+':op} k′)`,`${ex} = a(k + k′)`].filter(x=>x!==`${ex} = ${E[0]}`)),hint:'Le facteur commun est a.',sol};
+ if(s===2)return {q:`m = k × a et n = k′ × a (k, k′ ∈ ℤ), donc ${ex} = ${E[0]}. Que pose-t-on pour conclure ?`,...qcm(`p = ${E[1]}, avec p ∈ ℤ`,[`p = a, avec p ∈ ℤ`,`p = ${op==='×'?'k + k′':'k × k′'}, avec p ∈ ℤ`,`p = ${ex}, avec p ∈ ℕ`]),hint:'On pose p égal à ce qui multiplie a.',sol};
+ return {q:`On a obtenu ${ex} = a × p, avec p ∈ ℤ. Que peut-on conclure ?`,...qcm(`${ex} est un multiple de a, donc divisible par a`,[`a est un multiple de ${ex}`,`${ex} est un nombre pair`,`${ex} est un multiple de p mais pas de a`]),hint:'Relis la définition : b est un multiple de a s’il existe un entier p tel que b = a × p.',sol}};
+const arithVF=()=>{const S=P([
+ ['Si N divise a et b, alors N divise a + 3b.',1,'Vrai : a = kN et b = k′N, donc a + 3b = kN + 3k′N = N(k + 3k′), avec k + 3k′ ∈ ℤ : c’est un multiple de N.'],
+ ['Si a divise N, alors a² divise N.',0,'Faux : contre-exemple a = 2 et N = 6. 2 divise 6, mais a² = 4 ne divise pas 6.'],
+ ['Si N divise a + b, alors N divise a et N divise b.',0,'Faux : contre-exemple N = 4, a = 1, b = 3. 4 divise 1 + 3 = 4, mais 4 ne divise ni 1 ni 3.'],
+ ['Si N divise a × b, alors N divise a ou N divise b.',0,'Faux : contre-exemple N = 6, a = 2, b = 3. 6 divise 2 × 3 = 6, mais 6 ne divise ni 2 ni 3.'],
+ ['Si N divise a, alors N divise 5a.',1,'Vrai : a = kN, donc 5a = 5kN = N × 5k, avec 5k ∈ ℤ.'],
+ ['La somme de deux multiples de 3 est un multiple de 6.',0,'Faux : contre-exemple 3 + 6 = 9, qui n’est pas un multiple de 6.'],
+ ['Si N divise a et b, alors N divise a − b.',1,'Vrai : a − b = kN − k′N = N(k − k′), avec k − k′ ∈ ℤ.'],
+ ['Le produit de trois entiers consécutifs k(k + 1)(k + 2) est toujours pair.',1,'Vrai : parmi deux entiers consécutifs, l’un est pair. Donc k(k + 1) est pair, et le produit aussi.'],
+ ['Le produit de trois entiers consécutifs est toujours divisible par 3.',1,'Vrai : parmi trois entiers consécutifs, l’un est un multiple de 3 (les restes dans la division par 3 sont 0, 1 et 2).'],
+ ['Si a divise b et b divise c, alors a divise c.',1,'Vrai : b = ka et c = k′b, donc c = k′ka = a × kk′, avec kk′ ∈ ℤ.'],
+ ['Le carré d’un entier est toujours pair.',0,'Faux : contre-exemple 3² = 9, qui est impair.']]);
+ return {q:`Vrai ou faux ?<br>${S[0]}`,choices:['Vrai','Faux'],ans:S[1]?0:1,hint:'Pour prouver que c’est faux, un seul contre-exemple suffit. Pour prouver que c’est vrai, il faut une démonstration avec des lettres.',sol:S[2]}};
+
 const G={
 ensembles(L){
  const SET=['ℕ','ℤ','𝔻','ℚ','ℝ'],NM=['entier naturel','entier relatif','nombre décimal','nombre rationnel','nombre réel'];
- const item=()=>{const t=R(0,9);
+ const item=()=>{const t=R(0,13);
+  if(t===10){const [a,b]=P([[5.7,3.4],[1.2,0.7],[2.5,0.3],[0.9,1.1]]),neg=Math.random()<.5;return {h:(neg?'−':'')+fx(fm(a),fm(b)),r:3,n:`${neg?'−':''}${fx(fm(a),fm(b))} = ${neg?'−':''}${fx(Math.round(a*10),Math.round(b*10))} (on multiplie en haut et en bas par 10) : c’est un quotient d’entiers, donc un rationnel`}}
+  if(t===11)return P([{h:fx(rt(2),2),r:4,n:`${fx(rt(2),2)} n’est pas rationnel : √2 est irrationnel (attention, ${fx(rt(2),2)} n’est pas égal à ${fx(2,4)})`},{h:`3 − ${rt(36)}`,r:1,n:`3 − ${rt(36)} = 3 − 6 = −3, un entier négatif`},{h:fx(rt(25),rt(9)),r:3,n:`${fx(rt(25),rt(9))} = ${fx(5,3)}, un quotient d’entiers non décimal`},{h:rt('π<sup>2</sup>'),r:4,n:`${rt('π²')} = π, qui est irrationnel`}]);
+  if(t===12)return P([{h:'10<sup>−4</sup>',r:2,n:`10<sup>−4</sup> = ${fx(1,'10<sup>4</sup>')} = 0,000 1 : un décimal`},{h:'10<sup>10</sup>',r:0,n:'10<sup>10</sup> = 10 000 000 000, un entier positif'},{h:'3,141 59',r:2,n:'3,141 59 a un nombre fini de décimales : c’est un décimal (ce n’est qu’une valeur approchée de π, qui lui est irrationnel)'},{h:fx('π',4),r:4,n:`${fx('π',4)} est irrationnel car π l’est`}]);
+  if(t===13){const n=P([1,5,7]),d=6;return {h:fx(n,d),r:3,n:`${fx(n,d)} : le dénominateur 6 = 2 × 3 contient le facteur 3, l’écriture décimale est illimitée et périodique : rationnel non décimal`}}
   if(t===0){const n=R(0,50);return {h:fm(n),r:0,n:`${n} est un entier positif ou nul`}}
   if(t===1){const k=R(2,9),m=R(2,9);return {h:fx(k*m,k),r:0,n:`${fx(k*m,k)} = ${m}, un entier positif`}}
   if(t===2){const s2=R(2,12);return {h:rt(s2*s2),r:0,n:`${rt(s2*s2)} = ${s2}, un entier positif`}}
@@ -299,8 +351,11 @@ ensembles(L){
    return {q:`Dans quels ensembles se trouve ${it.h} ? (comme dans le tableau « appartient à »)`,...qcm(g,shuf(bads)),hint:'Un nombre qui appartient à un ensemble appartient aussi à tous les ensembles qui le contiennent.',sol:`${it.n}. Il appartient à ${SET[it.r]} et à tous les ensembles qui le contiennent : ${g}.`}}
   if(t===1){const S=P([['La somme de deux entiers relatifs est un entier relatif.',1,'Par exemple −3 + 5 = 2 : on reste toujours dans ℤ.'],['La somme de deux entiers relatifs est un entier naturel.',0,'Contre-exemple : (−3) + (−5) = −8 ∉ ℕ.'],['La différence de deux entiers relatifs est un entier relatif.',1,'Par exemple 2 − 7 = −5 ∈ ℤ : on reste toujours dans ℤ.'],['La différence de deux entiers naturels est un entier naturel.',0,'Contre-exemple : 3 − 5 = −2 ∉ ℕ.'],['Le produit de deux entiers relatifs est un entier relatif.',1,'Par exemple (−4) × 3 = −12 ∈ ℤ.'],['Le quotient de deux entiers relatifs non nuls est un entier relatif.',0,`Contre-exemple : ${fx(1,2)} = 0,5 ∉ ℤ.`],['La somme de deux nombres décimaux est un nombre décimal.',1,'Une somme de nombres ayant un nombre fini de décimales a un nombre fini de décimales.'],['Le quotient de deux décimaux non nuls est un décimal.',0,`Contre-exemple : ${fx(1,3)} = 0,333… ∉ 𝔻.`],['La somme de deux irrationnels est un irrationnel.',0,`Contre-exemple : ${rt(2)} + (−${rt(2)}) = 0, qui est rationnel.`],['Le produit de deux entiers naturels est un entier naturel.',1,'Par exemple 4 × 6 = 24 ∈ ℕ.']]);
    return {q:`Vrai ou faux ?<br>${S[0]}`,choices:['Vrai','Faux'],ans:S[1]?0:1,hint:'Pour montrer qu’une affirmation est fausse, un seul contre-exemple suffit.',sol:`${S[1]?'Vrai':'Faux'}. ${S[2]}`}}
+  if(R(0,2)===0)return ens133();
   const it=item(),e=R(1,4),ok=it.r<=e;return {q:`Compléter avec ∈ ou ∉ :<br>${it.h} ${B} ${SET[e]}`,choices:['∈','∉'],ans:ok?0:1,hint:H,sol:`${it.n} : son plus petit ensemble est ${SET[it.r]}, donc ${it.h} ${ok?'∈':'∉'} ${SET[e]}.`}}
- const u=R(0,4);
+ const u=R(0,6);
+ if(u===5)return ens135();
+ if(u===6)return ens82();
  if(u===0){let n,d;do{n=R(1,60);d=R(2,80)}while(gcd(n,d)!==1);const f=[];let m=d;for(let p=2;m>1;p++)while(m%p===0){f.push(p);m/=p}const dec=f.every(p=>p===2||p===5);
   return {q:`La fraction ${fx(n,d)} est-elle un nombre décimal ?`,choices:['Oui','Non'],ans:dec?0:1,hint:'Une fraction irréductible est décimale si et seulement si son dénominateur est de la forme 2ⁿ × 5ᵐ.',sol:`${fx(n,d)} est irréductible et ${d} = ${f.join(' × ')}. ${dec?`Seulement des 2 et des 5 : c’est un décimal (${fm(n/d)}).`:`Il y a un facteur autre que 2 ou 5 : ce n’est pas un décimal.`}`}}
  if(u===1){const a=R(0,4),b=R(0,4);return {q:`Compléter avec ⊂ (est inclus dans) ou ⊄ (n’est pas inclus dans) :<br>${SET[a]} ${B} ${SET[b]}`,choices:['⊂','⊄'],ans:a<=b?0:1,hint:'ℕ ⊂ ℤ ⊂ 𝔻 ⊂ ℚ ⊂ ℝ : un ensemble est inclus dans ceux qui sont « après » lui.',sol:`ℕ ⊂ ℤ ⊂ 𝔻 ⊂ ℚ ⊂ ℝ, donc ${SET[a]} ${a<=b?'⊂':'⊄'} ${SET[b]}${a>b?` (par exemple ${['','−1','0,5',fx(1,3),rt(2)][a]} ∈ ${SET[a]} mais ∉ ${SET[b]})`:''}.`}}
@@ -589,7 +644,7 @@ python(L){
 const divs=n=>{const d=[];for(let i=1;i<=n;i++)if(n%i===0)d.push(i);return d};
 const divSol=n=>{const s=Math.floor(Math.sqrt(n)),sq=s*s===n,lines=[];for(let i=1;i<=s;i++)if(n%i===0)lines.push(`${i} × ${n/i}`);
  return `${sq?`${n} = ${s}², donc ${rt(n)} = ${s}`:`${s}² = ${s*s} &lt; ${n} &lt; ${(s+1)**2} = ${s+1}², donc ${s} &lt; ${rt(n)} &lt; ${s+1}`}. On teste les entiers de 1 à ${s} :<br>${n} = ${lines.join(' = ')}.<br>Diviseurs de ${n} : ${divs(n).join(' ; ')}.`};
-const arithProf=L=>{const t=R(0,1);
+const arithProf=L=>{const rr=Math.random();if(L===1){if(rr<.3)return arith42(1);if(rr<.5)return arithMult()}if(L===2){if(rr<.3)return arith42(2);if(rr<.55)return arithLetters(2);if(rr<.65)return arithMult()}if(L===3){if(rr<.35)return arithLetters(3);if(rr<.65)return arithVF()}const t=R(0,1);
  if(L===1){
   if(t===0){const N=P([6,10,12,14,15,18,20,21,24,28,30,35,36,40,42,45]),ds=divs(N).filter(d=>d>1&&d<N),d=P(ds),bads=[];for(let e=2;e<=12&&bads.length<6;e++)if(N%e)bads.push(e);
    return {q:`b = ${N}k avec k ∈ ℤ. Laquelle de ces affirmations est vraie ?`,...qcm(`b est un multiple de ${d}`,shuf(bads).map(e=>`b est un multiple de ${e}`)),hint:`Écris ${N} comme un produit de deux entiers.`,sol:`b = ${N}k = ${d} × ${N/d}k. Comme k ∈ ℤ, ${N/d}k ∈ ℤ. On pose p = ${N/d}k avec p ∈ ℤ. Donc b = ${d}p : b est un multiple de ${d}.`}}
@@ -607,7 +662,7 @@ const arithProf=L=>{const t=R(0,1);
  const L1=D.join(' ; '),L2=D.filter(d=>d!==miss).join(' ; '),L3=inner.join(' ; '),L4=[...D,P(nd)].sort((a,b)=>a-b).join(' ; ');
  return {q:`Quelle est la liste complète des diviseurs de ${N} ?`,...qcm(L1,[L2,L3,L4]),hint:'Encadre la racine carrée, teste les entiers jusqu’à elle, et n’oublie ni 1 ni le nombre lui-même.',sol:divSol(N)}};
 
-const arithOld=G.arith;G.arith=L=>Math.random()<.55?arithProf(L):arithOld(L);
+const arithOld=G.arith;G.arith=L=>Math.random()<.65?arithProf(L):arithOld(L);
 const VCOL=[['rouge','#e5383b'],['bleu','#1f56c9'],['vert','#2a9d4b'],['orange','#f08c00'],['violet','#8e44ad']];
 const sw=(n,c)=>`<span class="sw" style="background:${c}"></span>${n}`;
 const vlab=(t,x,y,c)=>`<text x="${x}" y="${y}" fill="${c}" class="vl">${t}</text><path d="M${x-1} ${y-17}h11m-3.5-3.5l3.5 3.5l-3.5 3.5" fill="none" stroke="${c}" stroke-width="1.6"/>`;
@@ -749,6 +804,7 @@ const seq1=`
 <div class="box def"><b>Définitions.</b> ℕ = {0 ; 1 ; 2 ; 3 ; …} est l’ensemble des <strong>entiers naturels</strong> (entiers positifs ou nuls). ℤ = {… ; −2 ; −1 ; 0 ; 1 ; 2 ; …} est l’ensemble des <strong>entiers relatifs</strong> (entiers positifs ou négatifs).</div>
 <p>Tout entier naturel est un entier relatif : <strong>ℕ ⊂ ℤ</strong> (le symbole ⊂ se lit « est inclus dans »).</p>
 <p class="ex"><b>Exemples.</b> ${F(6,3)} = 2, donc ${F(6,3)} ∈ ℕ et ${F(6,3)} ∈ ℤ. En revanche −45 ∈ ℤ mais −45 ∉ ℕ.</p>
+<div class="tip"><b>Pièges classiques (exercices 38, 142 à 144).</b> ${F('−5,7','3,4')} = ${F(-57,34)} ∈ ℚ (quotient de décimaux = rationnel) ; ${F('√2',2)} ∉ ℚ (ce n’est pas ${F(2,4)} !) ; 3 − √36 = −3 ∈ ℤ ; 10<sup>−4</sup> = 0,000 1 ∈ 𝔻 ; 3,141 59 ∈ 𝔻 mais π ∉ ℚ ; ${F('√25','√9')} = ${F(5,3)} ∈ ℚ.</div>
 <div class="tip"><b>Réflexe.</b> Avant de conclure, on simplifie toujours le nombre : ${F(18,2)} = 9 ∈ ℕ, ${F(15,5)} = 3, ${R(25)} = 5.</div>
 <h3>1.2 Les nombres décimaux : 𝔻</h3>
 <div class="box def"><b>Définition.</b> Un nombre est <strong>décimal</strong> s’il peut s’écrire sous la forme d’une fraction décimale ${F('a','10<sup>n</sup>')}, avec a ∈ ℤ et n ∈ ℕ.</div>
@@ -758,12 +814,15 @@ const seq1=`
 ${F(7,20)} = ${F(7,'2<sup>2</sup> × 5')} = ${F('7 × 5','2<sup>2</sup> × 5<sup>2</sup>')} = ${F(35,'(2 × 5)<sup>2</sup>')} = ${F(35,'10<sup>2</sup>')}<br>
 De même ${F(-11,125)} = ${F(-11,'5<sup>3</sup>')} = ${F('−11 × 2<sup>3</sup>','5<sup>3</sup> × 2<sup>3</sup>')} = ${F(-88,'10<sup>3</sup>')}.<br>
 Cas général : ${F('a','2<sup>7</sup> × 5<sup>3</sup>')} = ${F('a × 5<sup>4</sup>','2<sup>7</sup> × 5<sup>7</sup>')} = ${F('5<sup>4</sup>a','10<sup>7</sup>')}, et 5<sup>4</sup>a ∈ ℤ : c’est un décimal.</div>
+<div class="box prop"><b>Propriété (exercice 133).</b> Si x = ${F('a','10<sup>p</sup>')} est décimal, alors ${F(1,10)}x et ${F(1,2)}x sont encore décimaux :<br>${F(1,10)} × ${F('a','10<sup>p</sup>')} = ${F('a','10 × 10<sup>p</sup>')} = ${F('a','10<sup>p+1</sup>')} &nbsp;;&nbsp; ${F(1,2)} × ${F('a','10<sup>p</sup>')} = ${F('a','2 × 10<sup>p</sup>')} = ${F('5a','10 × 10<sup>p</sup>')} = ${F('5a','10<sup>p+1</sup>')}.</div>
 <h3>1.3 Les nombres rationnels : ℚ</h3>
 <div class="box def"><b>Définition.</b> Un nombre est <strong>rationnel</strong> s’il peut s’écrire sous la forme d’une fraction ${F('a','b')}, avec a ∈ ℤ et b ∈ ℕ, b ≠ 0.</div>
 <p>Tout décimal est rationnel : <strong>𝔻 ⊂ ℚ</strong>. Un rationnel a un développement décimal soit fini, soit <strong>illimité et périodique</strong> (un bloc de chiffres se répète à l’infini).</p>
 <div class="box prop"><b>Propriété.</b> Une fraction <strong>irréductible</strong> ${F('a','b')} est un nombre décimal si et seulement si b = 2<sup>n</sup> × 5<sup>m</sup> (n, m ∈ ℕ), c’est-à-dire si ses seuls diviseurs premiers sont 2 et 5.</div>
+<div class="box meth"><b>Méthode : trouver la période (exercice 82).</b> On pose la division : dès qu’un reste revient, les chiffres se répètent. ${F(123,7)} = 17,571428 571428… : période 571428. ${F(479,11)} = 43,5454… : période 54. ${F(52,9)} = 5,777… : période 7.</div>
 <p class="ex"><b>Exemples.</b> 12,45 ∈ 𝔻 donc 12,45 ∈ ℚ. ${F(-17,13)} ∈ ℚ mais ${F(-17,13)} ∉ 𝔻 (13 n’est ni 2 ni 5).</p>
 <details class="demo"><summary>Démonstration : ${F(1,3)} n’est pas décimal</summary><p>Raisonnement par l’absurde. Si ${F(1,3)} était décimal, il existerait des entiers naturels a et p tels que ${F(1,3)} = ${F('a','10<sup>p</sup>')}, soit 10<sup>p</sup> = 3a. Alors 10<sup>p</sup> serait divisible par 3. Or la somme des chiffres de 10<sup>p</sup> vaut 1, qui n’est pas divisible par 3 : contradiction. Donc ${F(1,3)} n’est pas décimal.</p></details>
+<details class="demo"><summary>Même méthode : ${F(1,9)} n’est pas décimal (exercice 135)</summary><p>On suppose que ${F(1,9)} est décimal : ${F(1,9)} = ${F('a','10<sup>p</sup>')} avec a ∈ ℤ et p ∈ ℕ. Par produit en croix, 10<sup>p</sup> = 9a : 10<sup>p</sup> serait un multiple de 9. C’est absurde, car la somme de ses chiffres vaut 1, qui n’est pas divisible par 9. Donc ${F(1,9)} n’est pas un nombre décimal.</p></details>
 <h3>1.4 Les nombres irrationnels</h3>
 <div class="box def"><b>Définition.</b> Un nombre qui n’est pas rationnel est dit <strong>irrationnel</strong>. Exemples : ${R(2)}, ${R(3)}, π.</div>
 <p>Leur développement décimal est illimité et <strong>non périodique</strong>.</p>
@@ -778,7 +837,12 @@ Cas général : ${F('a','2<sup>7</sup> × 5<sup>3</sup>')} = ${F('a × 5<sup>4</
 <p>Autrement dit, b divise a quand le reste de la division euclidienne de a par b est nul. Exemple : 21 = 3 × 7, donc 21 est un multiple de 3 et de 7.</p>
 <div class="box prop"><b>Propriété.</b> La somme de deux multiples d’un entier a est un multiple de a.<br><span class="small">Preuve : A = ak et B = ak′ avec k, k′ ∈ ℤ, donc A + B = a(k + k′), et k + k′ ∈ ℤ.</span></div>
 <div class="box meth"><b>Méthode : rédiger « est un multiple de ».</b> Exemple : b = 12k avec k ∈ ℤ. Alors b = 3 × 4k. Comme k ∈ ℤ, 4k ∈ ℤ. <strong>On pose p = 4k avec p ∈ ℤ.</strong> Donc b = 3p : b est un multiple de 3.<br>
-Autre exemple : a = 6k et b = 6k′ (k, k′ ∈ ℤ). a − b = 6(k − k′) ; on pose K = k − k′ ∈ ℤ, donc a − b = 6K est un multiple de 6.</div>
+Pour savoir si b = 12k est divisible par 4 : b = 4 × 3k, on pose q = 3k ∈ ℤ, donc oui. Par 5 : non, car pour k = 1, b = 12 n’est pas divisible par 5 (un contre-exemple suffit).<br>Autre exemple : a = 6k et b = 6k′ (k, k′ ∈ ℤ). a − b = 6(k − k′) ; on pose K = k − k′ ∈ ℤ, donc a − b = 6K est un multiple de 6.</div>
+<div class="box meth"><b>Méthode : démontrer avec des lettres (exercice 40 p. 50).</b> m et n sont des multiples de a : m = k × a et n = k′ × a, avec k, k′ ∈ ℤ (deux entiers <strong>différents</strong>).<br>
+m + n = a(k + k′) ; on pose p = k + k′ ∈ ℤ, donc m + n = a × p est un multiple de a.<br>
+m − n = a(k − k′) ; on pose p = k − k′ ∈ ℤ. &nbsp; m × n = a × a × k × k′ ; on pose p = akk′ ∈ ℤ, donc m × n = a × p.</div>
+<div class="tip"><b>Vrai ou faux (exercice 44 p. 50).</b> Pour montrer qu’une affirmation est <strong>fausse</strong>, un seul contre-exemple suffit : « si a divise N, alors a² divise N » est faux (a = 2, N = 6 : 4 ne divise pas 6). Pour montrer qu’elle est <strong>vraie</strong>, il faut une démonstration avec des lettres : si a = kN et b = k′N, alors a + 3b = N(k + 3k′).</div>
+<p class="ex"><b>Exercice 45 p. 50.</b> Le produit k(k + 1)(k + 2) de trois entiers consécutifs est toujours pair, car parmi deux entiers consécutifs l’un est pair.</p>
 <div class="box meth"><b>Méthode : trouver tous les diviseurs d’un entier n.</b> On encadre ${R('n')} entre deux carrés parfaits consécutifs, puis on teste les entiers de 1 jusqu’à ${R('n')}. Chaque division qui tombe juste donne <strong>deux</strong> diviseurs : le diviseur et le quotient.<br>
 Exemple avec 210 : 14² = 196 &lt; 210 &lt; 225 = 15², donc 14 &lt; ${R(210)} &lt; 15. On teste de 1 à 14 :<br>210 = 1 × 210 = 2 × 105 = 3 × 70 = 5 × 42 = 6 × 35 = 7 × 30 = 10 × 21 = 14 × 15.<br>Diviseurs de 210 : 1 ; 2 ; 3 ; 5 ; 6 ; 7 ; 10 ; 14 ; 15 ; 21 ; 30 ; 35 ; 42 ; 70 ; 105 ; 210.</div>
 <div class="tip"><b>Attention.</b> Ne pas oublier 1 et n lui-même. Les critères de divisibilité (par 2, 3, 5, 9…) et la décomposition en facteurs premiers (210 = 2 × 3 × 5 × 7) aident à aller plus vite.</div>
