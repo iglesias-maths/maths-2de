@@ -183,6 +183,13 @@ table{border-collapse:collapse}
 .vgrid{width:100%;height:auto;font:600 17px Lexend,system-ui,sans-serif}.vgrid .gl line{stroke:var(--line);stroke-width:1}.vgrid .vl{font:italic 700 18px Lexend,system-ui,sans-serif}.vgrid .pl{fill:currentColor;font-weight:600}
 .sw{display:inline-block;width:18px;height:18px;border-radius:50%;margin-right:8px;vertical-align:-3px;border:2px solid rgba(0,0,0,.15)}
 .cfig{width:min(100%,380px);height:auto;font:italic 600 16px Lexend,system-ui,sans-serif;fill:currentColor}
+.acct{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.18);display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:#c9d0f2}.acct span{flex-basis:100%}.acct strong{color:#fff}
+.abtn{border:1.5px solid rgba(255,255,255,.4);background:transparent;color:#fff;border-radius:10px;padding:6px 12px;font-size:13px;min-height:36px}.abtn:hover{background:rgba(255,255,255,.1)}
+.mbox{position:relative;width:min(100%,460px);max-height:88vh;overflow:auto}.mbox label{display:block;font-weight:600;font-size:14px;margin-top:12px}.mbox input{display:block;width:100%;margin-top:4px;font:16px Lexend,system-ui,sans-serif;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:46px}
+.mx{position:absolute;top:8px;right:10px;border:0;background:none;font-size:28px;line-height:1;color:var(--soft);min-width:44px;min-height:44px}
+.tabs{display:flex;gap:6px;margin:4px 40px 6px 0}.tabs button{flex:1;border:1.5px solid var(--line);background:transparent;border-radius:10px;min-height:42px;font-weight:600}.tabs button[aria-pressed=true]{background:var(--band);color:#fff;border-color:var(--band)}
+.plist{padding-left:18px}.kid{border-top:1.5px solid var(--line);padding-top:12px;margin-top:12px}.ptab td,.ptab th{padding:5px 8px;font-size:14px}.lowr{color:var(--red);font-weight:600}
+.mbox h4{font:800 18px 'Baloo 2',system-ui,sans-serif;margin:16px 0 4px}
 @media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.actions{grid-template-columns:minmax(0,1fr)}.opts{grid-template-columns:minmax(0,1fr)}.ring{width:88px;height:88px}.ring b{font-size:32px}.ring small{bottom:11px}.player{padding:14px}.inrow{flex-direction:column}.go{min-height:48px}}
 </style>
@@ -863,7 +870,8 @@ const today=()=>day(new Date()),yest=()=>day(new Date(Date.now()-864e5));
 const def=()=>({xp:0,ok:0,tot:0,best:0,ch:{},badges:[],day:'',dayN:0,todayOk:0,chrono:{1:0,2:0,3:0},missions:0});
 let S=def();
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(def(),JSON.parse(r))}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let cloudPush=()=>{},USERKEY=null;
+const save=()=>{try{localStorage.setItem(USERKEY||KEY,JSON.stringify(S))}catch(e){};cloudPush()};
 const cs=id=>S.ch[id]||(S.ch[id]={t:0,ok:0,lv:[0,0,0,0]});
 const stars=id=>{const c=S.ch[id];if(!c)return 0;let s=0;for(let l=1;l<=3;l++)if(c.lv[l]>=5)s++;return s};
 const lvl=xp=>Math.floor(Math.sqrt(xp/40))+1,lvXp=l=>40*(l-1)**2;
@@ -897,7 +905,7 @@ function renderHome(){
  const L=lvl(S.xp),a=lvXp(L),b=lvXp(L+1),p=(S.xp-a)/(b-a),C=2*Math.PI*46,g=Math.min(1,todayOk()/GOAL);
  $('#player').innerHTML=`<div class="ring"><svg viewBox="0 0 108 108"><circle cx="54" cy="54" r="46" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="9"/><circle cx="54" cy="54" r="46" fill="none" stroke="#ffe14d" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}"/></svg><b>${L}</b><small>niveau</small></div>
  <div class="pinfo"><h2>${title(L)}</h2><div class="meta"><span><strong>${S.xp}</strong> XP · encore ${b-S.xp} pour le niveau ${L+1}</span><span><strong>${dayStreak()}</strong> jour${dayStreak()>1?'s':''} d’affilée</span><span>Meilleure série : <strong>${S.best}</strong></span></div>
- <div class="goal" role="progressbar" aria-valuemin="0" aria-valuemax="${GOAL}" aria-valuenow="${todayOk()}"><i style="width:${g*100}%"></i></div><div class="gl">Objectif du jour : ${Math.min(todayOk(),GOAL)}/${GOAL} bonnes réponses${g>=1?' — atteint, bravo !':''}</div></div>`;
+ <div class="goal" role="progressbar" aria-valuemin="0" aria-valuemax="${GOAL}" aria-valuenow="${todayOk()}"><i style="width:${g*100}%"></i></div><div class="gl">Objectif du jour : ${Math.min(todayOk(),GOAL)}/${GOAL} bonnes réponses${g>=1?' — atteint, bravo !':''}</div>${acctHTML()}</div>`;
  $('#seqs').innerHTML=CO.length?`<h2 style="font-size:28px">Cours de la classe</h2><p class="pct" style="margin:4px 0 0">Fiches de synthèse fidèles au cours de la professeure, et entraînement sur les chapitres de chaque séquence.</p><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))">${CO.map(s=>`<article class="seq"><span class="tag">${s.t}</span><h3>${s.n}</h3><span class="chs">${s.chaps.map(id=>CH.find(c=>c.id===id).n).join(' · ')}</span><button class="read" data-cours="${s.id}">Lire le cours</button><span class="pct">S’entraîner sur la séquence :</span><div class="lv">${[1,2,3].map(l=>`<button data-seq="${s.id}" data-l="${l}">${LVN[l]}</button>`).join('')}</div></article>`).join('')}</div>`:'';
 
  $('#themes').innerHTML=TH.map((t,i)=>{const cs2=CH.filter(c=>c.th===i),st=cs2.reduce((s,c)=>s+stars(c.id),0);
@@ -985,6 +993,68 @@ $('#playIn').addEventListener('submit',e=>{e.preventDefault();if(!answered)submi
 document.addEventListener('keydown',e=>{if($('#play').classList.contains('hide')||!ex)return;
  if(answered&&e.key==='Enter'&&$('#bNext')&&document.activeElement!==$('#bNext')){e.preventDefault();ses.i++;next();return}
  if(!answered&&ex.choices&&/^[1-5]$/.test(e.key)&&+e.key<=ex.choices.length)submit(+e.key-1)});
+/* ---------- Comptes et sauvegarde en ligne (Firebase) ---------- */
+const FB_CONF={apiKey:"AIzaSyAsa6mC-3OUfMNGGQEh9RL2ENCRKw1IkMk",authDomain:"maths-2de.firebaseapp.com",projectId:"maths-2de",storageBucket:"maths-2de.firebasestorage.app",messagingSenderId:"905059794700",appId:"1:905059794700:web:ef466d1240569df00d9329"};
+const FBV='13.4.0',FBB=`https://www.gstatic.com/firebasejs/${FBV}/`,MAILD='@maths2de.app';
+let FB=null,USER=null,PSEUDO='',PARENTS=[],pushT=null,cloudState='loading';
+const escH=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slug=p=>p.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9_-]/g,'');
+const ERR=c=>({'auth/invalid-credential':'Pseudo ou mot de passe incorrect.','auth/wrong-password':'Pseudo ou mot de passe incorrect.','auth/user-not-found':'Pseudo ou mot de passe incorrect.','auth/invalid-email':'Pseudo invalide.','auth/email-already-in-use':'Ce pseudo est déjà pris : choisis-en un autre.','auth/weak-password':'Mot de passe trop court (6 caractères minimum).','auth/too-many-requests':'Trop de tentatives : réessaie dans quelques minutes.','auth/network-request-failed':'Pas de connexion internet.'}[c]||'Une erreur est survenue ('+c+').');
+cloudPush=()=>{if(!FB||!USER)return;clearTimeout(pushT);pushT=setTimeout(()=>{FB.setDoc(FB.doc(FB.db,'users',USER.uid),{pseudo:PSEUDO,state:JSON.stringify(S),parents:PARENTS,parentIds:PARENTS.map(x=>x.split('|')[0]),updatedAt:Date.now()}).catch(e=>console.warn('sync',e))},1500)};
+function acctHTML(){
+ if(cloudState==='off')return '';
+ if(cloudState==='loading')return `<div class="acct"><span>Connexion au compte…</span></div>`;
+ if(!USER)return `<div class="acct"><span>Progression enregistrée sur cet appareil uniquement.</span><button class="abtn" id="aLogin">Se connecter / créer un compte</button></div>`;
+ return `<div class="acct"><span>Connecté : <strong>${escH(PSEUDO)}</strong> · progression sauvegardée en ligne</span><button class="abtn" id="aMe">Mon compte</button><button class="abtn" id="aParent">Espace parent</button></div>`}
+function modal(html){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div role="dialog" aria-modal="true" class="mbox">${html}</div>`;document.body.appendChild(m);m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-x]'))m.remove()});return m}
+function loginModal(mode='in'){
+ const m=modal(`<button class="mx" data-x aria-label="Fermer">×</button><div class="tabs"><button data-t="in" aria-pressed="${mode==='in'}">Se connecter</button><button data-t="up" aria-pressed="${mode==='up'}">Créer un compte</button></div>
+ <form id="fLog" autocomplete="on"><label>Pseudo<input id="lP" autocomplete="username" maxlength="20" required></label><label>Mot de passe<input id="lW" type="password" autocomplete="${mode==='in'?'current-password':'new-password'}" minlength="6" required></label>${mode==='up'?`<label>Confirmer le mot de passe<input id="lW2" type="password" autocomplete="new-password" minlength="6" required></label><p class="small">Pas d’adresse e-mail demandée. Retiens bien ton pseudo et ton mot de passe : sans e-mail, ils ne peuvent pas être récupérés.</p>`:''}<p class="warn" id="lE"></p><button class="go" type="submit" style="width:100%">${mode==='in'?'Se connecter':'Créer mon compte'}</button></form>`);
+ m.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){m.remove();loginModal(b.dataset.t)}});
+ m.querySelector('#lP').focus();
+ m.querySelector('#fLog').addEventListener('submit',async e=>{e.preventDefault();const p=m.querySelector('#lP').value.trim(),s=slug(p),w=m.querySelector('#lW').value,E=m.querySelector('#lE');E.textContent='';
+  if(s.length<3){E.textContent='Pseudo : au moins 3 lettres ou chiffres.';return}
+  if(mode==='up'&&w!==m.querySelector('#lW2').value){E.textContent='Les deux mots de passe sont différents.';return}
+  const btn=m.querySelector('.go');btn.disabled=true;
+  try{if(mode==='up'){PSEUDO=p;const c=await FB.createUserWithEmailAndPassword(FB.auth,s+MAILD,w);await FB.setDoc(FB.doc(FB.db,'pseudos',s),{uid:c.user.uid})}else await FB.signInWithEmailAndPassword(FB.auth,s+MAILD,w);m.remove()}
+  catch(err){E.textContent=ERR(err.code||'?');btn.disabled=false}})}
+async function meModal(){
+ const draw=()=>`<button class="mx" data-x aria-label="Fermer">×</button><h3 style="font-size:24px">Mon compte</h3><p>Pseudo : <strong>${escH(PSEUDO)}</strong></p>
+ <h4>Partager ma progression avec un parent</h4><p class="small">Le parent crée son propre compte, puis tu saisis son pseudo ici. Il pourra voir tes résultats (sans pouvoir les modifier).</p>
+ <ul class="plist">${PARENTS.length?PARENTS.map(p=>`<li>${escH(p.split('|')[1]||'parent')} <button class="minilink" data-rm="${escH(p)}">retirer</button></li>`).join(''):'<li class="small">Aucun parent pour l’instant.</li>'}</ul>
+ <form id="fPar" class="inrow"><input id="pP" placeholder="Pseudo du parent" maxlength="20"><button class="go" type="submit">Ajouter</button></form><p class="warn" id="pE"></p>
+ <div class="btns" style="margin-top:18px"><button class="btn2" id="aOut">Se déconnecter</button></div>`;
+ const m=modal(draw());
+ const wire=()=>{m.querySelector('#fPar').addEventListener('submit',async e=>{e.preventDefault();const s=slug(m.querySelector('#pP').value),E=m.querySelector('#pE');if(!s){return}
+   try{const d=await FB.getDoc(FB.doc(FB.db,'pseudos',s));if(!d.exists()){E.textContent='Aucun compte avec ce pseudo.';return}const uid=d.data().uid;if(uid===USER.uid){E.textContent='C’est ton propre pseudo.';return}
+    if(!PARENTS.some(x=>x.startsWith(uid+'|')))PARENTS.push(uid+'|'+m.querySelector('#pP').value.trim());await pushNow();m.querySelector('.mbox').innerHTML=draw();wire()}catch(err){E.textContent='Impossible d’ajouter ce parent pour le moment.'}});
+  m.querySelectorAll('[data-rm]').forEach(b=>b.addEventListener('click',async()=>{PARENTS=PARENTS.filter(x=>x!==b.dataset.rm);await pushNow();m.querySelector('.mbox').innerHTML=draw();wire()}));
+  m.querySelector('#aOut').addEventListener('click',async()=>{await pushNow();await FB.signOut(FB.auth);m.remove()})};wire()}
+const pushNow=()=>{clearTimeout(pushT);return FB.setDoc(FB.doc(FB.db,'users',USER.uid),{pseudo:PSEUDO,state:JSON.stringify(S),parents:PARENTS,parentIds:PARENTS.map(x=>x.split('|')[0]),updatedAt:Date.now()})};
+async function parentModal(){
+ const m=modal(`<button class="mx" data-x aria-label="Fermer">×</button><h3 style="font-size:24px">Espace parent</h3><div id="pv"><p>Chargement…</p></div>`),pv=m.querySelector('#pv');
+ try{const qs=await FB.getDocs(FB.query(FB.collection(FB.db,'users'),FB.where('parentIds','array-contains',USER.uid)));const kids=[];qs.forEach(d=>kids.push(d.data()));
+  if(!kids.length){pv.innerHTML=`<p>Aucun élève ne partage encore sa progression avec vous.</p><p class="small">Sur le compte de l’élève : « Mon compte » → « Partager ma progression avec un parent », puis saisir votre pseudo : <strong>${escH(PSEUDO)}</strong>.</p>`;return}
+  pv.innerHTML=kids.map(k=>{let st={};try{st=JSON.parse(k.state)||{}}catch(e){}const ch=st.ch||{},L=lvl(st.xp||0),rows=CH.filter(c=>ch[c.id]&&ch[c.id].t).map(c=>{const d=ch[c.id],r=Math.round(100*d.ok/d.t),s=[1,2,3].filter(l=>d.lv[l]>=5).length;return {n:c.n,r,t:d.t,s}}).sort((a,b)=>a.r-b.r);
+   const last=k.updatedAt?new Date(k.updatedAt).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}):'—';
+   return `<section class="kid"><h4 style="font-size:20px">${escH(k.pseudo)}</h4><p class="small">Niveau ${L} · ${st.xp||0} XP · ${st.ok||0} bonnes réponses sur ${st.tot||0} · meilleure série ${st.best||0} · dernière activité : ${last}</p>
+   ${rows.length?`<div class="scroll"><table class="tbl ptab"><tr><th>Chapitre</th><th>Réussite</th><th>Exercices</th><th>Étoiles</th></tr>${rows.map(r=>`<tr><td style="text-align:left">${r.n}</td><td class="${r.r<50?'lowr':''}">${r.r} %</td><td>${r.t}</td><td>${'★'.repeat(r.s)}${'☆'.repeat(3-r.s)}</td></tr>`).join('')}</table></div><p class="small">Chapitres triés du plus fragile au plus solide.</p>`:'<p class="small">Pas encore d’exercice fait.</p>'}</section>`}).join('')}
+ catch(e){pv.innerHTML='<p class="warn">Impossible de charger les données. Vérifiez la connexion internet et les règles de sécurité Firebase.</p>'}}
+document.addEventListener('click',e=>{if(e.target.closest('#aLogin'))loginModal('in');else if(e.target.closest('#aMe'))meModal();else if(e.target.closest('#aParent'))parentModal()});
+(async()=>{try{
+ const [A,Au,F]=await Promise.all([import(FBB+'firebase-app.js'),import(FBB+'firebase-auth.js'),import(FBB+'firebase-firestore.js')]);
+ const app=A.initializeApp(FB_CONF);FB={auth:Au.getAuth(app),db:F.getFirestore(app),...Au,...F};
+ FB.onAuthStateChanged(FB.auth,async u=>{
+  if(!u){USER=null;USERKEY=null;PSEUDO='';PARENTS=[];let g=def();try{const r=localStorage.getItem(KEY);if(r)g=Object.assign(def(),JSON.parse(r))}catch(e){}S=g;cloudState='ready';renderHome();return}
+  USER=u;cloudState='ready';
+  try{const d=await FB.getDoc(FB.doc(FB.db,'users',u.uid));
+   if(d.exists()){const v=d.data();PSEUDO=v.pseudo||PSEUDO||u.email.split('@')[0];PARENTS=v.parents||[];try{S=Object.assign(def(),JSON.parse(v.state||'{}'))}catch(e){S=def()}}
+   else{PSEUDO=PSEUDO||u.email.split('@')[0];let g=def();try{const r=localStorage.getItem(KEY);if(r)g=Object.assign(def(),JSON.parse(r))}catch(e){}S=g;await pushNow();try{localStorage.removeItem(KEY)}catch(e){}if(g.tot>0)toast('Progression importée','Ce que tu avais fait sur cet appareil est maintenant dans ton compte.')}
+   USERKEY=KEY+'-u-'+u.uid;try{localStorage.setItem(USERKEY,JSON.stringify(S))}catch(e){}
+  }catch(e){console.warn(e);toast('Mode hors ligne','La progression sera synchronisée plus tard.')}
+  renderHome()});
+}catch(e){cloudState='off';renderHome()}})();
+
 $('#bReset').addEventListener('click',()=>{const m=document.createElement('div');m.className='modal';m.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="mt"><h3 id="mt" style="font-size:24px">Tout remettre à zéro ?</h3><p>XP, étoiles, trophées et records seront effacés de cet appareil. Impossible de revenir en arrière.</p><div class="btns"><button class="btn2" data-a="no">Annuler</button><button class="btn2 danger" data-a="yes">Effacer</button></div></div>`;document.body.appendChild(m);
  m.addEventListener('click',e=>{const a=e.target.dataset.a;if(a==='yes'){S=def();save();renderHome()}if(a||e.target===m)m.remove()});m.querySelector('[data-a=no]').focus()});
 function openCours(id){const s=CO.find(x=>x.id===id);if(!s)return;const tmp=document.createElement('div');tmp.innerHTML=s.html;const heads=[...tmp.querySelectorAll('h2[id]')];
