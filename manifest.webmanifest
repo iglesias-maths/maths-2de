@@ -1,6 +1,6 @@
 {
-  "name": "Maths 2de — le défi",
-  "short_name": "Maths 2de",
+  "name": "Le défi 2de",
+  "short_name": "Défi 2de",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
