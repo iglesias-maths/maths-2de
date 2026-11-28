@@ -787,10 +787,279 @@ G.racines=L=>{const t=R(0,2);
  if(t===1){const k1=R(2,5),k2=R(1,4),m=P([2,3,5]);if(k1===k2)return G.racines(3);const s=k1+k2;return {q:`Écrire ${rt(k1*k1*m)} + ${rt(k2*k2*m)} sous la forme a${rt(m)}.`,...qcm(`${s}${rt(m)}`,[rt((k1*k1+k2*k2)*m),`${s*s}${rt(m)}`,`${k1*k2}${rt(m)}`]),hint:`Simplifie chaque racine en faisant apparaître un carré parfait : √(a² × b) = a√b.`,sol:`${rt(k1*k1*m)} = ${rt(k1*k1+' × '+m)} = ${k1}${rt(m)} et ${rt(k2*k2*m)} = ${k2===1?rt(m):k2+rt(m)}, donc la somme vaut ${s}${rt(m)}.`}}
  const k=R(2,6),m=P([2,3,5,6,7,10]);return {q:`Simplifier ${rt(k*k*m)}.`,...qcm(`${k}${rt(m)}`,[`${m}${rt(k)}`,`${k*k}${rt(m)}`,rt(k+m)]),hint:`Cherche le plus grand carré parfait qui divise ${k*k*m}.`,sol:`${rt(k*k*m)} = ${rt(k*k+' × '+m)} = ${rt(k*k)} × ${rt(m)} = ${k}${rt(m)}`}};
 
+/* ===== Vecteurs (Séquence 2) : figures, démonstrations, expressions — notions des exercices de cours ===== */
+const g2=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};
+const nq=(n,d)=>{if(d<0){n=-n;d=-d}const g=g2(n,d);return [n/g,d/g]};
+const toQ=x=>{for(let d=1;d<=24;d++){const n=Math.round(x*d);if(Math.abs(n/d-x)<1e-9)return nq(n,d)}return [Math.round(x*1000),1000]};
+const cS=x=>{const [n,d]=toQ(x);if(n===d)return '';if(n===-d)return '−';return fr(n,d)};
+const cA=x=>{const [n,d]=toQ(Math.abs(x));return n===d?'':fr(n,d)};
+const LN=terms=>{let s='';for(const [k,v] of terms){if(Math.abs(k)<1e-12)continue;const a=cA(k);s+=s?(k<0?' − ':' + ')+a+v:(k<0?'−':'')+a+v}return s||V('0')};
+const QS=x=>{const [n,d]=toQ(x);return fr(n,d)};
+const ansQ=x=>{const [n,d]=toQ(x);return d===1?{a:n}:{a:n/d,ansH:fr(n,d),ph:'ex : −3/2'}};
+const POOL='ABCDEFGHJKLMNRSTUVW'.split('');
+const relab=keys=>{const L=shuf(POOL.slice()),m={};keys.forEach((k,i)=>m[k]=L[i]);return {m,f:s=>s.replace(/\b[A-Z]{1,5}\b/g,t=>[...t].every(c=>m[c])?[...t].map(c=>m[c]).join(''):t)}};
+const eqP=(p,q)=>Math.abs(p[0]-q[0])<1e-9&&Math.abs(p[1]-q[1])<1e-9;
+const sub=(p,q)=>[p[0]-q[0],p[1]-q[1]];
+const VF=['Vrai','Faux'];
+const chainV=(x,y,via,ex)=>x===via?ex(y):y===via?ex(x,1):`${V(x+via)} + ${V(via+y)}`;
+/* --- dessin d'une figure de points --- */
+const ptFig=(P,segs,opt={})=>{const ks=Object.keys(P),ys=opt.ys||1,sk=opt.sk||0,xs0=ks.map(k=>P[k][0]+sk*P[k][1]),ys0=ks.map(k=>P[k][1]*ys);
+ const mnx=Math.min(...xs0),mxx=Math.max(...xs0),mny=Math.min(...ys0),mxy=Math.max(...ys0),span=Math.max(mxx-mnx,(mxy-mny)*1.3,1),S=Math.min(opt.S||60,300/span),pad=30;
+ const X=k=>(P[k][0]+sk*P[k][1]-mnx)*S+pad,Y=k=>(mxy-P[k][1]*ys)*S+pad,W=(mxx-mnx)*S+2*pad,H=(mxy-mny)*S+2*pad,cx=ks.reduce((s,k)=>s+X(k),0)/ks.length,cy=ks.reduce((s,k)=>s+Y(k),0)/ks.length;
+ let b='';for(const [a,c] of segs)b+=`<line x1="${X(a).toFixed(1)}" y1="${Y(a).toFixed(1)}" x2="${X(c).toFixed(1)}" y2="${Y(c).toFixed(1)}" stroke="var(--ok)" stroke-width="2.4"/>`;
+ for(const k of ks){const x=X(k),y=Y(k);let dx=x-cx,dy=y-cy;const n=Math.hypot(dx,dy)||1;dx/=n;dy/=n;
+  const inc=[];for(const [a,c] of segs){if(a===k||c===k){const o=a===k?c:a,ux=X(o)-x,uy=Y(o)-y,l=Math.hypot(ux,uy)||1;inc.push([ux/l,uy/l])}
+   else{const ax=X(a),ay=Y(a),bx=X(c),by=Y(c),L2=(bx-ax)**2+(by-ay)**2,t=L2?((x-ax)*(bx-ax)+(y-ay)*(by-ay))/L2:0;if(t>0.02&&t<0.98&&Math.hypot(ax+t*(bx-ax)-x,ay+t*(by-ay)-y)<2){const l=Math.sqrt(L2);inc.push([(bx-ax)/l,(by-ay)/l],[(ax-bx)/l,(ay-by)/l])}}}
+  if(inc.length){let best=-9,bd=[dx,dy];for(let i=0;i<16;i++){const a=i*Math.PI/8,cx2=Math.cos(a),cy2=Math.sin(a),m=Math.min(...inc.map(u=>1-(u[0]*cx2+u[1]*cy2)))+0.15*(cx2*dx+cy2*dy);if(m>best){best=m;bd=[cx2,cy2]}}[dx,dy]=bd}
+  if(opt.lab&&opt.lab[k]){dx=opt.lab[k][0];dy=opt.lab[k][1]}
+  b+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.6" fill="currentColor"/><text x="${(x+dx*17-6).toFixed(1)}" y="${(y+dy*17+6).toFixed(1)}" class="pl">${opt.name?opt.name(k):k}</text>`}
+ return `<svg viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" class="vgrid" role="img" aria-label="Figure géométrique" style="max-width:${Math.min(W,420).toFixed(0)}px">${b}</svg>`};
+/* --- figures du cours (coordonnées entières) --- */
+const FIGS=[
+ ()=>({P:{A:[0,0],B:[4,0],C:[6,2],D:[2,2],O:[3,1]},s:'ABCD AC BD',ys:1.3,txt:'ABCD est un parallélogramme de centre O.'}),
+ ()=>({P:{A:[0,0],B:[4,0],C:[4,2],D:[0,2],O:[2,1]},s:'ABCD AC BD',ys:1,txt:'ABCD est un rectangle de centre O.'}),
+ ()=>({P:{A:[0,0],B:[2,0],C:[4,0],D:[6,0],E:[1,1],F:[3,1],G:[5,1]},s:'AD EG AE EB BF FC CG GD',ys:1.732,txt:'Les triangles AEB, EBF, BFC, FCG et CGD sont équilatéraux.'}),
+ ()=>({P:{A:[2,3],B:[0,2],C:[2,1],D:[4,2],E:[6,3],F:[8,2],G:[6,1]},s:'ABCDA EDGFE',ys:1.5,txt:'ABCD et EDGF sont des losanges ; G et E sont les symétriques respectifs de A et C par rapport à D.'}),
+ ()=>({P:{A:[0,0],B:[3,0],C:[4,2],D:[1,2],E:[5,3],F:[2,3]},s:'ABCDA ABEFA',ys:1,txt:'ABCD et ABEF sont deux parallélogrammes.'}),
+ ()=>({P:{A:[0,0],B:[1,0],C:[2,0],D:[3,0],J:[0,1],K:[1,1],L:[2,1],E:[3,1],I:[0,2],H:[1,2],G:[2,2],F:[3,2]},s:'AD JE IF AI BH CG DF',ys:1,txt:'La figure est formée de six carrés.'}),
+ ()=>({P:{A:[0,0],B:[2,0],C:[4,0],F:[0,2],E:[2,2],D:[4,2],G:[2,4]},s:'AC FD AF CD BG FG GD FB BD',ys:1,txt:'La figure est tracée sur un quadrillage.'})];
+const segsOf=s=>{const out=[];for(const w of s.split(' '))for(let i=0;i<w.length-1;i++)out.push([w[i],w[i+1]]);return out};
+const mkFig=()=>{const F=P(FIGS)(),r=relab(Object.keys(F.P)),Pm={};for(const k in F.P)Pm[r.m[k]]=F.P[k];
+ return {P:Pm,txt:r.f(F.txt),svg:ptFig(Pm,segsOf(r.f(F.s)),{ys:F.ys})}};
+const findPt=(P,q)=>Object.keys(P).find(k=>eqP(P[k],q));
+const pairs=P0=>{const ks=Object.keys(P0),o=[];for(const a of ks)for(const b of ks)if(a!==b)o.push([a,b]);return o};
+const parW='(éventuellement aplati)';
+function figQ(L){
+ for(let tr=0;tr<80;tr++){const F=mkFig(),Pp=F.P,ks=Object.keys(Pp),pr=pairs(Pp),d=([a,b])=>sub(Pp[b],Pp[a]),t=L===1?R(0,4):R(0,1);
+  const pre=`${F.txt}<br>`;
+  if(t===0||t===1){/* représentant d'origine / d'extrémité */
+   const [Y,Z]=P(pr),dv=d([Y,Z]),X=P(ks.filter(k=>k!==(t===0?Y:Z)));const W=findPt(Pp,t===0?[Pp[X][0]+dv[0],Pp[X][1]+dv[1]]:[Pp[X][0]-dv[0],Pp[X][1]-dv[1]]);if(!W||W===X)continue;
+   const good=t===0?V(X+W):V(W+X),bads=shuf([t===0?V(W+X):V(X+W),...ks.filter(k=>k!==X&&k!==W).map(k=>t===0?V(X+k):V(k+X))]);
+   const quad=t===0?`${Y}${Z}${W}${X}`:`${Y}${Z}${X}${W}`;
+   return {q:pre+`Quel est le représentant ${t===0?'d’origine':'d’extrémité'} ${X} du vecteur ${V(Y+Z)} ?`,fig:F.svg,...qcm(good,bads),hint:`Cherche le point qu’on atteint en faisant, ${t===0?'depuis '+X:'pour arriver en '+X}, le même déplacement que de ${Y} vers ${Z} : même direction, même sens, même longueur.`,sol:`${t===0?`Depuis ${X}, le déplacement de ${Y} vers ${Z} mène en ${W}`:`Le déplacement de ${Y} vers ${Z}, effectué depuis ${W}, mène en ${X}`} : ${V(Y+Z)} = ${good}. Autrement dit, ${quad} est un parallélogramme ${parW}.`}}
+  if(t===2){/* vecteur égal */
+   const [Y,Z]=P(pr),dv=d([Y,Z]),eqs=pr.filter(p=>!(p[0]===Y&&p[1]===Z)&&eqP(d(p),dv));if(!eqs.length)continue;const g=P(eqs),good=V(g[0]+g[1]);
+   const bads=shuf(pr.filter(p=>!eqP(d(p),dv))).sort((p,q)=>(eqP(d(q),[-dv[0],-dv[1]])?1:0)-(eqP(d(p),[-dv[0],-dv[1]])?1:0)).map(p=>V(p[0]+p[1]));
+   const opp=pr.find(p=>eqP(d(p),[-dv[0],-dv[1]])&&!(p[0]===Z&&p[1]===Y));
+   return {q:pre+`Quel vecteur est égal au vecteur ${V(Y+Z)} ?`,fig:F.svg,...qcm(good,[...(opp?[V(opp[0]+opp[1])]:[]),V(Z+Y),...bads]),hint:'Deux vecteurs égaux : même direction, même sens, même norme. Attention au sens (ordre des lettres) !',sol:`${V(Y+Z)} et ${good} ont la même direction, le même sens et la même longueur : ${V(Y+Z)} = ${good}, donc ${Y}${Z}${g[1]}${g[0]} est un parallélogramme ${parW}.${opp?` Attention : ${V(opp[0]+opp[1])} a la même direction et la même norme mais le sens contraire, c’est l’opposé : ${V(opp[0]+opp[1])} = −${V(Y+Z)}.`:''}`}}
+  if(t===3){/* opposé */
+   const [Y,Z]=P(pr),dv=d([Y,Z]),ops=pr.filter(p=>!(p[0]===Z&&p[1]===Y)&&eqP(d(p),[-dv[0],-dv[1]]));if(!ops.length)continue;const g=P(ops),good=V(g[0]+g[1]);
+   const eq=pr.find(p=>!(p[0]===Y&&p[1]===Z)&&eqP(d(p),dv));const bads=shuf(pr.filter(p=>!eqP(d(p),[-dv[0],-dv[1]]))).map(p=>V(p[0]+p[1]));
+   return {q:pre+`Quel vecteur est l’opposé du vecteur ${V(Y+Z)} ?`,fig:F.svg,...qcm(good,[...(eq?[V(eq[0]+eq[1])]:[]),...bads]),hint:'L’opposé a la même direction et la même norme, mais le sens contraire.',sol:`${good} a la même direction et la même longueur que ${V(Y+Z)}, mais va dans le sens contraire : ${good} = −${V(Y+Z)} = ${V(Z+Y)}.`}}
+  /* vrai / faux dans la figure */
+  const [Y,Z]=P(pr),dv=d([Y,Z]),truth=Math.random()<.5,kind=R(0,2);
+  if(kind<2){const cand=pr.filter(p=>!(p[0]===Y&&p[1]===Z)&&(kind===0?eqP(d(p),dv):eqP(d(p),[-dv[0],-dv[1]]))===truth&&!(p[0]===Z&&p[1]===Y));if(!cand.length)continue;const g=P(cand);
+   const st=kind===0?`${V(Y+Z)} = ${V(g[0]+g[1])}`:`${V(Y+Z)} = −${V(g[0]+g[1])}`,dg=d(g),rel=eqP(dg,dv)?'égaux':eqP(dg,[-dv[0],-dv[1]])?'opposés (même direction, même norme, sens contraires)':Math.abs(dg[0]*dv[1]-dg[1]*dv[0])<1e-9?'de même direction mais de normes différentes':'de directions différentes';
+   return {q:pre+`Vrai ou faux ?<br>${st}`,fig:F.svg,choices:VF,ans:truth?0:1,hint:'Compare direction, sens et norme des deux vecteurs.',sol:`${truth?'Vrai':'Faux'} : ${V(Y+Z)} et ${V(g[0]+g[1])} sont ${rel}.`}}
+  const X=P(ks.filter(k=>k!==Y&&k!==Z)),img=[Pp[X][0]+dv[0],Pp[X][1]+dv[1]],Wt=findPt(Pp,img);const others=ks.filter(k=>k!==X&&k!==Wt);
+  const Wc=truth?Wt:P(others);if(!Wc)continue;
+  return {q:pre+`Vrai ou faux ?<br>${Wc} est l’image de ${X} par la translation de vecteur ${V(Y+Z)}.`,fig:F.svg,choices:VF,ans:truth?0:1,hint:`${Wc} est l’image de ${X} par cette translation si et seulement si ${V(X+Wc)} = ${V(Y+Z)}.`,sol:`${truth?'Vrai':'Faux'} : il faudrait ${V(X+Wc)} = ${V(Y+Z)}. ${Wt?`L’image de ${X} est le point ${Wt}`:`L’image de ${X} n’est pas un point nommé de la figure`}${truth?'':`, pas ${Wc}`}.`}}
+ return G.vecgeo(L)}
+/* somme dans une figure (Chasles avec représentants) */
+function figSum(){
+ for(let tr=0;tr<80;tr++){const F=mkFig(),Pp=F.P,ks=Object.keys(Pp),pr=pairs(Pp),d=([a,b])=>sub(Pp[b],Pp[a]);
+  const [Y,Z]=P(pr),[U,Vv]=P(pr.filter(p=>p[0]!==Z));const W=findPt(Pp,[Pp[Z][0]+d([U,Vv])[0],Pp[Z][1]+d([U,Vv])[1]]);if(!W)continue;
+  const res=W===Y?V('0'):V(Y+W),bads=[W===Y?`2${V(Y+Z)}`:V(W+Y),...shuf(ks.filter(k=>k!==Y&&k!==W)).map(k=>V(Y+k)),V(U+Z)];
+  return {q:`${F.txt}<br>Écrire sous la forme d’un seul vecteur : ${V(Y+Z)} + ${V(U+Vv)}`,fig:F.svg,...qcm(res,bads),hint:`Remplace ${V(U+Vv)} par un vecteur égal qui commence en ${Z}, puis utilise Chasles.`,sol:`${V(U+Vv)} = ${V(Z+W)} (même déplacement). Donc ${V(Y+Z)} + ${V(U+Vv)} = ${V(Y+Z)} + ${V(Z+W)} = ${res} (relation de Chasles).`}}
+ return G.chasles(2)}
+/* --- démonstrations : traduire l'énoncé --- */
+const rp=()=>[R(-6,6),R(-6,6)];
+const triOK=(...p)=>{for(let i=0;i<p.length;i++)for(let j=i+1;j<p.length;j++)if(Math.hypot(...sub(p[i],p[j]))<3)return false;return Math.abs((p[1][0]-p[0][0])*(p[2][1]-p[0][1])-(p[1][1]-p[0][1])*(p[2][0]-p[0][0]))>=10};
+const tri3=()=>{let a,b,c;do{a=rp();b=rp();c=rp()}while(!triOK(a,b,c));return [a,b,c]};
+const sy=(p,c)=>[2*c[0]-p[0],2*c[1]-p[1]];
+const tr_=(p,a,b)=>[p[0]+b[0]-a[0],p[1]+b[1]-a[1]];
+const SCN=[
+ {t:'ABC est un triangle. D est le symétrique de A par rapport à C et E le symétrique de B par rapport à C.',b:()=>{const [A,B,C]=tri3();return {A,B,C,D:sy(A,C),E:sy(B,C)}},s:'AB BC CA AD BE',
+  f:[`C est le milieu de [AD] : ${V('AC')} = ${V('CD')}`,`C est le milieu de [BE] : ${V('BC')} = ${V('CE')}`],
+  eq:[['D','E','B','A',`Les diagonales [AD] et [BE] du quadrilatère ABDE ont le même milieu C : ABDE est un parallélogramme. Donc ${V('AB')} = ${V('ED')}, c’est-à-dire ${V('DE')} = ${V('BA')}.`]],
+  pa:[['ABDE','Les diagonales [AD] et [BE] ont le même milieu C : ABDE est un parallélogramme.']],mid:[]},
+ {t:`ABCD est un parallélogramme. T est l’image de B par la translation de vecteur ${V('AB')}, R l’image de D par la translation de vecteur ${V('AD')} et S l’image de C par la translation de vecteur ${V('AC')}.`,b:()=>{const [A,B,D]=tri3(),C=tr_(B,A,D);return {A,B,C,D,T:tr_(B,A,B),R:tr_(D,A,D),S:tr_(C,A,C)}},s:'ABCDA BT DR CS',
+  f:[`ABCD parallélogramme : ${V('AB')} = ${V('DC')} et ${V('AD')} = ${V('BC')}`,`${V('BT')} = ${V('AB')}`,`${V('DR')} = ${V('AD')}`,`${V('CS')} = ${V('AC')}`],
+  eq:[['C','T','D','B',`${V('CT')} = ${V('CB')} + ${V('BT')} = ${V('DA')} + ${V('AB')} = ${V('DB')}.`],['D','R','B','C',`${V('DR')} = ${V('AD')} = ${V('BC')}.`]],
+  pa:[['DRCB',`${V('DR')} = ${V('AD')} = ${V('BC')} : DRCB est un parallélogramme.`],['ATSR',`DRCB est un parallélogramme donc ${V('RC')} = ${V('DB')} ; or ${V('CT')} = ${V('DB')}, donc C est le milieu de [RT]. De plus ${V('AC')} = ${V('CS')} : C est aussi le milieu de [AS]. Les diagonales de ATSR ont le même milieu : c’est un parallélogramme.`]],
+  mid:[['C','R','T',`DRCB est un parallélogramme donc ${V('RC')} = ${V('DB')}. Et ${V('CT')} = ${V('CB')} + ${V('BT')} = ${V('DA')} + ${V('AB')} = ${V('DB')}. Donc ${V('RC')} = ${V('CT')} : C est le milieu de [RT].`]]},
+ {t:`ABC est un triangle. D est le symétrique de A par rapport à C et E l’image de C par la translation de vecteur ${V('BC')}.`,b:()=>{const [A,B,C]=tri3();return {A,B,C,D:sy(A,C),E:tr_(C,B,C)}},s:'AB BC CA AD CE',
+  f:[`C est le milieu de [AD] : ${V('AC')} = ${V('CD')}`,`${V('CE')} = ${V('BC')}`],
+  eq:[['A','E','B','D',`${V('AE')} = ${V('AC')} + ${V('CE')} = ${V('CD')} + ${V('BC')} = ${V('BC')} + ${V('CD')} = ${V('BD')}.`]],
+  pa:[['AEDB',`${V('AE')} = ${V('AC')} + ${V('CE')} = ${V('CD')} + ${V('BC')} = ${V('BD')} : AEDB est un parallélogramme.`]],mid:[['C','B','E',`${V('BC')} = ${V('CE')} : C est le milieu de [BE].`]]},
+ {t:`ABC est un triangle. D et E sont les symétriques respectifs de A et C par rapport à B, et F est l’image de B par la translation de vecteur ${V('AC')}.`,b:()=>{const [A,B,C]=tri3();return {A,B,C,D:sy(A,B),E:sy(C,B),F:tr_(B,A,C)}},s:'AB BC CA AD CE BF',
+  f:[`B est le milieu de [AD] : ${V('AB')} = ${V('BD')}`,`B est le milieu de [CE] : ${V('CB')} = ${V('BE')}`,`${V('BF')} = ${V('AC')}`],
+  eq:[['B','C','D','F',`${V('DF')} = ${V('DB')} + ${V('BF')} = ${V('BA')} + ${V('AC')} = ${V('BC')}.`]],
+  pa:[['ACDE','Les diagonales [AD] et [CE] ont le même milieu B : ACDE est un parallélogramme.']],mid:[]},
+ {t:`ABCD est un parallélogramme. E est l’image de D par la translation de vecteur ${V('CD')} et F l’image de B par la translation de vecteur ${V('AB')}.`,b:()=>{const [A,B,D]=tri3(),C=tr_(B,A,D);return {A,B,C,D,E:tr_(D,C,D),F:tr_(B,A,B)}},s:'ABCDA DE BF',
+  f:[`ABCD parallélogramme : ${V('AB')} = ${V('DC')}`,`${V('DE')} = ${V('CD')}`,`${V('BF')} = ${V('AB')}`],
+  eq:[['B','F','E','D',`${V('BF')} = ${V('AB')} = ${V('DC')} ; et ${V('DE')} = ${V('CD')} donne ${V('ED')} = ${V('DC')}. Donc ${V('BF')} = ${V('ED')}.`]],
+  pa:[['BFDE',`${V('BF')} = ${V('AB')} = ${V('DC')} = ${V('ED')} : BFDE est un parallélogramme.`]],mid:[['D','C','E',`${V('CD')} = ${V('DE')} : D est le milieu de [CE].`]]},
+ {t:'ABCD est un parallélogramme. E est le point tel que ABDE est un parallélogramme.',b:()=>{const [A,B,D]=tri3(),C=tr_(B,A,D);return {A,B,C,D,E:tr_(A,B,D)}},s:'ABCDA BD DE EA',
+  f:[`ABCD parallélogramme : ${V('AB')} = ${V('DC')}`,`ABDE parallélogramme : ${V('AB')} = ${V('ED')}`],
+  eq:[['E','D','D','C',`${V('ED')} = ${V('AB')} = ${V('DC')}.`]],pa:[],
+  mid:[['D','C','E',`${V('ED')} = ${V('AB')} et ${V('AB')} = ${V('DC')}, donc ${V('ED')} = ${V('DC')} : D est le milieu de [CE].`]]},
+ {t:`ABC est un triangle. M est l’image de C par la translation de vecteur ${V('AC')} et N l’image de C par la translation de vecteur ${V('BC')}.`,b:()=>{const [A,B,C]=tri3();return {A,B,C,M:tr_(C,A,C),N:tr_(C,B,C)}},s:'AB BC CA CM CN',
+  f:[`${V('CM')} = ${V('AC')}`,`${V('CN')} = ${V('BC')}`],
+  eq:[['A','B','N','M',`${V('NM')} = ${V('NC')} + ${V('CM')} = ${V('CB')} + ${V('AC')} = ${V('AC')} + ${V('CB')} = ${V('AB')}.`]],
+  pa:[['ABMN',`${V('NM')} = ${V('NC')} + ${V('CM')} = ${V('CB')} + ${V('AC')} = ${V('AB')} : ABMN est un parallélogramme.`]],mid:[['C','A','M',`${V('AC')} = ${V('CM')} : C est le milieu de [AM].`]]},
+ {t:`ABC est un triangle. D est le point tel que ${V('AD')} = ${V('AB')} + ${V('AC')} et E le point tel que ${V('BE')} = ${V('BA')} + ${V('BC')}.`,b:()=>{const [A,B,C]=tri3();return {A,B,C,D:tr_(B,A,C),E:tr_(A,B,C)}},s:'AB BC CA AD BE',
+  f:[`${V('AD')} = ${V('AB')} + ${V('AC')} : ABDC est un parallélogramme (règle du parallélogramme)`,`${V('BE')} = ${V('BA')} + ${V('BC')} : BAEC est un parallélogramme`],
+  eq:[['C','D','A','B',`ABDC est un parallélogramme, donc ${V('CD')} = ${V('AB')}.`],['A','E','B','C',`BAEC est un parallélogramme, donc ${V('AE')} = ${V('BC')}.`]],
+  pa:[],mid:[['C','E','D',`BAEC parallélogramme : ${V('EC')} = ${V('AB')} ; ABDC parallélogramme : ${V('CD')} = ${V('AB')}. Donc ${V('EC')} = ${V('CD')} : C est le milieu de [ED].`]]},
+ {t:'ADC est un triangle. B est le point tel que ADCB est un parallélogramme ; E et F sont les symétriques respectifs de C et B par rapport à A.',b:()=>{const [A,D,C]=tri3();const B=tr_(A,D,C);return {A,B,C,D,E:sy(C,A),F:sy(B,A)}},s:'AD DC CB BA CE BF',
+  f:[`ADCB parallélogramme : ${V('AD')} = ${V('BC')}`,`A est le milieu de [CE] : ${V('CA')} = ${V('AE')}`,`A est le milieu de [BF] : ${V('BA')} = ${V('AF')}`],
+  eq:[['A','D','E','F',`${V('EF')} = ${V('EA')} + ${V('AF')} = ${V('AC')} + ${V('BA')} = ${V('BA')} + ${V('AC')} = ${V('BC')} = ${V('AD')}.`]],
+  pa:[['EFCB','Les diagonales [EC] et [FB] ont le même milieu A : EFCB est un parallélogramme.']],mid:[]}];
+const isPara=(Pp,w)=>{const [a,b,c,d]=[...w].map(k=>Pp[k]);return eqP([a[0]+c[0],a[1]+c[1]],[b[0]+d[0],b[1]+d[1]])&&Math.abs((b[0]-a[0])*(d[1]-a[1])-(b[1]-a[1])*(d[0]-a[0]))>1e-9};
+function proofQ(L){
+ for(let tr=0;tr<60;tr++){const sc=P(SCN),Pp0=sc.b(),ks0=Object.keys(Pp0);
+  if(ks0.some((k,i)=>ks0.some((j,l)=>l>i&&eqP(Pp0[k],Pp0[j]))))continue;
+  const r=relab(ks0),f=r.f,Pp={};for(const k in Pp0)Pp[r.m[k]]=Pp0[k];const ks=Object.keys(Pp),d=(a,b)=>sub(Pp[b],Pp[a]);
+  const facts=`On traduit l’énoncé :<br>• ${sc.f.map(f).join('<br>• ')}`,fig=`<div class="fig">${ptFig(Pp,segsOf(f(sc.s)),{S:40})}</div>`,st=f(sc.t);
+  const types=L===2?['eq','eq','hole']:['pa','mid','eq'],ty=P(types.filter(x=>x==='hole'||x==='eq'?sc.eq.length:sc[x].length));if(!ty)continue;
+  if(ty==='eq'||ty==='hole'){const [a,b,c,e,pf]=P(sc.eq).map((x,i)=>i<4?r.m[x]:f(x));
+   if(ty==='hole'){const good=V(c+e),bads=shuf(pairs(Pp).filter(([x,y])=>!eqP(d(x,y),d(a,b))).map(([x,y])=>V(x+y))).sort((p,q)=>(q.includes(e)?1:0)-(p.includes(e)?1:0));
+    return {q:`${st}<br>Compléter : ${V(a+b)} = …`,...qcm(good,[V(e+c),...bads]),hint:'Traduis chaque phrase de l’énoncé par une égalité vectorielle, puis enchaîne-les (Chasles, égalités du parallélogramme).',sol:`${facts}<br>${pf}${fig}`}}
+   const bads=[];for(let k=0;k<200&&bads.length<6;k++){const [x,y,z,w]=shuf(ks).slice(0,4);const s=`${V(x+y)} = ${V(z+w)}`;if(!eqP(d(x,y),d(z,w))&&!bads.includes(s))bads.push(s)}
+   const near=[[b,a,c,e],[a,b,e,c],[a,c,b,e]].filter(([x,y,z,w])=>!eqP(d(x,y),d(z,w))).map(([x,y,z,w])=>`${V(x+y)} = ${V(z+w)}`);
+   return {q:`${st}<br>Quelle égalité vectorielle est vraie ?`,...qcm(`${V(a+b)} = ${V(c+e)}`,[...near,...bads]),hint:'Traduis l’énoncé en égalités vectorielles (translation, symétrie, parallélogramme), puis enchaîne-les avec la relation de Chasles.',sol:`${facts}<br>${pf}${fig}`}}
+  if(ty==='pa'){const [w0,pf0]=P(sc.pa),w=f(w0),pf=f(pf0);if(!isPara(Pp,w))continue;
+   const bads=[];const perms=[w[0]+w[1]+w[3]+w[2],w[0]+w[2]+w[1]+w[3],w[1]+w[0]+w[2]+w[3]];for(const p of perms)if(!isPara(Pp,p))bads.push(p+' est un parallélogramme');
+   for(let k=0;k<200&&bads.length<6;k++){const p=shuf(ks).slice(0,4).join('');if(!isPara(Pp,p))bads.push(p+' est un parallélogramme')}
+   return {q:`${st}<br>Laquelle de ces affirmations peut-on démontrer ?`,...qcm(w+' est un parallélogramme',bads),hint:`Pour démontrer que ABCD est un parallélogramme : on montre ${V('AB')} = ${V('DC')}, ou que les diagonales [AC] et [BD] ont le même milieu.`,sol:`${facts}<br>${pf}${fig}`}}
+  const [m0,x0,y0,pf0]=P(sc.mid),[m,x,y]=[m0,x0,y0].map(c=>r.m[c]),pf=f(pf0);
+  const bads=[];for(let k=0;k<300&&bads.length<6;k++){const [p,q,s]=shuf(ks).slice(0,3);const P1=Pp[p],a1=Pp[q],b1=Pp[s];if(!eqP([2*P1[0],2*P1[1]],[a1[0]+b1[0],a1[1]+b1[1]])){const t=`${p} est le milieu de [${q}${s}]`;if(!bads.includes(t))bads.push(t)}}
+  return {q:`${st}<br>Laquelle de ces affirmations peut-on démontrer ?`,...qcm(`${m} est le milieu de [${x}${y}]`,bads),hint:`I est le milieu de [AB] si et seulement si ${V('AI')} = ${V('IB')}.`,sol:`${facts}<br>${pf}${fig}`}}
+ return G.chasles(L)}
+/* traduire une phrase (L1-L2) */
+function transQ(){const r=relab(['A','B','C','D']),[A,B,C,D]=['A','B','C','D'].map(k=>r.m[k]),t=R(0,4);
+ if(t===0)return {q:`${D} est l’image de ${C} par la translation de vecteur ${V(A+B)}. Quelle égalité est vraie ?`,...qcm(`${V(C+D)} = ${V(A+B)}`,[`${V(D+C)} = ${V(A+B)}`,`${V(A+C)} = ${V(B+D)}`,`${V(A+D)} = ${V(B+C)}`]),hint:`L’image M de P par la translation de vecteur ${V('u')} vérifie ${V('PM')} = ${V('u')}.`,sol:`${D} est l’image de ${C} par la translation de vecteur ${V(A+B)} ⟺ ${V(C+D)} = ${V(A+B)} ⟺ ${A}${B}${D}${C} est un parallélogramme ${parW}.`};
+ if(t===1)return {q:`${B} est le symétrique de ${A} par rapport à ${C}. Quelle égalité est vraie ?`,...qcm(`${V(A+C)} = ${V(C+B)}`,[`${V(C+A)} = ${V(C+B)}`,`${V(A+B)} = ${V(C+B)}`,`${V(A+C)} = ${V(B+C)}`]),hint:`${B} symétrique de ${A} par rapport à ${C} signifie que ${C} est le milieu de [${A}${B}].`,sol:`${C} est le milieu de [${A}${B}], donc ${V(A+C)} = ${V(C+B)}. (Attention : ${V(C+A)} = −${V(C+B)}, ce ne sont pas des vecteurs égaux.)`};
+ if(t===2)return {q:`${V(A+B)} = ${V(D+C)}. Quel quadrilatère est un parallélogramme (éventuellement aplati) ?`,...qcm(`${A}${B}${C}${D}`,[`${A}${B}${D}${C}`,`${A}${C}${B}${D}`,`${A}${D}${B}${C}`]),hint:`${V('AB')} = ${V('DC')} ⟺ ABCD est un parallélogramme : on lit A → B → C → D.`,sol:`${V(A+B)} = ${V(D+C)} ⟺ ${A}${B}${C}${D} est un parallélogramme : on part de ${A}, on va en ${B}, puis en ${C} (fin du 2ᵉ vecteur), puis en ${D}.`};
+ if(t===3)return {q:`${C} est l’image de ${B} par la translation de vecteur ${V(A+B)}. Que peut-on affirmer ?`,...qcm(`${B} est le milieu de [${A}${C}]`,[`${A} est le milieu de [${B}${C}]`,`${C} est le milieu de [${A}${B}]`,`${A}${B}${C} est un triangle isocèle`]),hint:'Traduis par une égalité vectorielle.',sol:`${V(B+C)} = ${V(A+B)}, c’est-à-dire ${V(A+B)} = ${V(B+C)} : ${B} est le milieu de [${A}${C}].`};
+ return {q:`Quelle est l’image de ${A} par la translation de vecteur ${V(B+C)} lorsque ${A}${B}${C}${D} est un parallélogramme ?`,...qcm(D,[B,C,`le symétrique de ${A} par rapport à ${B}`]),hint:`Cherche le point M tel que ${V(A+'M')} = ${V(B+C)}.`,sol:`Dans le parallélogramme ${A}${B}${C}${D}, ${V(A+D)} = ${V(B+C)} : l’image de ${A} est ${D}.`}}
+/* réciproque */
+const LOGI=[
+ [`${V('AB')} = ${V('CD')}`,'AB = CD',`${V('AB')} ≠ ${V('CD')}`,'AB ≠ CD',false,`Contre-exemple : AB = BA mais ${V('AB')} ≠ ${V('BA')} (sens contraires). Deux segments de même longueur ne donnent pas forcément des vecteurs égaux.`,`deux vecteurs égaux ont la même norme`],
+ ['I est le milieu de [AB]',`${V('AI')} = ${V('IB')}`,'I n’est pas le milieu de [AB]',`${V('AI')} ≠ ${V('IB')}`,true,`C’est la caractérisation vectorielle du milieu : si ${V('AI')} = ${V('IB')}, les points A, I, B sont alignés et AI = IB.`,'c’est la caractérisation du milieu'],
+ [`${V('AB')} = ${V('CD')}`,'(AB) et (CD) sont parallèles',`${V('AB')} ≠ ${V('CD')}`,'(AB) et (CD) ne sont pas parallèles',false,`Contre-exemple : si ${V('CD')} = 2${V('AB')}, les droites sont parallèles mais les vecteurs n’ont pas la même norme.`,'deux vecteurs égaux ont la même direction'],
+ [`${V('AB')} = ${V('0')}`,'A et B sont confondus',`${V('AB')} ≠ ${V('0')}`,'A et B sont distincts',true,`Si A et B sont confondus, ${V('AB')} = ${V('AA')} = ${V('0')}.`,'un vecteur nul a une norme nulle'],
+ [`${V('u')} = ${V('v')}`,`‖${V('u')}‖ = ‖${V('v')}‖`,`${V('u')} ≠ ${V('v')}`,`‖${V('u')}‖ ≠ ‖${V('v')}‖`,false,`Contre-exemple : ${V('u')} et −${V('u')} ont la même norme mais ne sont pas égaux.`,'des vecteurs égaux ont la même norme'],
+ ['B est le milieu de [AC]',`${V('AC')} = 2${V('AB')}`,'B n’est pas le milieu de [AC]',`${V('AC')} ≠ 2${V('AB')}`,true,`Si ${V('AC')} = 2${V('AB')}, alors ${V('AB')} + ${V('BC')} = 2${V('AB')}, donc ${V('BC')} = ${V('AB')} : B est le milieu de [AC].`,`si B est le milieu, ${V('AC')} = ${V('AB')} + ${V('BC')} = 2${V('AB')}`],
+ [`${V('AC')} = 3${V('AB')}`,'A, B et C sont alignés',`${V('AC')} ≠ 3${V('AB')}`,'A, B et C ne sont pas alignés',false,`Contre-exemple : si B est le milieu de [AC], les points sont alignés mais ${V('AC')} = 2${V('AB')}.`,`${V('AC')} et ${V('AB')} sont colinéaires`],
+ [`${V('AB')} + ${V('AC')} = ${V('AD')}`,'ABDC est un parallélogramme',`${V('AB')} + ${V('AC')} ≠ ${V('AD')}`,'ABDC n’est pas un parallélogramme',true,`C’est la règle du parallélogramme, qui est une équivalence.`,'c’est la règle du parallélogramme']];
+function logQ(){const it=P(LOGI),r=relab(['A','B','C','D','I']),f=r.f,[H,C,nH,nC,rec,ex,why]=it.map(x=>typeof x==='string'?f(x):x);
+ const Pp=`Si ${H}, alors ${C}.`,rc=`Si ${C}, alors ${H}.`;
+ if(Math.random()<.5)return {q:`On considère la proposition P : « ${Pp} »<br>Quelle est la proposition réciproque de P ?`,...qcm(`Si ${C}, alors ${H}.`,[`Si ${H}, alors ${C}.`,`Si ${nC}, alors ${nH}.`,`Si ${nH}, alors ${nC}.`]),hint:'La réciproque de « Si H, alors C » est « Si C, alors H » : on échange l’hypothèse et la conclusion.',sol:`On échange hypothèse et conclusion : « ${rc} »<br>(« Si ${nC}, alors ${nH} » est la contraposée, qui a toujours la même valeur de vérité que P.)`};
+ return {q:`La proposition P : « ${Pp} » est vraie (${why}).<br>Sa réciproque « ${rc} » est-elle vraie ?`,choices:['Oui, elle est vraie','Non, elle est fausse'],ans:rec?0:1,hint:'Pour montrer qu’une proposition est fausse, un seul contre-exemple suffit.',sol:`${rec?'Oui':'Non'}. ${ex}`}}
+/* points alignés : vrai/faux à partir d'une relation */
+function lineVF(){const r=relab(['A','B','X']),[A,B,X]=['A','B','X'].map(k=>r.m[k]);const ks=[2,3,-1,-2,-3,.5,-.5,1.5,4];
+ const form=R(0,4),k=P(ks);let x,giv,der;
+ if(form===0){x=k;giv=`${V(A+X)} = ${LN([[k,V(A+B)]])}`;der=''}
+ else if(form===1){x=1+k;giv=`${V(B+X)} = ${LN([[k,V(A+B)]])}`;der=`${V(A+X)} = ${V(A+B)} + ${V(B+X)} = ${LN([[x,V(A+B)]])}`}
+ else if(form===2){x=-k;giv=`${V(X+A)} = ${LN([[k,V(A+B)]])}`;der=`${V(A+X)} = −${V(X+A)} = ${LN([[x,V(A+B)]])}`}
+ else if(form===3){x=1-k;giv=`${V(X+B)} = ${LN([[k,V(A+B)]])}`;der=`${V(A+X)} = ${V(A+B)} + ${V(B+X)} = ${V(A+B)} − ${V(X+B)} = ${LN([[x,V(A+B)]])}`}
+ else {x=.5;giv=`${X} est le milieu de [${A}${B}]`;der=`${V(A+X)} = ${LN([[.5,V(A+B)]])}`}
+ if(Math.abs(x)<1e-9||Math.abs(x-1)<1e-9)return lineVF();
+ const pos={[A]:0,[B]:1,[X]:x},nm=[A,B,X],truth=Math.random()<.5;let st,ok,just;
+ const typ=R(0,2);
+ if(typ<2){const [p,q]=shuf(nm).slice(0,2),[u,v]=shuf(nm).slice(0,2);if(p===u&&q===v||Math.abs(pos[v]-pos[u])<1e-9)return lineVF();const m=(pos[q]-pos[p])/(pos[v]-pos[u]);const mm=truth?m:P([m+1,-m,m-1,2*m].filter(z=>Math.abs(z-m)>1e-9&&Math.abs(z)>1e-9));
+  st=`${V(p+q)} = ${LN([[mm,V(u+v)]])}`;ok=Math.abs(mm-m)<1e-9;const ex=(a,b)=>LN([[pos[b]-pos[a],V(A+B)]]);just=`${V(p+q)} = ${ex(p,q)} et ${V(u+v)} = ${ex(u,v)}, donc ${V(p+q)} = ${LN([[m,V(u+v)]])}.`}
+ else{const [m,a,b]=shuf(nm),okm=Math.abs(2*pos[m]-pos[a]-pos[b])<1e-9;const sym=Math.random()<.5;
+  st=sym?`${a} est le symétrique de ${b} par rapport à ${m}`:`${m} est le milieu de [${a}${b}]`;ok=okm;const ex=(c,e)=>LN([[pos[e]-pos[c],V(A+B)]]);just=`${V(a+m)} = ${ex(a,m)} et ${V(m+b)} = ${ex(m,b)} : ${okm?'ils sont égaux, donc '+m+' est le milieu de ['+a+b+']':'ils ne sont pas égaux'}.`}
+ return {q:`${A}, ${B} et ${X} sont trois points tels que ${giv}.<br>Vrai ou faux ?<br>${st}.`,choices:VF,ans:ok?0:1,hint:`Exprime tous les vecteurs en fonction de ${V(A+B)} avec la relation de Chasles (en passant par ${A}).`,sol:`${der?der+'. ':''}On exprime chaque vecteur en fonction de ${V(A+B)} (Chasles, en passant par ${A}) : ${just} ${ok?'Vrai':'Faux'}.`}}
+/* normes */
+function normQ(){const t=R(0,2);
+ if(t===0){const c=R(2,9),r=relab(['A','B','C','D','E']),[A,B,C,D,E]='ABCDE'.split('').map(k=>r.m[k]);const o=P([[`${V(B+E)} + ${V(E+C)}`,V(B+C)],[`${V(A+B)} + ${V(B+C)} + ${V(C+D)}`,V(A+D)],[`${V(D+E)} + ${V(E+A)}`,V(D+A)]]);
+  return {q:`${A}${B}${C}${D} est un losange de centre ${E} et de côté ${c}. Calculer ‖${o[0]}‖.`,a:c,hint:'Commence par simplifier la somme avec la relation de Chasles.',sol:`${o[0]} = ${o[1]} (Chasles). Or ‖${o[1]}‖ est la longueur d’un côté du losange : ${c}.`}}
+ const [a,b,h]=P([[3,4,5],[6,8,10],[5,12,13],[8,6,10],[9,12,15],[12,5,13]]),r=relab(['A','B','C','D','O']),[A,B,C,D,O]='ABCDO'.split('').map(k=>r.m[k]);
+ const o=P([[`${V(A+B)} + ${V(B+C)}`,V(A+C),h],[`${V(A+B)} + ${V(A+D)}`,V(A+C),h],[`${V(A+B)} − ${V(A+D)}`,V(D+B),h],[`${V(A+O)} + ${V(O+C)}`,V(A+C),h],[`${V(O+A)} + ${V(O+B)} + ${V(O+C)} + ${V(O+D)}`,V('0'),0],[`${V(A+B)} + ${V(C+D)} + ${V(B+C)}`,V(A+D),b]]);
+ return {q:`${A}${B}${C}${D} est un rectangle de centre ${O} avec ${A}${B} = ${a} et ${B}${C} = ${b}. Calculer ‖${o[0]}‖.`,a:o[2],hint:'Simplifie d’abord la somme (Chasles, règle du parallélogramme, opposés), puis calcule une longueur (Pythagore si besoin).',sol:`${o[0]} = ${o[1]}. ${o[2]===0?`(${V(O+A)} = −${V(O+C)} et ${V(O+B)} = −${V(O+D)} car ${O} est le milieu des diagonales.) La norme vaut 0.`:o[2]===h?`Dans le triangle rectangle, la diagonale mesure √(${a}² + ${b}²) = √${a*a+b*b} = ${h}.`:`‖${o[1]}‖ = ${A}${D} = ${B}${C} = ${b}.`}`}}
+G.vecfig=L=>{const r=Math.random();
+ if(L===1)return r<.75?figQ(1):transQ();
+ if(L===2)return r<.45?proofQ(2):r<.75?figSum():r<.9?figQ(2):transQ();
+ return r<.4?proofQ(3):r<.6?logQ():r<.8?lineVF():normQ()};
+
+/* ===== Produit par un réel : exprimer un vecteur ===== */
+const grd=n=>`${n} graduation${n>1?'s':''}`;
+const lineFig=pos=>{const ks=Object.keys(pos),vs=ks.map(k=>pos[k]),mn=Math.min(...vs)-1,mx=Math.max(...vs)+1,S=Math.min(40,380/(mx-mn)),X=v=>(v-mn)*S+10;let b=`<line x1="${X(mn)}" y1="40" x2="${X(mx)}" y2="40" stroke="currentColor" stroke-width="1.6"/>`;
+ for(let v=mn;v<=mx;v++)b+=`<line x1="${X(v)}" y1="35" x2="${X(v)}" y2="45" stroke="var(--line)" stroke-width="1.4"/>`;
+ for(const k of ks)b+=`<circle cx="${X(pos[k])}" cy="40" r="4.5" fill="var(--ok)"/><text x="${X(pos[k])-6}" y="24" class="pl">${k}</text>`;
+ return `<svg viewBox="0 0 ${(mx-mn)*S+20} 56" class="vgrid" role="img" aria-label="Points sur une droite graduée" style="max-width:${(mx-mn)*S+20}px">${b}</svg>`};
+function lineK(){const n=R(4,6),L=shuf(POOL.slice()).slice(0,n),vals=shuf([...Array(11).keys()]).slice(0,n),pos={};L.forEach((k,i)=>pos[k]=vals[i]);
+ for(let t=0;t<50;t++){const [x,y]=shuf(L).slice(0,2),[z,w]=shuf(L).slice(0,2);if(x===z&&y===w)continue;const dz=pos[w]-pos[z];if(Math.abs(dz)>4)continue;const k=(pos[y]-pos[x])/dz;
+  return {q:`Compléter avec un nombre réel : ${V(x+y)} = … ${V(z+w)}`,fig:lineFig(pos),...ansQ(k),hint:'Compte les graduations de chaque vecteur, puis compare les sens.',sol:`${V(x+y)} : ${grd(Math.abs(pos[y]-pos[x]))} vers la ${pos[y]>pos[x]?'droite':'gauche'} ; ${V(z+w)} : ${grd(Math.abs(dz))} vers la ${dz>0?'droite':'gauche'}. ${k>0?'Même sens':'Sens contraires'}, rapport des longueurs ${QS(Math.abs(k))} : ${V(x+y)} = ${LN([[k,V(z+w)]])}.`}}
+ return lineK()}
+const SIX={A:[0,0],B:[1,0],C:[2,0],D:[3,0],J:[0,1],K:[1,1],L:[2,1],E:[3,1],I:[0,2],H:[1,2],G:[2,2],F:[3,2]};
+const sixSvg=r=>{const Pp={};for(const k in SIX)Pp[r.m[k]]=SIX[k];return {Pp,svg:ptFig(Pp,segsOf(r.f('AD JE IF AI BH CG DF')),{S:70})}};
+function sixK(dec){const r=relab(Object.keys(SIX)),{Pp,svg}=sixSvg(r),ks=Object.keys(Pp),pr=pairs(Pp),d=([a,b])=>sub(Pp[b],Pp[a]);
+ for(let t=0;t<200;t++){
+  if(!dec){const p=P(pr),q=P(pr),u=d(p),v=d(q);if(p[0]===q[0]&&p[1]===q[1])continue;if(Math.abs(u[0]*v[1]-u[1]*v[0])>1e-9)continue;const k=v[0]?u[0]/v[0]:u[1]/v[1];if(Math.abs(k)===1&&Math.random()<.6)continue;
+   return {q:`La figure est formée de six carrés.<br>Compléter avec un nombre réel : ${V(p[0]+p[1])} = … ${V(q[0]+q[1])}`,fig:svg,...ansQ(k),hint:'Les deux vecteurs ont la même direction : compare leurs longueurs (en côtés de carré) et leurs sens.',sol:`${V(p[0]+p[1])} : ${mv(u[0],u[1])} ; ${V(q[0]+q[1])} : ${mv(v[0],v[1])}. ${k>0?'Même sens':'Sens contraires'} et longueur multipliée par ${QS(Math.abs(k))} : ${V(p[0]+p[1])} = ${LN([[k,V(q[0]+q[1])]])}.`}}
+  const unit=pr.filter(q=>Math.abs(d(q)[0])+Math.abs(d(q)[1])===1),bp=Math.random()<.7?unit:pr,p=P(pr),b1=P(bp),b2=P(bp),u=d(p),e=d(b1),f=d(b2),det=e[0]*f[1]-e[1]*f[0];if(Math.abs(det)<1e-9)continue;const x=(u[0]*f[1]-u[1]*f[0])/det,y=(e[0]*u[1]-e[1]*u[0])/det;if(!x||!y||Math.abs(x)>3||Math.abs(y)>3||!Number.isInteger(x)||!Number.isInteger(y))continue;
+  const E2=(a,b)=>LN([[a,V(b1[0]+b1[1])],[b,V(b2[0]+b2[1])]]);
+  return {q:`La figure est formée de six carrés.<br>Décomposer ${V(p[0]+p[1])} en fonction de ${V(b1[0]+b1[1])} et ${V(b2[0]+b2[1])}.`,fig:svg,...qcm(E2(x,y),[E2(y,x),E2(-x,y),E2(x,-y),E2(-x,-y)]),hint:`Trouve un chemin sur le quadrillage qui va de ${p[0]} à ${p[1]} en suivant seulement des déplacements comme ${V(b1[0]+b1[1])} et ${V(b2[0]+b2[1])}.`,sol:`${V(b1[0]+b1[1])} : ${mv(...e)} ; ${V(b2[0]+b2[1])} : ${mv(...f)}. Pour aller de ${p[0]} à ${p[1]} (${mv(...u)}), on fait ${QS(x)} × ${V(b1[0]+b1[1])} puis ${QS(y)} × ${V(b2[0]+b2[1])} : ${V(p[0]+p[1])} = ${E2(x,y)}.`}}
+ return sixK(dec)}
+function transK(){const r=relab(['A','B','M','N']),[A,B,M,N]='ABMN'.split('').map(k=>r.m[k]);const p=P([1,2,3,-1,-2,.5]),q=P([1,2,3,-1,.5,-2]),f1=Math.random()<.5,f2=Math.random()<.5;
+ const m=1+(f1?p:-p),n=1+(f2?q:-q);if(m===0||n===0||m===n||m===1||n===1)return transK();
+ const pos={[A]:0,[B]:1,[M]:m,[N]:n},[x,y]=P([[A,M],[A,N],[M,N],[N,M],[M,A],[B,N]]),k=pos[y]-pos[x];
+ const g1=`${V(B+M)} = ${LN([[p,V(f1?A+B:B+A)]])}`,g2=`${V(B+N)} = ${LN([[q,V(f2?A+B:B+A)]])}`;
+ return {q:`${A} et ${B} sont deux points. ${M} et ${N} sont définis par ${g1} et ${g2}.<br>Trouver le réel k tel que ${V(x+y)} = k${V(A+B)}.`,...ansQ(k),hint:`Exprime ${V(A+M)} et ${V(A+N)} en fonction de ${V(A+B)} : ${V(A+M)} = ${V(A+B)} + ${V(B+M)}, et ${V(B+A)} = −${V(A+B)}.`,sol:`${V(A+M)} = ${V(A+B)} + ${V(B+M)} = ${LN([[m,V(A+B)]])} ; ${V(A+N)} = ${V(A+B)} + ${V(B+N)} = ${LN([[n,V(A+B)]])}.<br>${V(x+y)} = ${x===A?'':(y===A?'−'+V(A+x):V(x+A)+' + '+V(A+y))+' = '}${LN([[k,V(A+B)]])}, donc k = ${QS(k)}.`}}
+function relK(){/* RS = k RT : exprimer un vecteur en fonction d'un autre */const r=relab(['R','S','T']),[Rr,S,Tt]='RST'.split('').map(c=>r.m[c]);const k=P([2,3,4,5,-1,-2,-3,.5,-.5]),pos={[Rr]:0,[Tt]:1,[S]:k};
+ for(let t=0;t<30;t++){const [x,y]=shuf([Rr,S,Tt]).slice(0,2),[u,v]=shuf([Rr,S,Tt]).slice(0,2);if(x===u&&y===v||(x===Rr&&y===S&&u===Rr&&v===Tt))continue;const m=(pos[y]-pos[x])/(pos[v]-pos[u]);
+  const ex=(a,b)=>{const c=pos[b]-pos[a],mid=a===Rr?'':b===Rr?'−'+V(Rr+a):V(a+Rr)+' + '+V(Rr+b),res=LN([[c,V(Rr+Tt)]]);return `${V(a+b)} = ${mid&&mid!==res?mid+' = ':''}${res}`};
+  return {q:`${Rr}, ${S} et ${Tt} sont trois points tels que ${V(Rr+S)} = ${LN([[k,V(Rr+Tt)]])}.<br>Trouver le réel k tel que ${V(x+y)} = k${V(u+v)}.`,...ansQ(m),hint:`Exprime les deux vecteurs en fonction de ${V(Rr+Tt)} avec la relation de Chasles (en passant par ${Rr}).`,sol:`${ex(x,y)} ; ${ex(u,v)}.<br>Donc ${V(x+y)} = ${LN([[m,V(u+v)]])} : k = ${QS(m)}.`}}
+ return relK()}
+function relABC(){/* relation entre A,B,C -> AB en fonction de AC */const r=relab(['A','B','C']),[A,B,C]='ABC'.split('').map(c=>r.m[c]);
+ const BAS={AB:[1,0],BA:[-1,0],AC:[0,1],CA:[0,-1],BC:[-1,1],CB:[1,-1]},nm=k=>k.split('').map(c=>r.m[c]).join(''),dec={AB:V(nm('AB')),BA:`−${V(nm('AB'))}`,AC:V(nm('AC')),CA:`−${V(nm('AC'))}`,BC:`${V(nm('BA'))} + ${V(nm('AC'))}`,CB:`${V(nm('CA'))} + ${V(nm('AB'))}`};
+ for(let t=0;t<100;t++){const k1=P(Object.keys(BAS)),k2=P(Object.keys(BAS).filter(k=>k!==k1&&k!==k1[1]+k1[0])),a=NZ(-5,5),b=NZ(-5,5),three=Math.random()<.4;let k3=null,c=0;
+  if(three){k3=P(Object.keys(BAS).filter(k=>k!==k1&&k!==k2));c=NZ(-4,4)}
+  const p=a*BAS[k1][0]+b*BAS[k2][0]-(three?c*BAS[k3][0]:0),q=a*BAS[k1][1]+b*BAS[k2][1]-(three?c*BAS[k3][1]:0);if(!p||!q)continue;const m=-q/p;
+  const lhs=LN([[a,V(nm(k1))],[b,V(nm(k2))]]),rhs=three?LN([[c,V(nm(k3))]]):V('0');
+  const terms=[[a,k1],[b,k2],...(three?[[-c,k3]]:[])];
+  return {q:`${A}, ${B} et ${C} sont trois points tels que ${lhs} = ${rhs}.<br>Exprimer ${V(A+B)} en fonction de ${V(A+C)} : ${V(A+B)} = k${V(A+C)}, avec k = ?`,...ansQ(m),hint:`Décompose chaque vecteur en passant par ${A} (par exemple ${V(B+C)} = ${V(B+A)} + ${V(A+C)}), regroupe, puis isole ${V(A+B)}.`,sol:`En passant par ${A} : ${terms.map(([,k])=>`${V(nm(k))} = ${dec[k]}`).join(' ; ')}.<br>L’égalité devient ${LN([[p,V(A+B)],[q,V(A+C)]])} = ${V('0')}, donc ${LN([[p,V(A+B)]])} = ${LN([[-q,V(A+C)]])} et ${V(A+B)} = ${LN([[m,V(A+C)]])}.`}}
+ return relABC()}
+function centerQ(){const r=relab(['A','B','C','D','O']),[A,B,C,D,O]='ABCDO'.split('').map(c=>r.m[c]),Pp={[A]:[0,0],[B]:[1,0],[C]:[1,1],[D]:[0,1],[O]:[.5,.5]};
+ const pr=pairs(Pp).filter(([x,y])=>x===O||y===O||Math.random()<.3),[x,y]=P(pr),u=sub(Pp[y],Pp[x]),E2=(a,b)=>LN([[a,V(A+B)],[b,V(A+D)]]);if(!u[0]||!u[1])return centerQ();
+ return {q:`${A}${B}${C}${D} est un parallélogramme de centre ${O}. Exprimer ${V(x+y)} en fonction de ${V(A+B)} et ${V(A+D)}.`,...qcm(E2(u[0],u[1]),[E2(u[1],u[0]),E2(-u[0],u[1]),E2(u[0],-u[1]),E2(2*u[0],2*u[1]),E2(-u[0],-u[1])]),hint:`${O} est le milieu des diagonales : ${V(A+O)} = ${fx(1,2)}${V(A+C)}, et ${V(A+C)} = ${V(A+B)} + ${V(A+D)} (règle du parallélogramme).`,sol:`On place tout à partir de ${A} : ${V(A+C)} = ${V(A+B)} + ${V(A+D)}, ${V(A+O)} = ${fx(1,2)}${V(A+C)} = ${E2(.5,.5)}.<br>${V(x+y)} = ${x===A?V(A+y):y===A?'−'+V(A+x):V(x+A)+' + '+V(A+y)} = ${E2(u[0],u[1])}.`}}
+function baryQ(){const r=relab(['A','B','C','D','M']),[A,B,C,D,M]='ABCDM'.split('').map(c=>r.m[c]),t=R(0,2);
+ if(t===0){const a=R(1,4),b=R(1,4);const k=b/(a+b);return {q:`${A} et ${C} sont deux points. ${M} est le point défini par ${LN([[a,V(M+A)],[b,V(M+C)]])} = ${V('0')}.<br>Trouver k tel que ${V(A+M)} = k${V(A+C)}.`,...ansQ(k),hint:`Remplace ${V(M+C)} par ${V(M+A)} + ${V(A+C)} (Chasles), puis isole ${V(A+M)}.`,sol:`${LN([[a,V(M+A)],[b,V(M+C)]])} = ${LN([[a,V(M+A)]])} + ${b===1?'':b}(${V(M+A)} + ${V(A+C)}) = ${LN([[a+b,V(M+A)],[b,V(A+C)]])} = ${V('0')}.<br>Donc ${LN([[a+b,V(A+M)]])} = ${LN([[b,V(A+C)]])} et ${V(A+M)} = ${LN([[k,V(A+C)]])}.`}}
+ const four=t===2;const k=four?.5:1/3;
+ return {q:`${A}${B}${C}${D} est un parallélogramme. ${M} est le point défini par ${V(M+A)} + ${V(M+B)} + ${four?V(M+C)+' + ':''}${V(M+D)} = ${V('0')}.<br>Trouver k tel que ${V(A+M)} = k${V(A+C)}.`,...ansQ(k),hint:`Fais apparaître ${V(M+A)} dans chaque vecteur : ${V(M+B)} = ${V(M+A)} + ${V(A+B)}…, puis utilise ${V(A+B)} + ${V(A+D)} = ${V(A+C)}.`,sol:`${V(M+B)} = ${V(M+A)} + ${V(A+B)}${four?`, ${V(M+C)} = ${V(M+A)} + ${V(A+C)}`:''} et ${V(M+D)} = ${V(M+A)} + ${V(A+D)}. L’égalité devient ${four?4:3}${V(M+A)} + ${V(A+B)} + ${V(A+D)}${four?' + '+V(A+C):''} = ${V('0')}, soit ${four?4:3}${V(M+A)} + ${four?2:''}${V(A+C)} = ${V('0')} (règle du parallélogramme).<br>Donc ${four?4:3}${V(A+M)} = ${four?2:''}${V(A+C)} et ${V(A+M)} = ${LN([[k,V(A+C)]])}.`}}
+function colIJ(){const dec=Math.random()<.3;let a,b,k,c,d;
+ do{a=dec?R(1,9)/10*P([1,-1]):NZ(-6,6);b=dec?R(1,9)/20*P([1,-1]):NZ(-6,6);k=dec?P([10,20,-10,4]):P([2,3,-2,-1,.5,-3,1.5])}while(Math.abs(a)===Math.abs(b));
+ const colin=Math.random()<.55;c=a*k;d=colin?b*k:b*k+P([1,-1,2]);const rnd=x=>Math.round(x*1000)/1000;c=rnd(c);d=rnd(d);
+ const I=V('i'),J=V('j'),tm=(k,v,f)=>(f?(k<0?'−':''):(k<0?' − ':' + '))+(Math.abs(k)===1?'':fm(Math.abs(k)))+v,E=(x,y)=>tm(x,I,1)+tm(y,J,0),fk=x=>x===1?'':x===-1?'−':fm(x);
+ const good=colin?`Oui : ${V('v')} = ${fk(k)}${V('u')}`:'Non, ils ne sont pas colinéaires';
+ return {q:`${V('u')} = ${E(a,b)} et ${V('v')} = ${E(c,d)}.<br>Les vecteurs ${V('u')} et ${V('v')} sont-ils colinéaires ?`,...qcm(good,[colin?'Non, ils ne sont pas colinéaires':`Oui : ${V('v')} = ${fk(k)}${V('u')}`,`Oui : ${V('v')} = ${fk(-k)}${V('u')}`,...(Math.abs(rnd(c/a+1))>1e-9?[`Oui : ${V('v')} = ${fk(rnd(c/a+1))}${V('u')}`]:[]),`Oui : ${V('v')} = ${fk(rnd(2*k))}${V('u')}`]),hint:`Compare les coefficients : si ${V('v')} = k${V('u')}, il faut le même k devant ${I} et devant ${J}.`,sol:`Devant ${I} : ${fm(c)} = ${fm(rnd(c/a))} × ${par(a)}. Devant ${J} : ${fm(d)} ${Math.abs(d-b*k)<1e-9?'=':'≠'} ${fm(k)} × ${par(b)}${Math.abs(d-b*k)<1e-9?'':` = ${fk(rnd(b*k))}`}. ${colin?`Le même coefficient convient : ${V('v')} = ${fk(k)}${V('u')}, les vecteurs sont colinéaires.`:'Les coefficients ne sont pas proportionnels : les vecteurs ne sont pas colinéaires.'}`}}
+function paraFrac(){const r=relab(['A','B','C','D','E','F']),[A,B,C,D,E,F]='ABCDEF'.split('').map(c=>r.m[c]);const n=P([4,3,5]),p=R(1,n-1),truth=Math.random()<.5,q=truth?n-p:P([...Array(n-1).keys()].map(i=>i+1).filter(z=>z!==n-p))||p;
+ const ok=p+q===n;return {q:`${A}${B}${C}${D} est un parallélogramme. ${E} et ${F} sont définis par ${V(A+E)} = ${fx(p,n)}${V(A+B)} et ${V(D+F)} = ${fx(q,n)}${V(D+C)}.<br>Vrai ou faux : ${A}${E}${C}${F} est un parallélogramme.`,choices:VF,ans:ok?0:1,hint:`${A}${E}${C}${F} est un parallélogramme si et seulement si ${V(A+E)} = ${V(F+C)}. Exprime ${V(F+C)} en fonction de ${V(A+B)}.`,sol:`${V(D+C)} = ${V(A+B)} (parallélogramme). ${V(F+C)} = ${V(F+D)} + ${V(D+C)} = −${fx(q,n)}${V(A+B)} + ${V(A+B)} = ${fr(n-q,n)}${V(A+B)}. ${ok?`On a bien ${V(A+E)} = ${V(F+C)} : ${A}${E}${C}${F} est un parallélogramme. Vrai.`:`Or ${V(A+E)} = ${fr(p,n)}${V(A+B)} ≠ ${V(F+C)}. Faux.`}`}}
+G.veck=L=>{const r=Math.random();
+ if(L===1)return r<.45?lineK():r<.8?sixK(false):transK();
+ if(L===2)return r<.3?sixK(true):r<.55?relK():r<.8?transK():colIJ();
+ return r<.25?relABC():r<.45?centerQ():r<.65?baryQ():r<.85?colIJ():paraFrac()};
+
+/* ===== compléments dans « Vecteurs : égalité, somme, produit » ===== */
+function forceQ(){const n=R(2,3);let F=[];for(let i=0;i<n;i++){let v;do{v=nzv(3)}while(F.some(w=>w[0]*v[1]-w[1]*v[0]===0));F.push(v)}const s=F.reduce((a,v)=>[a[0]+v[0],a[1]+v[1]],[0,0]);if(!s[0]&&!s[1])return forceQ();
+ const eq=Math.random()<.5,g=eq?[-s[0],-s[1]]:s,cands=[g,[-g[0],-g[1]],[F[0][0]-F[1][0],F[0][1]-F[1][1]],[g[0]+F[0][0],g[1]+F[0][1]]].filter((x,i,a)=>(x[0]||x[1])&&a.findIndex(y=>y[0]===x[0]&&y[1]===x[1])===i);if(cands.length<3)return forceQ();
+ const ord=shuf(cands.map((_,i)=>i)),C=ord.map(i=>cands[i]),vc=vcqcm(C,ord.indexOf(0)),nm=F.map((_,i)=>`F${'₁₂₃'[i]}`);
+ const items=[...F.map((v,i)=>({dx:v[0],dy:v[1],c:'currentColor',lab:nm[i]})),...C.map((v,i)=>({dx:v[0],dy:v[1],c:vc.cols[i][1]}))];
+ const sum=nm.map(x=>V(x)).join(' + ');
+ return {q:eq?`Un solide soumis aux forces ${nm.map(x=>V(x)).join(', ')} et ${V('F')} est en équilibre : ${sum} + ${V('F')} = ${V('0')}. De quelle couleur est le vecteur ${V('F')} ?`:`De quelle couleur est la force résultante ${sum} ?`,fig:vfig(items),choices:vc.choices,ans:vc.ans,hint:eq?`${V('F')} = −(${sum}) : construis la somme, puis prends l’opposé.`:'Mets les forces bout à bout.',sol:`${sum} : ${mv(s[0],s[1])}.${eq?` ${V('F')} est l’opposé de cette somme : ${mv(-s[0],-s[1])}.`:''} C’est le vecteur ${vc.cols[ord.indexOf(0)][0]}.`}}
+function fracU(){let u;do{u=nzv(2)}while(!(u[0]%2===0&&u[1]%2===0)&&Math.random()<.5);const ks=P([[.5,-2,1.5,-.5],[2,-1,-1.5,.5],[-1.5,1.5,.5,-2],[3,-3,.5,-.5]]);
+ const D=Math.max(...ks.map(k=>toQ(k)[1]));const uu=u.map(x=>x*D),k=ks[0],cands=ks.map(c=>[c*uu[0],c*uu[1]]);if(cands.some(v=>!Number.isInteger(v[0])||!Number.isInteger(v[1])||Math.abs(v[0])>8||Math.abs(v[1])>6))return fracU();
+ const ord=shuf([0,1,2,3]),C=ord.map(i=>cands[i]),vc=vcqcm(C,ord.indexOf(0));const items=[{dx:uu[0],dy:uu[1],c:'currentColor',lab:'u'},...C.map((v,i)=>({dx:v[0],dy:v[1],c:vc.cols[i][1]}))];
+ return {q:`De quelle couleur est le vecteur ${LN([[k,V('u')]])} ?`,fig:vfig(items),choices:vc.choices,ans:vc.ans,hint:`k${V('u')} : même direction que ${V('u')}, même sens si k > 0, sens contraire si k < 0, norme multipliée par |k|.`,sol:`${V('u')} : ${mv(...uu)}. ${LN([[k,V('u')]])} : on multiplie chaque déplacement par ${QS(k)}, soit ${mv(k*uu[0],k*uu[1])}. C’est le vecteur ${vc.cols[ord.indexOf(0)][0]}.`}}
+function extrQ(){/* représentant d'extrémité C de w ou −w */const w=nzv(3),Cn=P(POOL),S=26,k=P([1,-1]),dv=[k*w[0],k*w[1]],c=[R(9,11),R(4,6)];
+ const scr=(p,d)=>[p[0]+d[0],p[1]-d[1]],cands=[scr(c,[-dv[0],-dv[1]]),scr(c,dv),scr(c,[dv[1],dv[0]]),scr(c,[-dv[1],dv[0]])].filter((x,i,a)=>a.findIndex(y=>y[0]===x[0]&&y[1]===x[1])===i&&!(x[0]===c[0]&&x[1]===c[1]));if(cands.length<3)return extrQ();
+ const W=15,H=11,ord=shuf(cands.map((_,i)=>i)),Cc=ord.map(i=>cands[i]),vc=vcqcm(Cc,ord.indexOf(0));
+ const x1=1+(w[0]<0?-w[0]:0),y1=2+(w[1]>0?w[1]:0),body0=arr(x1,y1,x1+w[0],y1-w[1],'currentColor',S)+vlab('w',(x1+w[0]/2)*S+8,Math.min(y1,y1-w[1])*S-6,'currentColor');
+ let body=body0+`<path d="M${c[0]*S-5} ${c[1]*S-5}l10 10m0-10l-10 10" stroke="currentColor" stroke-width="2"/><text x="${c[0]*S+6}" y="${c[1]*S-7}" class="pl">${Cn}</text>`;Cc.forEach((v,i)=>body+=`<circle cx="${v[0]*S}" cy="${v[1]*S}" r="6.5" fill="${vc.cols[i][1]}"/>`);
+ const lab=k<0?`−${V('w')}`:V('w');
+ return {q:`On construit un représentant du vecteur ${lab} d’extrémité ${Cn}. De quelle couleur est son origine ?`,fig:gridSVG(W,H,S,body),choices:vc.choices,ans:vc.ans,hint:`L’origine X vérifie ${V('X'+Cn)} = ${lab} : depuis ${Cn}, fais le déplacement inverse pour remonter à l’origine.`,sol:`${lab} : ${mv(dv[0],dv[1])}. Pour arriver en ${Cn} avec ce déplacement, il faut partir du point situé à ${mv(-dv[0],-dv[1])} de ${Cn}. C’est le point ${vc.cols[ord.indexOf(0)][0]}.`}}
+const vgOld=G.vecgeo;G.vecgeo=L=>{const r=Math.random();if(L===1&&r<.2)return extrQ();if(L===2&&r<.25)return r<.13?forceQ():fracU();if(L===3&&r<.2)return forceQ();return vgOld(L)};
+const chOld=G.chasles;G.chasles=L=>{const r=Math.random();if(L===2&&r<.3)return figSum();return chOld(L)};
+
 const CH=[['ensembles',0,'Ensembles de nombres'],['fractions',0,'Fractions et priorités'],['puissances',0,'Puissances'],['racines',0,'Racines carrées'],['litteral',0,'Calcul littéral'],['arith',0,'Arithmétique'],['intervalles',0,'Intervalles et valeur absolue'],
 ['equations',1,'Équations du 1er degré'],['produitnul',1,'Produit et quotient nuls'],['inequations',1,'Inéquations'],['systemes',1,'Systèmes linéaires'],
 ['image',2,'Image et antécédent'],['affines',2,'Fonctions affines'],['reference',2,'Fonctions de référence'],['signes',2,'Tableaux de signes'],
-['vecgeo',3,'Vecteurs : égalité, somme, produit'],['chasles',3,'Relation de Chasles'],['vecteurs',3,'Vecteurs et coordonnées'],['droites',3,'Équations de droites'],['trigo',3,'Pythagore et trigonométrie'],
+['vecgeo',3,'Vecteurs : égalité, somme, produit'],['chasles',3,'Relation de Chasles'],['vecfig',3,'Vecteurs dans une figure : démontrer'],['veck',3,'Produit par un réel : exprimer un vecteur'],['vecteurs',3,'Vecteurs et coordonnées'],['droites',3,'Équations de droites'],['trigo',3,'Pythagore et trigonométrie'],
 ['pourcentages',4,'Pourcentages et évolutions'],['stats',4,'Statistiques'],['probas',4,'Probabilités et échantillonnage'],
 ['python',5,'Algorithmique en Python']].map(([id,th,n])=>({id,th,n,sub:'maths'}));
 const THS=['maths','maths','maths','maths','maths','maths'];
@@ -925,8 +1194,34 @@ ${V('AB')} + ${V('BC')} + ${V('CA')} = ${V('AC')} + ${V('CA')} = ${V('AA')} = ${
 ${V('u')} = 2${V('BC')} + ${V('CA')} = 2(${V('BA')} + ${V('AC')}) − ${V('AC')} = −2${V('AB')} + 2${V('AC')} − ${V('AC')} = −2${V('AB')} + ${V('AC')}.</div>
 <h3>3.1 Vecteurs colinéaires</h3>
 <div class="box def"><b>Définition.</b> ${V('u')} et ${V('v')} sont <strong>colinéaires</strong> s’il existe un réel k non nul tel que ${V('u')} = k${V('v')} (k est le coefficient de colinéarité). Deux vecteurs non nuls sont colinéaires si et seulement s’ils ont la même direction. Le vecteur nul est colinéaire à tous les vecteurs.</div>
-<div class="box prop"><b>Parallélisme.</b> Pour A, B, M, N distincts : (AB) // (MN) si et seulement si ${V('AB')} et ${V('MN')} sont colinéaires.<br><b>Alignement.</b> Trois points distincts A, B, C sont alignés si et seulement si ${V('AB')} et ${V('AC')} sont colinéaires.</div>`;
-return {id:'seq2',t:'Séquence 2',n:'Vecteurs – Partie 1',chaps:['vecgeo','chasles'],html};
+<div class="box prop"><b>Parallélisme.</b> Pour A, B, M, N distincts : (AB) // (MN) si et seulement si ${V('AB')} et ${V('MN')} sont colinéaires.<br><b>Alignement.</b> Trois points distincts A, B, C sont alignés si et seulement si ${V('AB')} et ${V('AC')} sont colinéaires.</div>
+<h2 id="s2-4">4. Démontrer avec les vecteurs</h2>
+<h3>4.1 Traduire l’énoncé en égalités vectorielles</h3>
+<div class="box meth"><b>Méthode.</b> Avant tout calcul, on traduit chaque phrase de l’énoncé par une égalité vectorielle :<br>
+• « M est l’image de P par la translation de vecteur ${V('AB')} » ⟺ <strong>${V('PM')} = ${V('AB')}</strong> ;<br>
+• « B est le symétrique de A par rapport à C » ⟺ C est le milieu de [AB] ⟺ <strong>${V('AC')} = ${V('CB')}</strong> ;<br>
+• « ABCD est un parallélogramme » ⟺ <strong>${V('AB')} = ${V('DC')}</strong> (et aussi ${V('AD')} = ${V('BC')}) ;<br>
+• « ${V('AD')} = ${V('AB')} + ${V('AC')} » ⟺ ABDC est un parallélogramme (règle du parallélogramme).</div>
+<div class="tip"><b>Ordre des lettres.</b> ${V('AB')} = ${V('DC')} ⟺ ABCD est un parallélogramme : on lit A → B, puis on continue vers C (l’extrémité du second vecteur), puis D. Avec ${V('AB')} = ${V('CD')}, c’est ABDC.</div>
+<h3>4.2 Enchaîner les égalités</h3>
+<div class="box meth"><b>Méthode : montrer que ${V('XY')} = ${V('ZT')}.</b> On part de ${V('XY')}, on le découpe avec Chasles en passant par un point bien choisi, on remplace chaque morceau grâce aux égalités de l’énoncé, puis on recolle avec Chasles.<br>
+<span class="small">Exemple : ABCD est un parallélogramme et T est l’image de B par la translation de vecteur ${V('AB')}.<br>
+${V('CT')} = ${V('CB')} + ${V('BT')} = ${V('DA')} + ${V('AB')} = ${V('DB')}.</span></div>
+<div class="box meth"><b>Méthode : montrer qu’un quadrilatère est un parallélogramme.</b> Pour ABCD, on montre <strong>${V('AB')} = ${V('DC')}</strong>, ou bien que <strong>les diagonales [AC] et [BD] ont le même milieu</strong>.<br><b>Montrer qu’un point est un milieu.</b> I est le milieu de [AB] ⟺ ${V('AI')} = ${V('IB')}.</div>
+<h3>4.3 Proposition et réciproque</h3>
+<div class="box def"><b>Réciproque.</b> La réciproque de « Si H, alors C » est « Si C, alors H » : on échange hypothèse et conclusion. Une proposition vraie peut avoir une réciproque fausse, et <strong>un seul contre-exemple suffit</strong> pour montrer qu’une proposition est fausse.<br>
+<span class="small">« Si ${V('AB')} = ${V('CD')}, alors AB = CD » est vraie. Sa réciproque « Si AB = CD, alors ${V('AB')} = ${V('CD')} » est fausse : AB = BA mais ${V('AB')} ≠ ${V('BA')}.<br>
+La contraposée « Si AB ≠ CD, alors ${V('AB')} ≠ ${V('CD')} » est toujours vraie en même temps que la proposition.</span></div>
+<h3>4.4 Exprimer un vecteur en fonction d’un autre</h3>
+<div class="box meth"><b>Points alignés.</b> Sur une droite graduée, ${V('AD')} = k${V('AB')} : on compare les longueurs (nombre de graduations) et les sens. Par exemple, si AB = 2 graduations vers la droite et AD = 3 graduations vers la gauche, ${V('AD')} = −${F(3,2)}${V('AB')}.</div>
+<div class="box meth"><b>À partir d’une relation.</b> On exprime tous les vecteurs en fonction d’un même vecteur avec Chasles, puis on isole.<br>
+<span class="small">${V('RS')} = 5${V('RT')}. Alors ${V('ST')} = ${V('SR')} + ${V('RT')} = −5${V('RT')} + ${V('RT')} = −4${V('RT')}.<br>
+3${V('BA')} + 2${V('CA')} = ${V('0')} ⟺ −3${V('AB')} − 2${V('AC')} = ${V('0')} ⟺ ${V('AB')} = −${F(2,3)}${V('AC')}.<br>
+ABCD parallélogramme et ${V('MA')} + ${V('MB')} + ${V('MD')} = ${V('0')} : en écrivant ${V('MB')} = ${V('MA')} + ${V('AB')} et ${V('MD')} = ${V('MA')} + ${V('AD')}, on obtient 3${V('MA')} + ${V('AC')} = ${V('0')}, donc ${V('AM')} = ${F(1,3)}${V('AC')}.</span></div>
+<div class="box prop"><b>Centre d’un parallélogramme.</b> Si O est le centre du parallélogramme ABCD : ${V('AO')} = ${F(1,2)}${V('AC')} = ${F(1,2)}${V('AB')} + ${F(1,2)}${V('AD')}.</div>
+<div class="box meth"><b>Colinéarité avec ${V('i')} et ${V('j')}.</b> ${V('u')} = 3${V('i')} − 5${V('j')} et ${V('v')} = 6${V('i')} − 10${V('j')} : le même coefficient 2 convient devant ${V('i')} et devant ${V('j')}, donc ${V('v')} = 2${V('u')} : les vecteurs sont colinéaires. Si les coefficients ne sont pas proportionnels, ils ne le sont pas.</div>
+<div class="box meth"><b>En physique : les forces.</b> Un solide est en équilibre lorsque la somme des forces est nulle : ${V('F₁')} + ${V('F₂')} + ${V('F')} = ${V('0')} ⟺ ${V('F')} = −(${V('F₁')} + ${V('F₂')}).</div>`;
+return {id:'seq2',t:'Séquence 2',n:'Vecteurs – Partie 1',chaps:['vecgeo','chasles','vecfig','veck'],html};
 })());
 </script>
 <script>window.COURS.push((()=>{
