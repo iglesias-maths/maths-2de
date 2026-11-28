@@ -96,7 +96,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--hl);outline-off
 .tri .lb{fill:var(--ok)}.tri .ang{fill:var(--red)}
 .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.88em;line-height:1.15;margin:0 .12em}
 .fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .25em .05em}
-.rad{border-top:1.5px solid currentColor;padding:0 .12em}
+.rad{border-top:1.5px solid currentColor;padding:0 .12em;white-space:nowrap}
+.scroll{overflow-x:auto;max-width:100%}
 .vec{display:inline-block;position:relative;padding-top:.3em;line-height:1.1}
 .vec::before{content:'';position:absolute;left:0;right:.1em;top:.12em;border-top:1.5px solid currentColor}
 .vec::after{content:'';position:absolute;right:0;top:-.02em;width:.28em;height:.28em;border:solid currentColor;border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}
@@ -150,6 +151,38 @@ table{border-collapse:collapse}
 .modal>div{background:var(--card);border-radius:18px;padding:22px;max-width:380px}
 .modal .btns{display:flex;gap:10px;margin-top:16px}.modal .btns button{flex:1}
 .danger{background:var(--red)!important;color:#fff;border:0}
+.seqs{margin-top:30px}
+.seq{background:var(--card);border:2px solid var(--ink);border-radius:18px;padding:18px;display:grid;gap:10px;box-shadow:0 4px 0 var(--hl)}
+.seq .tag{font-size:13px;font-weight:600;color:var(--soft)}
+.seq h3{font-size:24px}
+.seq .chs{font-size:14px;color:var(--soft)}
+.read{border:0;border-radius:12px;background:var(--hl);color:#1d2b6b;font-weight:600;min-height:44px;padding:0 16px}
+.minilink{background:none;border:0;padding:0;font-size:13px;color:var(--ok);text-decoration:underline;min-height:28px;text-align:left}
+.cov{position:fixed;inset:0;z-index:25;background:var(--bg);overflow-y:auto;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px}
+.cours .card{line-height:1.65}
+.cours h1{font-size:clamp(30px,5vw,42px);margin:6px 0 2px}
+.cours h2{font-size:28px;margin:30px 0 8px;padding-bottom:4px;border-bottom:3px solid var(--hl)}
+.cours h3{font-size:21px;margin:22px 0 6px}
+.cours p{margin:8px 0}
+.box{border-radius:12px;padding:12px 14px;margin:10px 0;border-left:5px solid}
+.box.def{background:var(--oksoft);border-color:var(--ok)}
+.box.prop{background:var(--hlsoft);border-color:#e0b800}
+.box.meth{background:light-dark(#f1f3f9,#1b2142);border-color:var(--ink)}
+.tip{border:1.5px dashed var(--red);border-radius:12px;padding:10px 14px;margin:10px 0}
+.small{font-size:14px;color:var(--soft)}
+.demo{border:1.5px solid var(--line);border-radius:12px;padding:8px 14px;margin:10px 0}
+.demo summary{cursor:pointer;font-weight:600;min-height:32px}
+.figc{margin:10px 0 4px;text-align:center}.figc figcaption{font-size:14px;color:var(--soft)}
+.sets{width:min(100%,560px);height:auto;font:500 15px Lexend,system-ui,sans-serif;fill:var(--ink)}
+.sets rect{stroke:var(--ink);stroke-width:1.5}.sets .s5{fill:var(--card)}.sets .s4{fill:var(--oksoft)}.sets .s3{fill:var(--hlsoft)}.sets .s2{fill:light-dark(#ffe1e1,#3b1a22)}.sets .s1{fill:light-dark(#e2f0ff,#16304d)}
+.sets .sl{font:800 22px 'Baloo 2',system-ui,sans-serif}
+.toc{display:flex;flex-wrap:wrap;gap:8px 16px;margin:8px 0 0}
+.toc a{font-size:14px;color:var(--ok)}
+.blank{display:inline-block;min-width:2.4em;border-bottom:2px dotted var(--soft);color:transparent}
+.tr{margin-top:22px;display:grid;gap:8px}
+.vgrid{width:100%;height:auto;font:600 17px Lexend,system-ui,sans-serif}.vgrid .gl line{stroke:var(--line);stroke-width:1}.vgrid .vl{font:italic 700 18px Lexend,system-ui,sans-serif}.vgrid .pl{fill:currentColor;font-weight:600}
+.sw{display:inline-block;width:18px;height:18px;border-radius:50%;margin-right:8px;vertical-align:-3px;border:2px solid rgba(0,0,0,.15)}
+.cfig{width:min(100%,380px);height:auto;font:italic 600 16px Lexend,system-ui,sans-serif;fill:currentColor}
 @media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.actions{grid-template-columns:minmax(0,1fr)}.opts{grid-template-columns:minmax(0,1fr)}.ring{width:88px;height:88px}.ring b{font-size:32px}.ring small{bottom:11px}.player{padding:14px}.inrow{flex-direction:column}.go{min-height:48px}}
 </style>
@@ -159,7 +192,7 @@ table{border-collapse:collapse}
  <header class="hero band"><div class="wrap">
   <div>
    <h1>Maths <mark>2de</mark>, le défi</h1>
-   <p>Tout le programme de seconde en exercices courts, renouvelés à chaque partie. Gagne de l’XP, décroche les trois étoiles de chaque chapitre et collectionne les trophées.</p>
+   <p>Tout le programme de seconde en exercices courts, renouvelés à chaque partie, avec les cours de la classe. Gagne de l’XP, décroche les trois étoiles de chaque chapitre et collectionne les trophées.</p>
    <div class="actions">
     <button class="big" id="bMission"><b>Mission du jour</b><span>10 questions sur tout le programme, ciblées sur tes points faibles</span></button>
     <div>
@@ -171,12 +204,14 @@ table{border-collapse:collapse}
   <div class="player" id="player"></div>
  </div></header>
  <main class="band" style="padding-top:8px"><div class="wrap">
+  <section class="seqs" id="seqs"></section>
   <div id="themes"></div>
   <section class="trophies"><h2 style="font-size:28px">Trophées</h2><div class="bgrid" id="badges"></div></section>
   <div class="foot"><span>Progression enregistrée sur cet appareil, dans ce navigateur.</span><button class="link" id="bReset">Remettre la progression à zéro</button></div>
  </div></main>
 </div>
 <div id="play" class="hide"><div class="play" id="playIn"></div></div>
+<div id="cov" class="cov hide"><div class="play cours" id="coursIn"></div></div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <script>window.MG=(()=>{
 const R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
@@ -221,17 +256,34 @@ ensembles(L){
   if(t===3){const n=R(1,50);return {h:fm(-n),r:1,n:`−${n} est un entier négatif`}}
   if(t===4){const k=R(2,9),m=R(2,9);return {h:fx(-k*m,k),r:1,n:`${fx(-k*m,k)} = −${m}, un entier négatif`}}
   if(t===5){let v;do{v=R(-999,999)/100}while(Number.isInteger(v));return {h:fm(v),r:2,n:`${fm(v)} a un nombre fini de chiffres après la virgule, mais n’est pas entier`}}
-  if(t===6){let n,d;do{d=P([2,4,5,8,20,25]);n=NZ(-30,30)}while(gcd(n,d)!==1||d===1);return {h:fx(n,d),r:2,n:`${fx(n,d)} = ${fm(n/d)} : écriture décimale finie, non entière`}}
-  if(t===7){let n,d;do{d=P([3,6,7,9,11,12]);n=NZ(-20,20)}while(gcd(n,d)!==1);return {h:fx(n,d),r:3,n:`${fx(n,d)} est un quotient d’entiers dont l’écriture décimale est illimitée (${fm(Math.round(n/d*1e4)/1e4)}…) : pas décimal`}}
-  const k=P([2,3,5,6,7,10]);return P([{h:rt(k),r:4,n:`${rt(k)} n’est pas un quotient d’entiers (irrationnel)`},{h:'π',r:4,n:'π est irrationnel'},{h:`1 + ${rt(k)}`,r:4,n:`1 + ${rt(k)} est irrationnel car ${rt(k)} l’est`}])};
- const H='ℕ ⊂ ℤ ⊂ 𝔻 ⊂ ℚ ⊂ ℝ. Simplifie d’abord le nombre (fraction, racine) avant de conclure.';
- if(L===1){const it=item();return {q:`Quel est le plus petit ensemble auquel appartient ${it.h} ?`,choices:SET,ans:it.r,hint:H,sol:`${it.n} : c’est un ${NM[it.r]}, donc le plus petit ensemble est ${SET[it.r]}.`}}
- if(L===2){const it=item(),e=R(0,4),ok=it.r<=e;return {q:`Vrai ou faux : ${it.h} ∈ ${SET[e]}`,choices:['Vrai','Faux'],ans:ok?0:1,hint:H,sol:`${it.n} : son plus petit ensemble est ${SET[it.r]}. ${ok?`Comme ${SET[it.r]} ⊂ ${SET[e]}, c’est vrai.`:`Il n’appartient pas à ${SET[e]}, c’est faux.`}`}}
- if(Math.random()<.5){let n,d;do{n=R(1,60);d=R(2,80)}while(gcd(n,d)!==1);const f=[];let m=d;for(let p=2;m>1;p++)while(m%p===0){f.push(p);m/=p}const dec=f.every(p=>p===2||p===5);
-  return {q:`La fraction ${fx(n,d)} est-elle un nombre décimal ?`,choices:['Oui','Non'],ans:dec?0:1,hint:'Une fraction irréductible est décimale si et seulement si son dénominateur ne contient que les facteurs premiers 2 et 5.',sol:`${fx(n,d)} est irréductible et ${d} = ${f.join(' × ')}. ${dec?`Seulement des 2 et des 5 : c’est un décimal (${fm(n/d)}).`:`Il y a un facteur autre que 2 ou 5 : ce n’est pas un décimal.`}`}}
- const TRUE=['ℕ ⊂ ℤ ⊂ 𝔻 ⊂ ℚ ⊂ ℝ',`${rt(2)} n’est pas un nombre rationnel`,'Tout entier relatif est un nombre décimal',`${fx(1,3)} est rationnel mais pas décimal`,`${rt(25)} ∈ ℕ`,`${fx(7,4)} ∈ 𝔻`],
+  if(t===6){let n,d;do{d=P([2,4,5,8,10,20,25,100]);n=NZ(-30,30)}while(gcd(n,d)!==1);return {h:fx(n,d),r:2,n:`${fx(n,d)} = ${fm(n/d)} : écriture décimale finie, non entière`}}
+  if(t===7){let n,d;do{d=P([3,6,7,9,11,12,13]);n=NZ(-20,20)}while(gcd(n,d)!==1);return {h:fx(n,d),r:3,n:`${fx(n,d)} est un quotient d’entiers dont l’écriture décimale est illimitée et périodique (${fm(Math.round(n/d*1e4)/1e4)}…) : il n’est pas décimal`}}
+  const k=P([2,3,5,6,7,10]);return P([{h:rt(k),r:4,n:`${rt(k)} n’est pas un quotient d’entiers : il est irrationnel`},{h:'π',r:4,n:'π est irrationnel'},{h:`1 + ${rt(k)}`,r:4,n:`1 + ${rt(k)} est irrationnel car ${rt(k)} l’est`}])};
+ const H='ℕ ⊂ ℤ ⊂ 𝔻 ⊂ ℚ ⊂ ℝ. Simplifie d’abord le nombre (fraction, racine) avant de conclure.',B='<span class="blank">…</span>';
+ const t=R(0,2);
+ if(L===1){const it=item();
+  if(t===0)return {q:`Quel est le plus petit ensemble auquel appartient ${it.h} ?`,choices:SET,ans:it.r,hint:H,sol:`${it.n} : c’est un ${NM[it.r]}, donc le plus petit ensemble est ${SET[it.r]}.`};
+  const e=R(0,4),ok=it.r<=e;
+  if(t===1)return {q:`Compléter par « est » ou « n’est pas » :<br>${it.h} ${B} un ${NM[e]}.`,choices:['est','n’est pas'],ans:ok?0:1,hint:H,sol:`${it.n} : son plus petit ensemble est ${SET[it.r]}. ${it.h} ${ok?'est':'n’est pas'} un ${NM[e]}.`};
+  return {q:`Compléter avec ∈ (appartient à) ou ∉ (n’appartient pas à) :<br>${it.h} ${B} ${SET[e]}`,choices:['∈','∉'],ans:ok?0:1,hint:H,sol:`${it.n} : son plus petit ensemble est ${SET[it.r]}, donc ${it.h} ${ok?'∈':'∉'} ${SET[e]}.`}}
+ if(L===2){
+  if(t===0){const it=item(),g=SET.slice(it.r).join(' ; '),bads=[0,1,2,3,4].filter(i=>i!==it.r).map(i=>SET.slice(i).join(' ; '));
+   return {q:`Dans quels ensembles se trouve ${it.h} ? (comme dans le tableau « appartient à »)`,...qcm(g,shuf(bads)),hint:'Un nombre qui appartient à un ensemble appartient aussi à tous les ensembles qui le contiennent.',sol:`${it.n}. Il appartient à ${SET[it.r]} et à tous les ensembles qui le contiennent : ${g}.`}}
+  if(t===1){const S=P([['La somme de deux entiers relatifs est un entier relatif.',1,'Par exemple −3 + 5 = 2 : on reste toujours dans ℤ.'],['La somme de deux entiers relatifs est un entier naturel.',0,'Contre-exemple : (−3) + (−5) = −8 ∉ ℕ.'],['La différence de deux entiers relatifs est un entier relatif.',1,'Par exemple 2 − 7 = −5 ∈ ℤ : on reste toujours dans ℤ.'],['La différence de deux entiers naturels est un entier naturel.',0,'Contre-exemple : 3 − 5 = −2 ∉ ℕ.'],['Le produit de deux entiers relatifs est un entier relatif.',1,'Par exemple (−4) × 3 = −12 ∈ ℤ.'],['Le quotient de deux entiers relatifs non nuls est un entier relatif.',0,`Contre-exemple : ${fx(1,2)} = 0,5 ∉ ℤ.`],['La somme de deux nombres décimaux est un nombre décimal.',1,'Une somme de nombres ayant un nombre fini de décimales a un nombre fini de décimales.'],['Le quotient de deux décimaux non nuls est un décimal.',0,`Contre-exemple : ${fx(1,3)} = 0,333… ∉ 𝔻.`],['La somme de deux irrationnels est un irrationnel.',0,`Contre-exemple : ${rt(2)} + (−${rt(2)}) = 0, qui est rationnel.`],['Le produit de deux entiers naturels est un entier naturel.',1,'Par exemple 4 × 6 = 24 ∈ ℕ.']]);
+   return {q:`Vrai ou faux ?<br>${S[0]}`,choices:['Vrai','Faux'],ans:S[1]?0:1,hint:'Pour montrer qu’une affirmation est fausse, un seul contre-exemple suffit.',sol:`${S[1]?'Vrai':'Faux'}. ${S[2]}`}}
+  const it=item(),e=R(1,4),ok=it.r<=e;return {q:`Compléter avec ∈ ou ∉ :<br>${it.h} ${B} ${SET[e]}`,choices:['∈','∉'],ans:ok?0:1,hint:H,sol:`${it.n} : son plus petit ensemble est ${SET[it.r]}, donc ${it.h} ${ok?'∈':'∉'} ${SET[e]}.`}}
+ const u=R(0,4);
+ if(u===0){let n,d;do{n=R(1,60);d=R(2,80)}while(gcd(n,d)!==1);const f=[];let m=d;for(let p=2;m>1;p++)while(m%p===0){f.push(p);m/=p}const dec=f.every(p=>p===2||p===5);
+  return {q:`La fraction ${fx(n,d)} est-elle un nombre décimal ?`,choices:['Oui','Non'],ans:dec?0:1,hint:'Une fraction irréductible est décimale si et seulement si son dénominateur est de la forme 2ⁿ × 5ᵐ.',sol:`${fx(n,d)} est irréductible et ${d} = ${f.join(' × ')}. ${dec?`Seulement des 2 et des 5 : c’est un décimal (${fm(n/d)}).`:`Il y a un facteur autre que 2 ou 5 : ce n’est pas un décimal.`}`}}
+ if(u===1){const a=R(0,4),b=R(0,4);return {q:`Compléter avec ⊂ (est inclus dans) ou ⊄ (n’est pas inclus dans) :<br>${SET[a]} ${B} ${SET[b]}`,choices:['⊂','⊄'],ans:a<=b?0:1,hint:'ℕ ⊂ ℤ ⊂ 𝔻 ⊂ ℚ ⊂ ℝ : un ensemble est inclus dans ceux qui sont « après » lui.',sol:`ℕ ⊂ ℤ ⊂ 𝔻 ⊂ ℚ ⊂ ℝ, donc ${SET[a]} ${a<=b?'⊂':'⊄'} ${SET[b]}${a>b?` (par exemple ${['','−1','0,5',fx(1,3),rt(2)][a]} ∈ ${SET[a]} mais ∉ ${SET[b]})`:''}.`}}
+ if(u===2){const i=R(0,3),j=R(0,3);if(!i&&!j)return G.ensembles(3);const n=Math.max(i,j),d=2**i*5**j;let a;do{a=NZ(-19,19)}while(gcd(a,d)!==1);const k=a*10**n/d,mul=i>j?`5<sup>${i-j}</sup>`:i<j?`2<sup>${j-i}</sup>`:'1',dd=[i?`2${i>1?`<sup>${i}</sup>`:''}`:'',j?`5${j>1?`<sup>${j}</sup>`:''}`:''].filter(Boolean).join(' × ');
+  return {q:`Écrire ${fx(a,d)} sous la forme ${box('k','10<sup>'+n+'</sup>')}. Que vaut k ?`,a:k,hint:'Décompose le dénominateur en puissances de 2 et de 5, puis complète pour avoir autant de 2 que de 5.',sol:`${fx(a,d)} = ${fx(a,dd)}${mul!=='1'?` = ${box(fm(a)+' × '+mul,dd+' × '+mul)}`:''} = ${box(fm(k),`10<sup>${n}</sup>`)}, donc k = ${fm(k)}.`}}
+ if(u===3){const p=R(1,9);let q;do{q=R(1,9)}while(q===p);const good=p>q?`5<sup>${p-q}</sup>`:`2<sup>${q-p}</sup>`,n=Math.max(p,q);
+  return {q:`Pour montrer que ${box('a',`2<sup>${p}</sup> × 5<sup>${q}</sup>`)} (a ∈ ℤ) est un nombre décimal, par quel nombre multiplie-t-on le numérateur et le dénominateur ?`,...qcm(good,[p>q?`2<sup>${p-q}</sup>`:`5<sup>${q-p}</sup>`,`10<sup>${Math.abs(p-q)}</sup>`,p>q?`5<sup>${p}</sup>`:`2<sup>${q}</sup>`]),hint:'Il faut obtenir autant de facteurs 2 que de facteurs 5 au dénominateur.',sol:`${box('a',`2<sup>${p}</sup> × 5<sup>${q}</sup>`)} = ${box('a × '+good,`2<sup>${p}</sup> × 5<sup>${q}</sup> × ${good}`)} = ${box(good+'a',`(2 × 5)<sup>${n}</sup>`)} = ${box(good+'a',`10<sup>${n}</sup>`)}. Comme ${good}a ∈ ℤ, c’est un nombre décimal.`}}
+ const TRUE=['ℕ ⊂ ℤ ⊂ 𝔻 ⊂ ℚ ⊂ ℝ',`${rt(2)} n’est pas un nombre rationnel`,'Tout entier relatif est un nombre décimal',`${fx(1,3)} est rationnel mais pas décimal`,`${rt(25)} ∈ ℕ`,`${fx(7,4)} ∈ 𝔻`,`${fx(-17,13)} ∈ ℚ`],
   FALSE=[`${fx(1,3)} ∈ 𝔻`,'π ∈ ℚ','ℚ ⊂ 𝔻','−4 ∈ ℕ','0,5 ∉ ℚ',`${rt(9)} ∉ ℕ`,`${rt(2)} ∈ ℚ`,'ℝ ⊂ ℚ',`${fx(2,7)} ∈ 𝔻`],good=P(TRUE);
  return {q:'Laquelle de ces affirmations est vraie ?',...qcm(good,shuf(FALSE)),hint:H,sol:`${good} est vraie. Rappels : ℕ ⊂ ℤ ⊂ 𝔻 ⊂ ℚ ⊂ ℝ ; ${fx(1,3)} = 0,333… n’est pas décimal ; ${rt(2)} et π sont irrationnels ; ${rt(9)} = 3 ∈ ℕ.`}},
+
 fractions(L){
  if(L===1){const d=R(3,9),a=R(1,9),b=R(1,9),pl=Math.random()<.6,n=pl?a+b:a-b,o=pl?'+':'−';
   return {q:`Calcule : ${fx(a,d)} ${o} ${fx(b,d)}`,a:n/d,ansH:fr(n,d),hint:'Les dénominateurs sont égaux : on garde le dénominateur et on calcule seulement les numérateurs.',sol:`${fx(a,d)} ${o} ${fx(b,d)} = ${simp(n,d)}`}}
@@ -506,10 +558,140 @@ python(L){
  return {q:'Qu’affiche ce programme ?'+code([`L = [${Lst.join(', ')}]`,'s = 0','for e in L:',`    if e > ${m}:`,'        s = s + e','print(s)']),a:ans,hint:`Le programme additionne les éléments strictement supérieurs à ${m}.`,sol:`Éléments > ${m} : ${sel.length?sel.join(', '):'aucun'}. s = ${ans}`}}
 };
 
-const CH=[['ensembles',0,'Ensembles de nombres'],['fractions',0,'Fractions et priorités'],['puissances',0,'Puissances et racines'],['litteral',0,'Calcul littéral'],['arith',0,'Arithmétique'],['intervalles',0,'Intervalles et valeur absolue'],
+const divs=n=>{const d=[];for(let i=1;i<=n;i++)if(n%i===0)d.push(i);return d};
+const divSol=n=>{const s=Math.floor(Math.sqrt(n)),sq=s*s===n,lines=[];for(let i=1;i<=s;i++)if(n%i===0)lines.push(`${i} × ${n/i}`);
+ return `${sq?`${n} = ${s}², donc ${rt(n)} = ${s}`:`${s}² = ${s*s} &lt; ${n} &lt; ${(s+1)**2} = ${s+1}², donc ${s} &lt; ${rt(n)} &lt; ${s+1}`}. On teste les entiers de 1 à ${s} :<br>${n} = ${lines.join(' = ')}.<br>Diviseurs de ${n} : ${divs(n).join(' ; ')}.`};
+const arithProf=L=>{const t=R(0,1);
+ if(L===1){
+  if(t===0){const N=P([6,10,12,14,15,18,20,21,24,28,30,35,36,40,42,45]),ds=divs(N).filter(d=>d>1&&d<N),d=P(ds),bads=[];for(let e=2;e<=12&&bads.length<6;e++)if(N%e)bads.push(e);
+   return {q:`b = ${N}k avec k ∈ ℤ. Laquelle de ces affirmations est vraie ?`,...qcm(`b est un multiple de ${d}`,shuf(bads).map(e=>`b est un multiple de ${e}`)),hint:`Écris ${N} comme un produit de deux entiers.`,sol:`b = ${N}k = ${d} × ${N/d}k. Comme k ∈ ℤ, ${N/d}k ∈ ℤ. On pose p = ${N/d}k avec p ∈ ℤ. Donc b = ${d}p : b est un multiple de ${d}.`}}
+  let N;do{N=R(30,400)}while(Number.isInteger(Math.sqrt(N)));const s=Math.floor(Math.sqrt(N));
+  return {q:`Pour trouver tous les diviseurs de ${N}, jusqu’à quel entier suffit-il de tester les divisions ?`,a:s,hint:'Encadre la racine carrée du nombre entre deux carrés parfaits consécutifs.',sol:`${s}² = ${s*s} &lt; ${N} &lt; ${(s+1)**2} = ${s+1}², donc ${s} &lt; ${rt(N)} &lt; ${s+1} : il suffit de tester les entiers de 1 à ${s}.`}}
+ if(L===2){
+  if(t===0){const N=P([12,18,20,24,28,30,32,36,40,42,44,45,48,50,54,56,60,63,64,72,75,80,84,90,96,100]);return {q:`Combien de diviseurs positifs le nombre ${N} possède-t-il ?`,a:divs(N).length,hint:'Teste les entiers jusqu’à la racine carrée : chaque division qui tombe juste donne deux diviseurs.',sol:divSol(N)+` Il y en a ${divs(N).length}.`}}
+  const m=R(2,12),n=R(2,12),w=R(0,1);
+  if(w===0){const S=m+n,ds=divs(S).filter(d=>d>1),good=S,bads=[m*n,Math.abs(m-n)||m+1,S+1,S*2].filter(x=>x!==S&&S%x!==0);
+   return {q:`a = ${m}k et b = ${n}k avec k ∈ ℤ. Quel nombre divise toujours a + b ?`,...qcm(String(good),bads.map(String)),hint:'Factorise a + b par k.',sol:`a + b = ${m}k + ${n}k = ${S}k. Comme k ∈ ℤ, on a a + b = ${S} × k : ${S} est un diviseur de a + b.${ds.length>1?` (Ses diviseurs ${ds.filter(d=>d<S).join(', ')} divisent donc aussi a + b.)`:''}`}}
+  const op=P(['−','×']);
+  if(op==='−')return {q:`a et b sont deux multiples de ${m}. Que peut-on dire de a − b ?`,...qcm(`a − b est un multiple de ${m}`,[`a − b est un multiple de ${2*m}`,`a − b est un multiple de ${m*m}`,`a − b n’est pas forcément un entier`]),hint:'Écris a = mk et b = mk′ avec k, k′ ∈ ℤ.',sol:`Il existe k et k′ ∈ ℤ tels que a = ${m}k et b = ${m}k′. a − b = ${m}k − ${m}k′ = ${m}(k − k′). k et k′ étant des entiers relatifs, k − k′ est un entier relatif. On pose K = k − k′ avec K ∈ ℤ : a − b = ${m}K est un multiple de ${m}.`};
+  return {q:`a et b sont deux multiples de ${m}. Le produit ab est toujours un multiple de :`,...qcm(String(m*m),[String(m*m+m),String(m*m*2),String(m+m+1)]),hint:'Écris a = mk et b = mk′, puis calcule ab.',sol:`a = ${m}k et b = ${m}k′ avec k, k′ ∈ ℤ. ab = ${m}k × ${m}k′ = ${m*m}kk′. On pose K = kk′ avec K ∈ ℤ : ab = ${m*m}K est un multiple de ${m*m}.`}}
+ const N=P([60,72,84,90,96,100,120,126,132,140,150,168,180,210]),D=divs(N),inner=D.filter(d=>d>1&&d<N),miss=P(inner),nd=[];for(let e=2;e<N&&nd.length<3;e++)if(N%e&&e>3)nd.push(e);
+ const L1=D.join(' ; '),L2=D.filter(d=>d!==miss).join(' ; '),L3=inner.join(' ; '),L4=[...D,P(nd)].sort((a,b)=>a-b).join(' ; ');
+ return {q:`Quelle est la liste complète des diviseurs de ${N} ?`,...qcm(L1,[L2,L3,L4]),hint:'Encadre la racine carrée, teste les entiers jusqu’à elle, et n’oublie ni 1 ni le nombre lui-même.',sol:divSol(N)}};
+
+const arithOld=G.arith;G.arith=L=>Math.random()<.55?arithProf(L):arithOld(L);
+const VCOL=[['rouge','#e5383b'],['bleu','#1f56c9'],['vert','#2a9d4b'],['orange','#f08c00'],['violet','#8e44ad']];
+const sw=(n,c)=>`<span class="sw" style="background:${c}"></span>${n}`;
+const vlab=(t,x,y,c)=>`<text x="${x}" y="${y}" fill="${c}" class="vl">${t}</text><path d="M${x-1} ${y-17}h11m-3.5-3.5l3.5 3.5l-3.5 3.5" fill="none" stroke="${c}" stroke-width="1.6"/>`;
+const arr=(x1,y1,x2,y2,c,S)=>{const X1=x1*S,Y1=y1*S,X2=x2*S,Y2=y2*S,a=Math.atan2(Y2-Y1,X2-X1),h=11,w=5.5,ca=Math.cos(a),sa=Math.sin(a);
+ return `<line x1="${X1}" y1="${Y1}" x2="${X2-8*ca}" y2="${Y2-8*sa}" stroke="${c}" stroke-width="3.2" stroke-linecap="round"/><polygon points="${X2},${Y2} ${X2-h*ca+w*sa},${Y2-h*sa-w*ca} ${X2-h*ca-w*sa},${Y2-h*sa+w*ca}" fill="${c}"/>`};
+const gridSVG=(W,H,S,body)=>{let g='';for(let i=0;i<=W;i++)g+=`<line x1="${i*S}" y1="0" x2="${i*S}" y2="${H*S}"/>`;for(let j=0;j<=H;j++)g+=`<line x1="0" y1="${j*S}" x2="${W*S}" y2="${j*S}"/>`;
+ return `<svg viewBox="-4 -4 ${W*S+8} ${H*S+8}" class="vgrid" role="img" aria-label="Figure sur quadrillage" style="max-width:${Math.min(W*S+8,640)}px"><g class="gl">${g}</g>${body}</svg>`};
+/* place des vecteurs (dx,dy en carreaux, dy>0 vers le haut) côte à côte */
+const vfig=items=>{const S=26,MAXW=16;let cx=1,cy=1,rowH=0,W=0,body='';const pos=[];
+ for(const it of items){const w=Math.abs(it.dx)+1.5,h=Math.max(Math.abs(it.dy),1)+1.4;if(cx+w>MAXW&&cx>1){cx=1;cy+=rowH;rowH=0}
+  const x1=cx+(it.dx<0?Math.abs(it.dx):0)+.5,y1=cy+(it.dy>0?Math.abs(it.dy):0)+1;pos.push([x1,y1]);cx+=w+.5;rowH=Math.max(rowH,h);W=Math.max(W,cx)}
+ const H=Math.ceil(cy+rowH)+0;W=Math.ceil(W)+1;
+ items.forEach((it,i)=>{let [x1,y1]=pos[i];x1=Math.round(x1);y1=Math.round(y1);const x2=x1+it.dx,y2=y1-it.dy;body+=arr(x1,y1,x2,y2,it.c,S);if(it.lab)body+=vlab(it.lab,(x1+x2)/2*S+8,Math.min(y1,y2)*S-6,it.c)});
+ return gridSVG(W,H+1,S,body)};
+const mv=(dx,dy)=>{const p=[];if(dx)p.push(`${Math.abs(dx)} carreau${Math.abs(dx)>1?'x':''} vers la ${dx>0?'droite':'gauche'}`);if(dy)p.push(`${Math.abs(dy)} vers le ${dy>0?'haut':'bas'}`);return p.join(' et ')||'aucun déplacement'};
+const nzv=(m)=>{let a,b;do{a=R(-m,m);b=R(-m,m)}while(!a&&!b);return [a,b]};
+const vcqcm=(cands,goodIdx)=>{const cols=shuf(VCOL).slice(0,cands.length);const ch=cands.map((_,i)=>sw(cols[i][0],cols[i][1]));return {cols,choices:ch,ans:goodIdx}};
+const V=s=>vec(s);
+const ptsLetters=()=>shuf(['A','B','C','D','E','F','G','K','L','M','N','R','S','T']);
+G.vecgeo=L=>{
+ const t=R(0,2);
+ if(L===1){
+  if(t<2){const [a,b]=nzv(3);let o;do{o=nzv(3)}while(o[0]*b-o[1]*a===0);const k=P([2,3]);
+   const cands=[[a,b],[-a,-b],[k*a,k*b],o];const ord=shuf([0,1,2,3]),C=ord.map(i=>cands[i]),vc=vcqcm(C,ord.indexOf(0));
+   const items=[{dx:a,dy:b,c:'currentColor',lab:'u'},...C.map((v,i)=>({dx:v[0],dy:v[1],c:vc.cols[i][1]}))];
+   if(t===0)return {q:'Quel vecteur est égal au vecteur '+V('u')+' ?',fig:vfig(items),choices:vc.choices,ans:vc.ans,hint:'Deux vecteurs sont égaux s’ils ont la même direction, le même sens et la même norme.',sol:`${V('u')} : ${mv(a,b)}. Le vecteur ${vc.cols[ord.indexOf(0)][0]} fait exactement le même déplacement : même direction, même sens, même norme. Le vecteur ${vc.cols[ord.indexOf(1)][0]} est l’opposé de ${V('u')} (sens contraire), le ${vc.cols[ord.indexOf(2)][0]} a la même direction et le même sens mais une norme ${k} fois plus grande.`};
+   const j=R(1,3),nm=vc.cols[ord.indexOf(j)][0],good=j===1?'même direction et même norme, mais pas le même sens':j===2?'même direction et même sens, mais pas la même norme':'ni la même direction, ni le même sens';
+   return {q:`Que peut-on dire du vecteur ${nm} et du vecteur ${V('u')} ?`,fig:vfig(items),...qcm(good,['même direction et même norme, mais pas le même sens','même direction et même sens, mais pas la même norme','ni la même direction, ni le même sens','ils sont égaux'].filter(x=>x!==good)),hint:'Compare la direction (les droites sont-elles parallèles ?), puis le sens, puis la longueur.',sol:`${V('u')} : ${mv(a,b)} ; vecteur ${nm} : ${mv(...cands[j])}. ${j===3?'Leurs directions sont différentes (les droites ne sont pas parallèles) : ils n’ont ni la même direction, ni le même sens.':j===1?'Même direction et même longueur, mais déplacements en sens contraires : ce sont des vecteurs opposés.':'Même direction et même sens, mais le vecteur '+nm+' est '+k+' fois plus long.'}`}}
+  const S=P([[`I est le milieu de [AB] si et seulement si :`,`${V('AI')} = ${V('IB')}`,[`${V('AI')} = ${V('BI')}`,`${V('IA')} = ${V('IB')}`,`${V('AB')} = ${V('IB')}`],'Le milieu partage [AB] en deux vecteurs égaux : AI→ = IB→.'],
+   [`A, B, C, D sont distincts. ${V('AB')} = ${V('CD')} si et seulement si :`,'ABDC est un parallélogramme',['ABCD est un parallélogramme','ACBD est un parallélogramme','(AB) et (CD) sont sécantes'],'Propriété du parallélogramme : AB→ = CD→ ⟺ ABDC est un parallélogramme (attention à l’ordre des lettres).'],
+   [`L’opposé du vecteur ${V('AB')} est :`,V('BA'),[V('AB'),`${V('0')}`,`2${V('AB')}`],'−AB→ = BA→ : même direction, même norme, sens contraire.'],
+   [`${V('AB')} = ${V('0')} si et seulement si :`,'A et B sont confondus',['A et B sont distincts','(AB) est horizontale','AB = 1'],'Le vecteur nul a une norme nulle : A et B sont le même point.'],
+   [`Le vecteur −2${V('u')} a :`,`la même direction que ${V('u')}, le sens opposé et une norme double`,[`la même direction et le même sens que ${V('u')}, et une norme double`,`une direction différente de ${V('u')}`,`la même direction que ${V('u')}, le sens opposé et la même norme`],'Pour k < 0, ku→ a la même direction que u→, le sens opposé et une norme |k| fois celle de u→.'],
+   [`Le vecteur ${fx(1,3)}${V('u')} a :`,`la même direction et le même sens que ${V('u')}, et une norme 3 fois plus petite`,[`le sens opposé à ${V('u')}`,`une norme 3 fois plus grande que ${V('u')}`,`une direction différente de ${V('u')}`],'Pour k > 0, ku→ garde la direction et le sens de u→ ; sa norme est multipliée par k.'],
+   ['La translation qui transforme A en B est la translation de vecteur :',V('AB'),[V('BA'),`${V('AB')} ou ${V('BA')}`,V('0')],'Le vecteur AB→ va de A (origine) vers B (extrémité).']]);
+  return {q:S[0],...qcm(S[1],S[2]),hint:'Relis la définition dans le cours.',sol:S[3]}}
+ if(L===2){
+  if(t<2){const [a,b]=nzv(3),[c,d]=nzv(3);if(a*d-b*c===0)return G.vecgeo(2);const sum=[a+c,b+d],cands=[sum,[a-c,b-d],[c-a,d-b],[-a-c,-b-d]].filter((x,i,arr)=>(x[0]||x[1])&&arr.findIndex(y=>y[0]===x[0]&&y[1]===x[1])===i);if(cands.length<3||cands[0]!==sum)return G.vecgeo(2);
+   const ord=shuf(cands.map((_,i)=>i)),C=ord.map(i=>cands[i]),vc=vcqcm(C,ord.indexOf(0));
+   const items=[{dx:a,dy:b,c:'currentColor',lab:'u'},{dx:c,dy:d,c:'currentColor',lab:'v'},...C.map((v,i)=>({dx:v[0],dy:v[1],c:vc.cols[i][1]}))];
+   return {q:`De quelle couleur est représenté le vecteur ${V('u')} + ${V('v')} ?`,fig:vfig(items),choices:vc.choices,ans:vc.ans,hint:`Mets bout à bout : place l’origine de ${V('v')} à l’extrémité de ${V('u')}.`,sol:`${V('u')} : ${mv(a,b)} ; puis ${V('v')} : ${mv(c,d)}. En enchaînant les deux translations : ${mv(sum[0],sum[1])}. C’est le vecteur ${vc.cols[ord.indexOf(0)][0]}.`}}
+  const L2=ptsLetters(),[A,B,C]=L2,T=P([[`${V(A+B)} + ${V(B+C)}`,V(A+C),[V(C+A),V(B+B),V(A+B)]],[`${V(B+C)} + ${V(A+B)}`,V(A+C),[V(C+A),V(B+A),V(C+B)]],[`${V(A+B)} − ${V(C+B)}`,V(A+C),[V(C+A),V(A+B),V('0')]],[`${V(A+B)} − ${V(A+C)}`,V(C+B),[V(B+C),V(A+A),V('0')]],[`${V(A+B)} + ${V(B+A)}`,V('0'),[`2${V(A+B)}`,V(A+A),V(B+A)]],[`${V(A+B)} − ${V(B+A)}`,`2${V(A+B)}`,[V('0'),V(A+B),`2${V(B+A)}`]],[`−${V(A+B)} − ${V(B+C)}`,V(C+A),[V(A+C),`−${V(C+A)}`,V(B+A)]]]);
+  return {q:`À l’aide de la relation de Chasles, écrire sous la forme d’un seul vecteur :<br>${T[0]}`,...qcm(T[1],T[2]),hint:`Relation de Chasles : ${V('AB')} + ${V('BC')} = ${V('AC')}. Une soustraction devient l’addition de l’opposé : −${V('XY')} = ${V('YX')}.`,sol:`On remet les vecteurs bout à bout (en remplaçant −${V('XY')} par ${V('YX')}) : ${T[0]} = ${T[1]}.`}}
+ if(t<2){const [a,b]=nzv(2),[c,d]=nzv(2);if(a*d-b*c===0)return G.vecgeo(3);const p=P([2,3]),q=P([1,2]),g=[p*a-q*c,p*b-q*d],cands=[g,[p*a+q*c,p*b+q*d],[-g[0],-g[1]],[q*a-p*c,q*b-p*d]].filter((x,i,arr)=>(x[0]||x[1])&&arr.findIndex(y=>y[0]===x[0]&&y[1]===x[1])===i);if(cands.length<3||cands[0]!==g)return G.vecgeo(3);
+  const ord=shuf(cands.map((_,i)=>i)),C=ord.map(i=>cands[i]),vc=vcqcm(C,ord.indexOf(0));const ex=`${p}${V('u')} − ${q===1?'':q}${V('v')}`;
+  const items=[{dx:a,dy:b,c:'currentColor',lab:'u'},{dx:c,dy:d,c:'currentColor',lab:'v'},...C.map((v,i)=>({dx:v[0],dy:v[1],c:vc.cols[i][1]}))];
+  return {q:`De quelle couleur est représenté le vecteur ${ex} ?`,fig:vfig(items),choices:vc.choices,ans:vc.ans,hint:`${ex} = ${p}${V('u')} + ${q===1?'':q}(−${V('v')}) : on enchaîne ${p} fois ${V('u')}, puis ${q} fois l’opposé de ${V('v')}.`,sol:`${p}${V('u')} : ${mv(p*a,p*b)} ; −${q===1?'':q}${V('v')} : ${mv(-q*c,-q*d)}. Au total : ${mv(g[0],g[1])}. C’est le vecteur ${vc.cols[ord.indexOf(0)][0]}.`}}
+ /* point M tel que AM = p AC + q AB */
+ let A0=[0,0],ab,ac;do{ab=nzv(2);ac=nzv(2)}while(ab[0]*ac[1]-ab[1]*ac[0]===0);const p=P([2,3]),q=P([1,-1,2]);
+ const M=(x,y)=>[x*ac[0]+y*ab[0],x*ac[1]+y*ab[1]],cands=[M(p,q),M(q,p),M(p,-q),M(-p,q)].filter((v,i,arr)=>arr.findIndex(w=>w[0]===v[0]&&w[1]===v[1])===i&&!(v[0]===0&&v[1]===0)&&!(v[0]===ab[0]&&v[1]===ab[1])&&!(v[0]===ac[0]&&v[1]===ac[1]));
+ if(cands.length<3||cands[0][0]!==M(p,q)[0]||cands[0][1]!==M(p,q)[1])return G.vecgeo(3);
+ const all=[[0,0],ab,ac,...cands],xs=all.map(v=>v[0]),ys=all.map(v=>v[1]),mnx=Math.min(...xs)-1,mxy=Math.max(...ys)+1,W=Math.max(...xs)-mnx+2,H=mxy-Math.min(...ys)+2,S=26,X=v=>(v[0]-mnx)*S,Y=v=>(mxy-v[1])*S;
+ const ord=shuf(cands.map((_,i)=>i)),C=ord.map(i=>cands[i]),vc=vcqcm(C,ord.indexOf(0));
+ let body='';[['A',[0,0]],['B',ab],['C',ac]].forEach(([n,v])=>{body+=`<path d="M${X(v)-5} ${Y(v)-5}l10 10m0-10l-10 10" stroke="currentColor" stroke-width="2"/><text x="${X(v)+6}" y="${Y(v)-7}" class="pl">${n}</text>`});
+ C.forEach((v,i)=>body+=`<circle cx="${X(v)}" cy="${Y(v)}" r="6.5" fill="${vc.cols[i][1]}"/>`);
+ const ex=`${p}${V('AC')} ${q<0?'−':'+'} ${Math.abs(q)===1?'':Math.abs(q)}${V('AB')}`;
+ return {q:`De quelle couleur est le point M tel que ${V('AM')} = ${ex} ?`,fig:gridSVG(W,H,S,body),choices:vc.choices,ans:vc.ans,hint:`Pars de A, applique ${p} fois le déplacement de A vers C, puis ${Math.abs(q)} fois celui de A vers B${q<0?' en sens inverse':''}.`,sol:`${V('AC')} : ${mv(...ac)} ; ${V('AB')} : ${mv(...ab)}. Depuis A : ${p} × (${mv(...ac)}), puis ${q<0?'−':''}${Math.abs(q)} × (${mv(...ab)}), soit au total ${mv(...M(p,q))}. C’est le point ${vc.cols[ord.indexOf(0)][0]}.`}};
+/* Relation de Chasles et calcul vectoriel */
+G.chasles=L=>{
+ const Ls=ptsLetters();
+ if(L===1){const [X,Y,Z]=Ls,t=R(0,2);
+  if(t===0){const T=P([[`${V(X+Y)} + ${V(Y+Z)}`,V(X+Z)],[`${V(Y+Z)} + ${V(X+Y)}`,V(X+Z)],[`${V(X+Y)} + ${V(Z+X)}`,V(Z+Y)],[`${V(X+Y)} + ${V(Y+X)}`,V('0')]]);const good=T[1];
+   return {q:`Écrire sous la forme d’un seul vecteur :<br>${T[0]}`,...qcm(good,shuf([V(X+Z),V(Z+X),V(Z+Y),V(Y+Z),V('0'),`2${V(X+Y)}`])),hint:`Relation de Chasles : ${V('AB')} + ${V('BC')} = ${V('AC')} (l’extrémité du premier est l’origine du second).`,sol:`On réordonne pour mettre les vecteurs bout à bout : ${T[0]} = ${good}.`}}
+  const p=P([[`${V(X+Y)} = ${V(X+Z)} + …`,V(Z+Y),[V(Y+Z),V(X+Z),V(Z+X)]],[`${V(X+Y)} = … + ${V(Z+Y)}`,V(X+Z),[V(Z+X),V(X+Y),V(Y+Z)]],[`${V(X+Y)} = ${V(Z+Y)} + …`,V(X+Z),[V(Z+X),V(Y+Z),V(X+Y)]],[`${V(X+Y)} = … + ${V(X+Z)}`,V(Z+Y),[V(Y+Z),V(Z+X),V(X+Y)]]]);
+  return {q:`Compléter l’égalité vectorielle :<br>${p[0]}`,...qcm(p[1],p[2]),hint:'Le vecteur manquant doit permettre d’enchaîner les deux vecteurs bout à bout.',sol:`${p[0].replace('…',`<strong>${p[1]}</strong>`)} : avec Chasles, les vecteurs s’enchaînent bout à bout.`}}
+ if(L===2){const n=R(3,4),pts=Ls.slice(0,n),terms=[];for(let i=0;i<n-1;i++)terms.push([pts[i],pts[i+1],1]);const end=R(0,2);let res;
+  if(end===0){terms.push([pts[n-1],pts[0],1]);res=V('0')}else if(end===1){terms.push([pts[0],pts[n-1],1]);res=`2${V(pts[0]+pts[n-1])}`}else res=V(pts[0]+pts[n-1]);
+  const sh=shuf(terms);const neg=R(0,1)?R(1,sh.length-1):-1;let s='';sh.forEach(([a,b],i)=>{const isNeg=i===neg;s+=(i?(isNeg?' − ':' + '):(isNeg?'−':''))+V(isNeg?b+a:a+b)});
+  const bads=[V(pts[n-1]+pts[0]),V('0'),`2${V(pts[0]+pts[n-1])}`,V(pts[0]+pts[n-1]),`2${V(pts[n-1]+pts[0])}`].filter(x=>x!==res);
+  return {q:`Écrire plus simplement :<br>${s}`,...qcm(res,shuf(bads)),hint:'Transforme d’abord les soustractions en additions de l’opposé, puis réordonne les vecteurs pour les mettre bout à bout.',sol:`On remplace −${V('XY')} par ${V('YX')} et on réordonne : ${terms.map(([a,b])=>V(a+b)).join(' + ')} = ${res}.`}}
+ /* exprimer en fonction de AB et AC */
+ const B={AB:[1,0],AC:[0,1],BA:[-1,0],CA:[0,-1],BC:[-1,1],CB:[1,-1]},ks=Object.keys(B),nt=R(2,3);let pick;do{pick=shuf(ks).slice(0,nt)}while(!pick.some(k=>k==='BC'||k==='CB')||(pick.includes('BC')&&pick.includes('CB')));const co=pick.map(()=>NZ(-3,3));
+ const x=pick.reduce((s,k,i)=>s+co[i]*B[k][0],0),y=pick.reduce((s,k,i)=>s+co[i]*B[k][1],0);if(!x&&!y)return G.chasles(3);
+ const ex=T(pick.map((k,i)=>[co[i],V(k)])),E=(a,b)=>T([[a,V('AB')],[b,V('AC')]]);
+ const dec={BC:`(${V('BA')} + ${V('AC')}) = −${V('AB')} + ${V('AC')}`,CB:`(${V('CA')} + ${V('AB')}) = ${V('AB')} − ${V('AC')}`,BA:`−${V('AB')}`,CA:`−${V('AC')}`,AB:V('AB'),AC:V('AC')};
+ return {q:`Exprimer le vecteur ${V('u')} = ${ex} en fonction de ${V('AB')} et ${V('AC')}.`,...qcm(E(x,y),[E(-x,y),E(x,-y),E(y,x),E(x+1,y)].filter(s=>s!==E(x,y))),hint:`Décompose chaque vecteur avec Chasles en passant par A : ${V('BC')} = ${V('BA')} + ${V('AC')}.`,sol:`${pick.map(k=>`${V(k)} = ${dec[k]}`).join(' ; ')}.<br>Donc ${V('u')} = ${E(x,y)}.`}};
+
+const fracProf=L=>{
+ if(L===1){const a=R(2,9),n=R(1,8),d=R(2,9);if(gcd(n,d)>1||n>=d*a)return fracProf(1);const r=a*d-n;
+  return {q:`Calculer : ${a} − ${fx(n,d)}`,a:r/d,ansH:fr(r,d),ph:'ex : 23/7',hint:`Écris ${a} sous la forme d’une fraction de dénominateur ${d}.`,sol:`${a} − ${fx(n,d)} = ${fx(a,1)} − ${fx(n,d)} = ${fx(a+' × '+d,'1 × '+d)} − ${fx(n,d)} = ${fx(a*d,d)} − ${fx(n,d)} = ${simp(r,d)}`}}
+ if(L===2){if(Math.random()<.5){const a=R(2,9),n=R(2,9),d=R(2,9);if(n===d)return fracProf(2);return {q:`Calculer : ${a} : ${fx(n,d)}`,a:a*d/n,ansH:fr(a*d,n),ph:'ex : 10/3',hint:'Diviser par un nombre non nul revient à multiplier par son inverse.',sol:`${a} : ${fx(n,d)} = ${a} × ${fx(d,n)} = ${simp(a*d,n)}`}}
+  const a=R(1,9),b=R(2,9),c=R(1,9),d=R(2,9);return {q:`Calculer : ${box(fx(a,b),fx(c,d))}`,a:a*d/(b*c),ansH:fr(a*d,b*c),ph:'ex : 3/4',hint:'On multiplie la fraction du haut par l’inverse de la fraction du bas.',sol:`${box(fx(a,b),fx(c,d))} = ${fx(a,b)} × ${fx(d,c)} = ${box(a+' × '+d,b+' × '+c)} = ${simp(a*d,b*c)}`}}
+ const pr=[2,3,5,7];let ea,eb;do{ea=pr.map(()=>R(0,3));eb=pr.map(()=>R(0,3))}while(pr.reduce((s,p,i)=>s*p**ea[i],1)>400||pr.reduce((s,p,i)=>s*p**eb[i],1)>400||pr.reduce((s,p,i)=>s*p**Math.min(ea[i],eb[i]),1)<4||pr.reduce((s,p,i)=>s*p**eb[i],1)<2);
+ const N=pr.reduce((s,p,i)=>s*p**ea[i],1),D=pr.reduce((s,p,i)=>s*p**eb[i],1),dec=e=>pr.map((p,i)=>e[i]?p+(e[i]>1?`<sup>${e[i]}</sup>`:''):'').filter(Boolean).join(' × ')||'1',g=gcd(N,D);if(N===D)return fracProf(3);
+ return {q:`Rendre irréductible la fraction ${fx(N,D)} (à l’aide de la décomposition en facteurs premiers).`,a:N/D,irr:1,ansH:fr(N,D),ph:'ex : 5/4',hint:'Décompose le numérateur et le dénominateur en produits de facteurs premiers, puis simplifie les facteurs communs.',sol:`${N} = ${dec(ea)} et ${D} = ${dec(eb)}, donc ${fx(N,D)} = ${box(dec(ea),dec(eb))} = ${fr(N,D)} (on a simplifié par ${g}).`}};
+const puisProf=L=>{
+ if(L===1){if(Math.random()<.6){const [a,n]=P([[10,1],[10,2],[10,3],[2,1],[2,2],[2,3],[5,1],[5,2],[5,4],[4,1],[4,2],[20,1]]);const v=1/a**n;
+   return {q:`Donner l’écriture décimale de ${a}<sup>−${n}</sup>.`,a:v,hint:'a⁻ⁿ = 1 / aⁿ.',sol:`${a}<sup>−${n}</sup> = ${fx(1,a+'<sup>'+n+'</sup>')} = ${fx(1,a**n)} = ${fm(v)}`}}
+  const a=R(1,5),b=R(2,7),n=R(2,3);if(gcd(a,b)>1)return puisProf(1);return {q:`Calculer ${'('+fx(a,b)+')'}<sup>${n}</sup> (fraction).`,a:(a/b)**n,ansH:fr(a**n,b**n),ph:'ex : 4/9',hint:'(a/b)ⁿ = aⁿ / bⁿ.',sol:`(${fx(a,b)})<sup>${n}</sup> = ${fx(a+'<sup>'+n+'</sup>',b+'<sup>'+n+'</sup>')} = ${fx(a**n,b**n)}`}}
+ if(L===2){const m=R(11,99)/10,e=R(-6,8),v=m*10**e,dg=String(Math.round(m*10)).replace(/0$/,''),txt=e>=0?dg.padEnd(e+1,'0').replace(/\B(?=(\d{3})+(?!\d))/g,' '):'0,'+'0'.repeat(-e-1)+dg,Pz=(x,y)=>`${fm(x)} × 10<sup>${fm(y)}</sup>`;
+  if(e>=1&&e<=7||e<=-1&&e>=-5)return {q:`Quelle est la notation scientifique de ${txt} ?`,...qcm(Pz(m,e),[Pz(m*10,e-1),Pz(m,e+1),Pz(m,-e),Pz(m/10,e+1)]),hint:'Notation scientifique : a × 10ⁿ avec 1 ≤ a < 10.',sol:`On déplace la virgule pour obtenir un nombre entre 1 et 10 : ${txt} = ${Pz(m,e)}.`};
+  return puisProf(2)}
+ const a=R(2,5),b=R(2,5),m=R(2,3);return {q:`Calculer (${a} × ${b})<sup>${m}</sup> en utilisant (a × b)<sup>m</sup> = a<sup>m</sup> × b<sup>m</sup>.`,a:(a*b)**m,hint:'(a × b)ᵐ = aᵐ × bᵐ, ou calcule directement le produit puis la puissance.',sol:`(${a} × ${b})<sup>${m}</sup> = ${a}<sup>${m}</sup> × ${b}<sup>${m}</sup> = ${a**m} × ${b**m} = ${(a*b)**m}`}};
+const oldF=G.fractions,oldP=G.puissances;G.fractions=L=>Math.random()<.5?fracProf(L):oldF(L);G.puissances=L=>Math.random()<.5?puisProf(L):oldP(L);
+G.racines=L=>{const t=R(0,2);
+ if(L===1){
+  if(t===0){const s=R(1,16);return {q:`Calculer ${rt(s*s)}.`,a:s,hint:'Cherche le nombre positif dont le carré vaut ce nombre (carrés parfaits jusqu’à 256).',sol:`${s}² = ${s*s}, donc ${rt(s*s)} = ${s}.`}}
+  if(t===1){const s=R(2,12),neg=Math.random()<.6;return {q:`Calculer ${rt(`(${neg?'−':''}${s})<sup>2</sup>`)}.`,a:s,hint:'Pour tout nombre a, √(a²) = |a| : le résultat est toujours positif.',sol:`${rt(`(${neg?'−':''}${s})²`)} = ${rt(s*s)} = ${s}${neg?` : √(a²) = |a|, ici |−${s}| = ${s}`:''}.`}}
+  const p=P([[9,16,5],[36,64,10],[16,9,5],[25,144,13],[64,36,10],[81,144,15]]);return {q:`Calculer ${rt(`${p[0]} + ${p[1]}`)}.`,a:p[2],hint:'Attention : √(a + b) n’est pas égal à √a + √b. Calcule d’abord la somme sous la racine.',sol:`${rt(`${p[0]} + ${p[1]}`)} = ${rt(p[0]+p[1])} = ${p[2]}. (Et non ${rt(p[0])} + ${rt(p[1])} = ${Math.sqrt(p[0])+Math.sqrt(p[1])} !)`}}
+ if(L===2){
+  if(t===0){const [a,b]=P([[2,8],[3,12],[2,18],[5,20],[3,27],[2,32],[6,24],[7,28],[2,50]]);return {q:`Calculer ${rt(a)} × ${rt(b)}.`,a:Math.sqrt(a*b),hint:'√a × √b = √(a × b).',sol:`${rt(a)} × ${rt(b)} = ${rt(a+' × '+b)} = ${rt(a*b)} = ${Math.sqrt(a*b)}`}}
+  if(t===1){const n=R(1,12),d=R(2,12);if(gcd(n,d)>1)return G.racines(2);return {q:`Calculer ${rt(fx(n*n,d*d))}.`,a:n/d,ansH:fx(n,d),ph:'ex : 6/5',hint:'√(a/b) = √a / √b.',sol:`${rt(fx(n*n,d*d))} = ${fx(rt(n*n),rt(d*d))} = ${fx(n,d)}`}}
+  const S=P([[`${rt(25)} = ${rt(16)} + ${rt(9)}`,0,`${rt(25)} = 5 mais ${rt(16)} + ${rt(9)} = 4 + 3 = 7 : √(a + b) ≠ √a + √b.`],[`${rt(2)} × ${rt(3)} = ${rt(6)}`,1,'√a × √b = √(a × b).'],[`${rt('(−5)<sup>2</sup>')} = −5`,0,`${rt('(−5)²')} = ${rt(25)} = 5 : une racine carrée est toujours positive.`],[`(${rt(7)})<sup>2</sup> = 7`,1,'Pour a ≥ 0, (√a)² = a.'],[`${rt(fx(36,25))} = ${fx(6,5)}`,1,'√(a/b) = √a / √b = 6/5.'],[`${rt(9)} + ${rt(16)} = ${rt(25)}`,0,'3 + 4 = 7 ≠ 5.'],[`${rt(-4)} = −2`,0,'La racine carrée d’un nombre négatif n’existe pas.']]);
+  return {q:`Vrai ou faux ?<br>${S[0]}`,choices:['Vrai','Faux'],ans:S[1]?0:1,hint:'Rappelle-toi les propriétés : produit, quotient, et le piège de la somme.',sol:S[2]}}
+ if(t===0){return {q:'Pour un nombre a négatif, √(a²) est égal à :',...qcm('−a',['a','a²','√a']),hint:'√(a²) = |a|.',sol:'√(a²) = |a|. Si a est négatif, |a| = −a (par exemple √((−5)²) = 5 = −(−5)).'}}
+ if(t===1){const k1=R(2,5),k2=R(1,4),m=P([2,3,5]);if(k1===k2)return G.racines(3);const s=k1+k2;return {q:`Écrire ${rt(k1*k1*m)} + ${rt(k2*k2*m)} sous la forme a${rt(m)}.`,...qcm(`${s}${rt(m)}`,[rt((k1*k1+k2*k2)*m),`${s*s}${rt(m)}`,`${k1*k2}${rt(m)}`]),hint:`Simplifie chaque racine en faisant apparaître un carré parfait : √(a² × b) = a√b.`,sol:`${rt(k1*k1*m)} = ${rt(k1*k1+' × '+m)} = ${k1}${rt(m)} et ${rt(k2*k2*m)} = ${k2===1?rt(m):k2+rt(m)}, donc la somme vaut ${s}${rt(m)}.`}}
+ const k=R(2,6),m=P([2,3,5,6,7,10]);return {q:`Simplifier ${rt(k*k*m)}.`,...qcm(`${k}${rt(m)}`,[`${m}${rt(k)}`,`${k*k}${rt(m)}`,rt(k+m)]),hint:`Cherche le plus grand carré parfait qui divise ${k*k*m}.`,sol:`${rt(k*k*m)} = ${rt(k*k+' × '+m)} = ${rt(k*k)} × ${rt(m)} = ${k}${rt(m)}`}};
+
+const CH=[['ensembles',0,'Ensembles de nombres'],['fractions',0,'Fractions et priorités'],['puissances',0,'Puissances'],['racines',0,'Racines carrées'],['litteral',0,'Calcul littéral'],['arith',0,'Arithmétique'],['intervalles',0,'Intervalles et valeur absolue'],
 ['equations',1,'Équations du 1er degré'],['produitnul',1,'Produit et quotient nuls'],['inequations',1,'Inéquations'],['systemes',1,'Systèmes linéaires'],
 ['image',2,'Image et antécédent'],['affines',2,'Fonctions affines'],['reference',2,'Fonctions de référence'],['signes',2,'Tableaux de signes'],
-['vecteurs',3,'Vecteurs et repère'],['droites',3,'Équations de droites'],['trigo',3,'Pythagore et trigonométrie'],
+['vecgeo',3,'Vecteurs : égalité, somme, produit'],['chasles',3,'Relation de Chasles'],['vecteurs',3,'Vecteurs et coordonnées'],['droites',3,'Équations de droites'],['trigo',3,'Pythagore et trigonométrie'],
 ['pourcentages',4,'Pourcentages et évolutions'],['stats',4,'Statistiques'],['probas',4,'Probabilités et échantillonnage'],
 ['python',5,'Algorithmique en Python']].map(([id,th,n])=>({id,th,n}));
 const TH=['Nombres et calculs','Équations et inéquations','Fonctions','Géométrie','Statistiques et probabilités','Algorithmique'];
@@ -525,8 +707,155 @@ const check=(ex,s)=>{let v=parse(s);if(isNaN(v))return null;
 return {G,CH,TH,check,parse,fm};
 })();
 </script>
+<script>window.COURS=(()=>{
+const F=(t,b)=>`<span class="fr"><span>${t}</span><span>${b}</span></span>`;
+const R=m=>`√<span class="rad">${m}</span>`;
+const sets=`<svg viewBox="0 0 560 300" class="sets" role="img" aria-label="Ensembles emboîtés N, Z, D, Q, R">
+<rect x="4" y="4" width="552" height="292" rx="26" class="s5"/><rect x="24" y="40" width="420" height="240" rx="22" class="s4"/><rect x="44" y="76" width="300" height="188" rx="18" class="s3"/><rect x="64" y="112" width="190" height="136" rx="14" class="s2"/><rect x="84" y="148" width="90" height="84" rx="10" class="s1"/>
+<text x="20" y="30" class="sl">ℝ</text><text x="40" y="66" class="sl">ℚ</text><text x="60" y="102" class="sl">𝔻</text><text x="80" y="138" class="sl">ℤ</text><text x="100" y="174" class="sl">ℕ</text>
+<text x="104" y="210">0 ; 7</text><text x="190" y="190">−45</text><text x="190" y="220">−2</text><text x="270" y="170">12,45</text><text x="270" y="210">−0,3</text><text x="370" y="150">1/3</text><text x="370" y="200">−17/13</text><text x="470" y="120">√2</text><text x="470" y="180">π</text><text x="470" y="240">√3</text></svg>`;
+const seq1=`
+<h2 id="s1-1">1. Les ensembles de nombres</h2>
+<figure class="figc">${sets}<figcaption>Chaque ensemble est inclus dans le suivant : ℕ ⊂ ℤ ⊂ 𝔻 ⊂ ℚ ⊂ ℝ.</figcaption></figure>
+<h3>1.1 Les entiers : ℕ et ℤ</h3>
+<div class="box def"><b>Définitions.</b> ℕ = {0 ; 1 ; 2 ; 3 ; …} est l’ensemble des <strong>entiers naturels</strong> (entiers positifs ou nuls). ℤ = {… ; −2 ; −1 ; 0 ; 1 ; 2 ; …} est l’ensemble des <strong>entiers relatifs</strong> (entiers positifs ou négatifs).</div>
+<p>Tout entier naturel est un entier relatif : <strong>ℕ ⊂ ℤ</strong> (le symbole ⊂ se lit « est inclus dans »).</p>
+<p class="ex"><b>Exemples.</b> ${F(6,3)} = 2, donc ${F(6,3)} ∈ ℕ et ${F(6,3)} ∈ ℤ. En revanche −45 ∈ ℤ mais −45 ∉ ℕ.</p>
+<div class="tip"><b>Réflexe.</b> Avant de conclure, on simplifie toujours le nombre : ${F(18,2)} = 9 ∈ ℕ, ${F(15,5)} = 3, ${R(25)} = 5.</div>
+<h3>1.2 Les nombres décimaux : 𝔻</h3>
+<div class="box def"><b>Définition.</b> Un nombre est <strong>décimal</strong> s’il peut s’écrire sous la forme d’une fraction décimale ${F('a','10<sup>n</sup>')}, avec a ∈ ℤ et n ∈ ℕ.</div>
+<p>Un décimal a un nombre <strong>fini</strong> de chiffres après la virgule. Tout entier est décimal : <strong>ℤ ⊂ 𝔻</strong>.</p>
+<p class="ex"><b>Exemple.</b> 12,45 = ${F('1 245','100')} = ${F('1 245','10<sup>2</sup>')}, donc 12,45 ∈ 𝔻.</p>
+<div class="box meth"><b>Méthode : écrire une fraction sous la forme ${F('k','10<sup>n</sup>')}.</b> On décompose le dénominateur en puissances de 2 et de 5, puis on complète pour obtenir autant de 2 que de 5.<br>
+${F(7,20)} = ${F(7,'2<sup>2</sup> × 5')} = ${F('7 × 5','2<sup>2</sup> × 5<sup>2</sup>')} = ${F(35,'(2 × 5)<sup>2</sup>')} = ${F(35,'10<sup>2</sup>')}<br>
+De même ${F(-11,125)} = ${F(-11,'5<sup>3</sup>')} = ${F('−11 × 2<sup>3</sup>','5<sup>3</sup> × 2<sup>3</sup>')} = ${F(-88,'10<sup>3</sup>')}.<br>
+Cas général : ${F('a','2<sup>7</sup> × 5<sup>3</sup>')} = ${F('a × 5<sup>4</sup>','2<sup>7</sup> × 5<sup>7</sup>')} = ${F('5<sup>4</sup>a','10<sup>7</sup>')}, et 5<sup>4</sup>a ∈ ℤ : c’est un décimal.</div>
+<h3>1.3 Les nombres rationnels : ℚ</h3>
+<div class="box def"><b>Définition.</b> Un nombre est <strong>rationnel</strong> s’il peut s’écrire sous la forme d’une fraction ${F('a','b')}, avec a ∈ ℤ et b ∈ ℕ, b ≠ 0.</div>
+<p>Tout décimal est rationnel : <strong>𝔻 ⊂ ℚ</strong>. Un rationnel a un développement décimal soit fini, soit <strong>illimité et périodique</strong> (un bloc de chiffres se répète à l’infini).</p>
+<div class="box prop"><b>Propriété.</b> Une fraction <strong>irréductible</strong> ${F('a','b')} est un nombre décimal si et seulement si b = 2<sup>n</sup> × 5<sup>m</sup> (n, m ∈ ℕ), c’est-à-dire si ses seuls diviseurs premiers sont 2 et 5.</div>
+<p class="ex"><b>Exemples.</b> 12,45 ∈ 𝔻 donc 12,45 ∈ ℚ. ${F(-17,13)} ∈ ℚ mais ${F(-17,13)} ∉ 𝔻 (13 n’est ni 2 ni 5).</p>
+<details class="demo"><summary>Démonstration : ${F(1,3)} n’est pas décimal</summary><p>Raisonnement par l’absurde. Si ${F(1,3)} était décimal, il existerait des entiers naturels a et p tels que ${F(1,3)} = ${F('a','10<sup>p</sup>')}, soit 10<sup>p</sup> = 3a. Alors 10<sup>p</sup> serait divisible par 3. Or la somme des chiffres de 10<sup>p</sup> vaut 1, qui n’est pas divisible par 3 : contradiction. Donc ${F(1,3)} n’est pas décimal.</p></details>
+<h3>1.4 Les nombres irrationnels</h3>
+<div class="box def"><b>Définition.</b> Un nombre qui n’est pas rationnel est dit <strong>irrationnel</strong>. Exemples : ${R(2)}, ${R(3)}, π.</div>
+<p>Leur développement décimal est illimité et <strong>non périodique</strong>.</p>
+<details class="demo"><summary>Démonstration : ${R(2)} est irrationnel</summary><p>Par l’absurde, supposons ${R(2)} = ${F('a','b')} avec a et b entiers premiers entre eux, b ≠ 0. Alors 2 = ${F('a<sup>2</sup>','b<sup>2</sup>')}, soit a² = 2b². Donc a² est pair, donc a est pair (si a était impair, a² serait impair). On écrit a = 2k : 4k² = 2b², soit b² = 2k². Donc b² est pair, puis b est pair. a et b seraient tous deux pairs, ce qui contredit « premiers entre eux ». Donc ${R(2)} est irrationnel.</p></details>
+<h3>1.5 Les nombres réels : ℝ</h3>
+<div class="box def"><b>Définition.</b> ℝ est l’ensemble des abscisses des points de la droite graduée (droite numérique). Il contient les rationnels et les irrationnels.</div>
+<p><strong>ℕ ⊂ ℤ ⊂ 𝔻 ⊂ ℚ ⊂ ℝ.</strong> Exemples de réels : 2 ; 0 ; −5 ; 0,67 ; ${F(1,3)} ; ${R(3)} ; π.</p>
+
+<h2 id="s1-2">2. Arithmétique</h2>
+<h3>2.1 Multiples et diviseurs</h3>
+<div class="box def"><b>Définition.</b> Soient a et b deux entiers relatifs, b ≠ 0. S’il existe un entier relatif k tel que <strong>a = b × k</strong>, on dit que a est un <strong>multiple</strong> de b (a est divisible par b), et que b est un <strong>diviseur</strong> de a (b divise a).</div>
+<p>Autrement dit, b divise a quand le reste de la division euclidienne de a par b est nul. Exemple : 21 = 3 × 7, donc 21 est un multiple de 3 et de 7.</p>
+<div class="box prop"><b>Propriété.</b> La somme de deux multiples d’un entier a est un multiple de a.<br><span class="small">Preuve : A = ak et B = ak′ avec k, k′ ∈ ℤ, donc A + B = a(k + k′), et k + k′ ∈ ℤ.</span></div>
+<div class="box meth"><b>Méthode : rédiger « est un multiple de ».</b> Exemple : b = 12k avec k ∈ ℤ. Alors b = 3 × 4k. Comme k ∈ ℤ, 4k ∈ ℤ. <strong>On pose p = 4k avec p ∈ ℤ.</strong> Donc b = 3p : b est un multiple de 3.<br>
+Autre exemple : a = 6k et b = 6k′ (k, k′ ∈ ℤ). a − b = 6(k − k′) ; on pose K = k − k′ ∈ ℤ, donc a − b = 6K est un multiple de 6.</div>
+<div class="box meth"><b>Méthode : trouver tous les diviseurs d’un entier n.</b> On encadre ${R('n')} entre deux carrés parfaits consécutifs, puis on teste les entiers de 1 jusqu’à ${R('n')}. Chaque division qui tombe juste donne <strong>deux</strong> diviseurs : le diviseur et le quotient.<br>
+Exemple avec 210 : 14² = 196 &lt; 210 &lt; 225 = 15², donc 14 &lt; ${R(210)} &lt; 15. On teste de 1 à 14 :<br>210 = 1 × 210 = 2 × 105 = 3 × 70 = 5 × 42 = 6 × 35 = 7 × 30 = 10 × 21 = 14 × 15.<br>Diviseurs de 210 : 1 ; 2 ; 3 ; 5 ; 6 ; 7 ; 10 ; 14 ; 15 ; 21 ; 30 ; 35 ; 42 ; 70 ; 105 ; 210.</div>
+<div class="tip"><b>Attention.</b> Ne pas oublier 1 et n lui-même. Les critères de divisibilité (par 2, 3, 5, 9…) et la décomposition en facteurs premiers (210 = 2 × 3 × 5 × 7) aident à aller plus vite.</div>
+<h3>2.2 Nombres pairs et impairs</h3>
+<div class="box def"><b>Définitions.</b> Un entier a est <strong>pair</strong> s’il existe un entier relatif p tel que <strong>a = 2p</strong>. Il est <strong>impair</strong> s’il existe un entier relatif p tel que <strong>a = 2p + 1</strong>. (La division euclidienne par 2 donne un reste 0 ou 1.)</div>
+<div class="box prop"><b>Propriétés.</b> pair + pair = pair ; impair + impair = pair ; pair + impair = impair.<br>Si n est pair, n² est pair ; si n est impair, n² est impair.<br>
+<span class="small">Exemple de preuve : A = 2k + 1 et B = 2k′ + 1, donc A + B = 2k + 2k′ + 2 = 2(k + k′ + 1), avec k + k′ + 1 ∈ ℤ : A + B est pair.<br>Si n = 2k + 1, n² = 4k² + 4k + 1 = 2(2k² + 2k) + 1 : n² est impair.</span></div>
+<p class="ex"><b>À savoir faire.</b> Montrer que la somme de trois entiers consécutifs est un multiple de 3 : n + (n + 1) + (n + 2) = 3n + 3 = 3(n + 1). Montrer que le produit de deux entiers consécutifs est pair.</p>
+<h3>2.3 Nombres premiers</h3>
+<div class="box def"><b>Définition.</b> Un nombre <strong>premier</strong> est un entier naturel qui admet exactement deux diviseurs : 1 et lui-même. <strong>1 n’est pas premier.</strong></div>
+<p>Nombres premiers inférieurs à 30 : 2 ; 3 ; 5 ; 7 ; 11 ; 13 ; 17 ; 19 ; 23 ; 29 (on les obtient avec le crible d’Ératosthène).</p>
+<div class="box prop"><b>Théorème.</b> Tout entier (supérieur ou égal à 2) non premier se décompose de façon unique en produit de facteurs premiers. Exemple : 84 = 2 × 2 × 3 × 7 = 2² × 3 × 7.</div>
+<div class="box meth"><b>Méthode : un nombre est-il premier ?</b> Il suffit de vérifier qu’il n’est divisible par aucun nombre premier inférieur ou égal à sa racine carrée.<br>Exemple : ${R(127)} ≈ 11,27. 127 n’est divisible ni par 2, 3, 5 (critères), ni par 7 (127 = 7 × 18 + 1), ni par 11 (127 = 11 × 11 + 6) : 127 est premier.</div>`;
+return [{id:'seq1',t:'Séquence 1',n:'Ensembles de nombres – Arithmétique',chaps:['ensembles','arith'],html:seq1}];
+})();
+</script>
+<script>window.COURS.push((()=>{
+const V=s=>`<span class="vec">${s}</span>`,F=(t,b)=>`<span class="fr"><span>${t}</span><span>${b}</span></span>`;
+const A=(x1,y1,x2,y2,c='currentColor')=>{const a=Math.atan2(y2-y1,x2-x1),h=11,w=5.5,ca=Math.cos(a),sa=Math.sin(a);return `<line x1="${x1}" y1="${y1}" x2="${x2-8*ca}" y2="${y2-8*sa}" stroke="${c}" stroke-width="3" stroke-linecap="round"/><polygon points="${x2},${y2} ${x2-h*ca+w*sa},${y2-h*sa-w*ca} ${x2-h*ca-w*sa},${y2-h*sa+w*ca}" fill="${c}"/>`};
+const T=(x,y,t,c='currentColor')=>`<text x="${x}" y="${y}" fill="${c}">${t}</text>`;
+const svg=(w,h,b,l)=>`<svg viewBox="0 0 ${w} ${h}" class="cfig" role="img" aria-label="${l}">${b}</svg>`;
+const BL='var(--ok)',RD='var(--red)',GD='#d89b00';
+const f1=svg(360,170,`<polygon points="40,130 200,130 320,40 160,40" fill="var(--hlsoft)" stroke="var(--line)" stroke-dasharray="5 4"/>${A(40,130,160,40,BL)}${A(200,130,320,40,BL)}${T(22,150,'A')}${T(150,30,'B')}${T(196,152,'C')}${T(318,30,'D')}${T(70,78,'u',BL)}`,'Parallélogramme ABDC avec AB égal à CD');
+const f2=svg(360,180,`${A(40,150,170,40,BL)}${A(170,40,320,140,BL)}${A(40,150,320,140,RD)}${T(22,168,'A')}${T(162,30,'B')}${T(326,160,'C')}${T(80,88,'AB',BL)}${T(254,80,'BC',BL)}${T(160,172,'AC',RD)}`,'Relation de Chasles');
+const f3=svg(360,190,`<polygon points="40,160 200,160 320,50 160,50" fill="var(--hlsoft)" stroke="var(--line)" stroke-dasharray="5 4"/>${A(40,160,200,160,BL)}${A(40,160,160,50,BL)}${A(40,160,320,50,RD)}${T(22,178,'A')}${T(196,182,'C')}${T(150,40,'B')}${T(326,46,'D')}`,'Règle du parallélogramme');
+const f4=svg(380,150,`${A(20,40,80,40,BL)}${T(42,30,'u',BL)}${A(110,40,230,40,BL)}${T(150,30,'2u',BL)}${A(330,40,270,40,RD)}${T(288,30,'−u',RD)}${A(20,110,40,110,GD)}${T(16,100,'⅓u',GD)}${A(240,110,60,110,RD)}${T(130,100,'−3u',RD)}`,'Vecteurs u, 2u, −u, un tiers de u, −3u');
+const html=`
+<h2 id="s2-1">1. Vecteurs et translations</h2>
+<h3>1.1 Définition</h3>
+<div class="box def"><b>Définition.</b> La translation qui transforme le point A en le point B est la <strong>translation de vecteur ${V('AB')}</strong>. Le vecteur ${V('AB')} est caractérisé par :<br>• sa <strong>direction</strong> : celle de la droite (AB) ;<br>• son <strong>sens</strong> : de A vers B ;<br>• sa <strong>norme</strong>, notée ‖${V('AB')}‖ : la longueur AB.</div>
+<p>Un vecteur peut aussi se noter avec une seule lettre : ${V('u')}, ${V('v')}, ${V('w')}… Lors d’une translation, chaque point « glisse » du même déplacement : même direction, même sens, même longueur.</p>
+<div class="tip"><b>Méthode pour comparer deux vecteurs.</b> On regarde dans l’ordre : les droites sont-elles parallèles (direction) ? vont-ils du même côté (sens) ? ont-ils la même longueur (norme) ?</div>
+<h3>1.2 Égalité de vecteurs</h3>
+<div class="box def"><b>Définition.</b> Deux vecteurs sont <strong>égaux</strong> lorsqu’ils ont la même direction, le même sens et la même norme. Si une translation de vecteur ${V('u')} transforme A en B, C en D et E en F, alors ${V('u')} = ${V('AB')} = ${V('CD')} = ${V('EF')} : ce sont des <strong>représentants</strong> de ${V('u')}.</div>
+<figure class="figc">${f1}<figcaption>${V('AB')} = ${V('CD')} : ABDC est un parallélogramme.</figcaption></figure>
+<div class="box prop"><b>Propriété du parallélogramme.</b> Pour quatre points A, B, C, D deux à deux distincts : ${V('AB')} = ${V('CD')} <strong>si et seulement si ABDC est un parallélogramme</strong> (éventuellement aplati).<br><span class="small">Attention à l’ordre des lettres : on lit A → B → D → C.</span></div>
+<details class="demo"><summary>Démonstration</summary><p>Si ${V('AB')} = ${V('CD')}, la translation de vecteur ${V('AB')} envoie C sur D : (AB) et (CD) sont parallèles et AB = CD. Un quadrilatère non croisé qui a deux côtés opposés parallèles et de même longueur est un parallélogramme : ABDC en est un. Réciproquement, dans un parallélogramme ABDC, les côtés opposés [AB] et [CD] sont parallèles, de même longueur et « orientés » de la même façon, donc ${V('AB')} = ${V('CD')}.</p></details>
+<p class="ex"><b>Exemple de rédaction (construction).</b> Pour placer M tel que ${V('FM')} = ${V('GH')}, on construit le parallélogramme FMHG : on reporte au compas la longueur GH depuis F, et la longueur FG depuis H.</p>
+<h3>1.3 Vecteur nul, milieu, opposé</h3>
+<div class="box def"><b>Vecteur nul.</b> Le vecteur de norme nulle est le vecteur nul, noté ${V('0')} ; il n’a ni direction ni sens. ${V('AA')} = ${V('BB')} = ${V('0')}, et ${V('AB')} = ${V('0')} si et seulement si A et B sont confondus.</div>
+<div class="box prop"><b>Milieu.</b> I est le milieu de [AB] si et seulement si ${V('AI')} = ${V('IB')}.</div>
+<div class="box def"><b>Opposé.</b> L’opposé de ${V('u')} est le vecteur −${V('u')} : même direction, même norme, sens contraire. En particulier <strong>−${V('AB')} = ${V('BA')}</strong>.</div>
+
+<h2 id="s2-2">2. Somme de vecteurs</h2>
+<div class="box def"><b>Définition.</b> La somme ${V('u')} + ${V('v')} est le vecteur de la translation obtenue en enchaînant la translation de vecteur ${V('u')} puis celle de vecteur ${V('v')}. En pratique, on place les vecteurs <strong>bout à bout</strong> : l’origine de ${V('v')} à l’extrémité de ${V('u')}.</div>
+<div class="box prop"><b>Propriétés.</b> Pour tous vecteurs ${V('u')}, ${V('v')}, ${V('w')} :<br>${V('u')} + ${V('v')} = ${V('v')} + ${V('u')} ; (${V('u')} + ${V('v')}) + ${V('w')} = ${V('u')} + (${V('v')} + ${V('w')}) ; ${V('u')} + ${V('0')} = ${V('u')} ; ${V('u')} + (−${V('u')}) = ${V('0')} ; <strong>${V('u')} − ${V('v')} = ${V('u')} + (−${V('v')})</strong>.</div>
+<figure class="figc">${f2}<figcaption>Relation de Chasles : ${V('AB')} + ${V('BC')} = ${V('AC')}.</figcaption></figure>
+<div class="box prop"><b>Relation de Chasles.</b> Pour tous points A, B, C : <strong>${V('AB')} + ${V('BC')} = ${V('AC')}</strong>. L’extrémité du premier vecteur est l’origine du second.</div>
+<div class="box meth"><b>Méthode : simplifier une expression.</b> 1) On transforme chaque soustraction en addition de l’opposé (−${V('XY')} = ${V('YX')}). 2) On réordonne les vecteurs pour les mettre bout à bout. 3) On applique Chasles.<br>
+Exemples : ${V('AB')} − ${V('AC')} = ${V('AB')} + ${V('CA')} = ${V('CA')} + ${V('AB')} = ${V('CB')}.<br>
+${V('RT')} − ${V('ST')} + ${V('RS')} = ${V('RT')} + ${V('TS')} + ${V('RS')} = ${V('RS')} + ${V('RS')} = 2${V('RS')}.<br>
+${V('AB')} + ${V('BC')} + ${V('CA')} = ${V('AC')} + ${V('CA')} = ${V('AA')} = ${V('0')}.</div>
+<div class="box meth"><b>Méthode : compléter une égalité.</b> ${V('AB')} = ${V('AE')} + … : il faut aller de E à B, donc ${V('AB')} = ${V('AE')} + ${V('EB')}. De même ${V('RT')} = ${V('RA')} + ${V('AT')}.</div>
+<figure class="figc">${f3}<figcaption>Règle du parallélogramme : ${V('AB')} + ${V('AC')} = ${V('AD')}.</figcaption></figure>
+<div class="box prop"><b>Règle du parallélogramme.</b> ABDC est un parallélogramme si et seulement si ${V('AB')} + ${V('AC')} = ${V('AD')}.</div>
+
+<h2 id="s2-3">3. Produit d’un vecteur par un réel</h2>
+<div class="box def"><b>Définition.</b> Soit ${V('u')} un vecteur non nul et k un réel non nul. Le vecteur k${V('u')} a :<br>• la même <strong>direction</strong> que ${V('u')} ;<br>• le même <strong>sens</strong> que ${V('u')} si k &gt; 0, le sens opposé si k &lt; 0 ;<br>• pour <strong>norme</strong> ‖k${V('u')}‖ = |k| × ‖${V('u')}‖.</div>
+<figure class="figc">${f4}<figcaption>${F(1,3)}${V('u')} : même sens, norme 3 fois plus petite. −3${V('u')} : sens opposé, norme 3 fois plus grande.</figcaption></figure>
+<div class="box prop"><b>Propriétés.</b> Pour tous vecteurs ${V('u')}, ${V('v')} et réels k, k′ : k(${V('u')} + ${V('v')}) = k${V('u')} + k${V('v')} ; (k + k′)${V('u')} = k${V('u')} + k′${V('u')} ; k(k′${V('u')}) = (kk′)${V('u')} ; k${V('u')} = ${V('0')} ⟺ k = 0 ou ${V('u')} = ${V('0')}.</div>
+<div class="box meth"><b>Méthode : construire 3${V('u')} − 2${V('v')} ou placer un point.</b> 3${V('u')} − 2${V('v')} = 3${V('u')} + 2(−${V('v')}) : on enchaîne trois fois ${V('u')}, puis deux fois l’opposé de ${V('v')}.<br>Pour placer M tel que ${V('AM')} = 3${V('AC')} + ${V('AB')} : on part de A, on reporte trois fois le déplacement de A vers C, puis une fois celui de A vers B.</div>
+<div class="box meth"><b>Méthode : exprimer un vecteur en fonction de ${V('AB')} et ${V('AC')}.</b> On décompose chaque vecteur en passant par A avec Chasles, puis on regroupe.<br>
+${V('u')} = 2${V('BC')} + ${V('CA')} = 2(${V('BA')} + ${V('AC')}) − ${V('AC')} = −2${V('AB')} + 2${V('AC')} − ${V('AC')} = −2${V('AB')} + ${V('AC')}.</div>
+<h3>3.1 Vecteurs colinéaires</h3>
+<div class="box def"><b>Définition.</b> ${V('u')} et ${V('v')} sont <strong>colinéaires</strong> s’il existe un réel k non nul tel que ${V('u')} = k${V('v')} (k est le coefficient de colinéarité). Deux vecteurs non nuls sont colinéaires si et seulement s’ils ont la même direction. Le vecteur nul est colinéaire à tous les vecteurs.</div>
+<div class="box prop"><b>Parallélisme.</b> Pour A, B, M, N distincts : (AB) // (MN) si et seulement si ${V('AB')} et ${V('MN')} sont colinéaires.<br><b>Alignement.</b> Trois points distincts A, B, C sont alignés si et seulement si ${V('AB')} et ${V('AC')} sont colinéaires.</div>`;
+return {id:'seq2',t:'Séquence 2',n:'Vecteurs – Partie 1',chaps:['vecgeo','chasles'],html};
+})());
+</script>
+<script>window.COURS.push((()=>{
+const F=(t,b)=>`<span class="fr"><span>${t}</span><span>${b}</span></span>`,R=m=>`√<span class="rad">${m}</span>`;
+const sq=[...Array(17).keys()];
+const html=`
+<h2 id="s3-1">1. Nombres rationnels</h2>
+<h3>1.1 Calculer avec des fractions</h3>
+<div class="box prop"><b>Addition et soustraction.</b> On réduit au même dénominateur, puis on additionne (ou soustrait) les numérateurs en gardant le dénominateur commun : ${F('a','b')} ± ${F('c','b')} = ${F('a ± c','b')} (b ≠ 0).</div>
+<p class="ex"><b>Exemples.</b> ${F(-3,4)} + ${F(7,6)} = ${F('−3 × 3','4 × 3')} + ${F('7 × 2','6 × 2')} = ${F(-9,12)} + ${F(14,12)} = ${F(5,12)}.<br>
+4 − ${F(5,7)} = ${F(4,1)} − ${F(5,7)} = ${F('4 × 7','1 × 7')} − ${F(5,7)} = ${F(28,7)} − ${F(5,7)} = ${F(23,7)}.</p>
+<div class="box prop"><b>Multiplication.</b> On multiplie les numérateurs entre eux et les dénominateurs entre eux, en respectant la règle des signes : ${F('a','b')} × ${F('c','d')} = ${F('a × c','b × d')} (b, d ≠ 0). On simplifie avant de calculer : ${F(8,6)} × ${F(3,4)} = ${F('4 × 2 × 3','3 × 2 × 4')} = 1.</div>
+<div class="box prop"><b>Division.</b> Diviser par un nombre non nul revient à multiplier par son inverse : 5 : ${F(3,2)} = 5 × ${F(2,3)} = ${F(10,3)} ; ${F(F(4,3),F(16,9))} = ${F(4,3)} × ${F(9,16)} = ${F(3,4)}.</div>
+<h3>1.2 Fraction irréductible</h3>
+<div class="box def"><b>Définition.</b> Une fraction est <strong>irréductible</strong> quand son numérateur et son dénominateur n’ont que 1 comme diviseur commun : ils sont <strong>premiers entre eux</strong>.</div>
+<div class="box meth"><b>Méthode.</b> On décompose numérateur et dénominateur en facteurs premiers et on simplifie les facteurs communs.<br>140 = 2² × 5 × 7 et 112 = 2⁴ × 7, donc ${F(140,112)} = ${F('2² × 5 × 7','2⁴ × 7')} = ${F(5,'2²')} = ${F(5,4)}.</div>
+
+<h2 id="s3-2">2. Calculer avec des puissances</h2>
+<div class="box def"><b>Définitions.</b> Pour a ≠ 0 et n entier naturel non nul : aⁿ = a × a × … × a (n facteurs) et a<sup>−n</sup> = ${F(1,'a<sup>n</sup>')}. Par convention a⁰ = 1.</div>
+<p class="ex"><b>Exemples.</b> 10⁶ = 1 000 000 ; (−2)³ = −8 ; 10<sup>−1</sup> = ${F(1,10)} = 0,1 ; 5<sup>−4</sup> = ${F(1,'5⁴')} = ${F(1,625)} = 0,001 6.</p>
+<div class="box prop"><b>Propriétés.</b> Pour a, b non nuls et m, n entiers relatifs :<br>aᵐ × aⁿ = a<sup>m+n</sup> ; ${F('a<sup>m</sup>','a<sup>n</sup>')} = a<sup>m−n</sup> ; (aᵐ)ⁿ = a<sup>m×n</sup> ; (a × b)ᵐ = aᵐ × bᵐ ; (${F('a','b')})ᵐ = ${F('a<sup>m</sup>','b<sup>m</sup>')}.</div>
+<p class="ex"><b>Exemples.</b> 2⁶ × 2² = 2⁸ = 256 ; ${F('3⁵','3²')} = 3³ = 27 ; (4²)³ = 4⁶ = 4 096 ; (${F(2,3)})² = ${F(4,9)} ; (2 × 5)² = 2² × 5² = 100.</p>
+<div class="box def"><b>Notation scientifique.</b> Tout nombre s’écrit a × 10ⁿ. Si <strong>1 ≤ a &lt; 10</strong>, c’est sa notation scientifique (a est la mantisse). Exemple : 2 340 000 = 2,34 × 10⁶.</div>
+
+<h2 id="s3-3">3. Racines carrées</h2>
+<div class="box def"><b>Définition.</b> La racine carrée d’un nombre positif a est le nombre <strong>positif</strong> noté ${R('a')} dont le carré vaut a.<br>Pour a ≥ 0 : (${R('a')})² = ${R('a')} × ${R('a')} = a et ${R('a²')} = a. Si a est négatif : ${R('a²')} = −a. <strong>Cas général : ${R('a²')} = |a|.</strong></div>
+<p class="ex"><b>Exemples.</b> ${R(12)} × ${R(12)} = 12 ; ${R('(−5)²')} = ${R(25)} = 5.</p>
+<div class="scroll"><table class="tbl"><tr><th>n</th>${sq.map(n=>`<td>${n}</td>`).join('')}</tr><tr><th>n²</th>${sq.map(n=>`<td>${n*n}</td>`).join('')}</tr></table></div>
+<div class="box prop"><b>Propriétés.</b> Pour a et b positifs : ${R('a × b')} = ${R('a')} × ${R('b')} et ${R(F('a','b'))} = ${F(R('a'),R('b'))} (b ≠ 0).<br>Exemples : ${R(2)} × ${R(3)} = ${R(6)} ; ${R(F(36,25))} = ${F(6,5)}.</div>
+<div class="tip"><b>Attention :</b> ${R('a + b')} ≠ ${R('a')} + ${R('b')}. Par exemple ${R(25)} = 5, alors que ${R(16)} + ${R(9)} = 4 + 3 = 7.</div>
+<div class="box meth"><b>Méthode : simplifier une racine.</b> On fait apparaître le plus grand carré parfait : ${R(50)} = ${R('25 × 2')} = ${R(25)} × ${R(2)} = 5${R(2)}.</div>
+<details class="demo"><summary>Démonstration : ${R('a × b')} = ${R('a')} × ${R('b')}</summary><p>Pour a, b ≥ 0 : (${R('a')} × ${R('b')})² = (${R('a')})² × (${R('b')})² = a × b, et (${R('a × b')})² = a × b. Les deux nombres positifs ${R('a')} × ${R('b')} et ${R('a × b')} ont le même carré, donc ils sont égaux.</p></details>`;
+return {id:'seq3',t:'Séquence 3',n:'Nombres et calculs',chaps:['fractions','puissances','racines'],html};
+})());
+</script>
 <script>{
 const {G,CH,TH,check,fm}=window.MG;
+const CO=window.COURS||[];const coursOf=id=>CO.find(c=>c.chaps.includes(id));
 const $=s=>document.querySelector(s);
 const KEY='maths2de-v1',GOAL=15,LVN=['','Bronze','Argent','Or'];
 const day=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
@@ -569,11 +898,13 @@ function renderHome(){
  $('#player').innerHTML=`<div class="ring"><svg viewBox="0 0 108 108"><circle cx="54" cy="54" r="46" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="9"/><circle cx="54" cy="54" r="46" fill="none" stroke="#ffe14d" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}"/></svg><b>${L}</b><small>niveau</small></div>
  <div class="pinfo"><h2>${title(L)}</h2><div class="meta"><span><strong>${S.xp}</strong> XP · encore ${b-S.xp} pour le niveau ${L+1}</span><span><strong>${dayStreak()}</strong> jour${dayStreak()>1?'s':''} d’affilée</span><span>Meilleure série : <strong>${S.best}</strong></span></div>
  <div class="goal" role="progressbar" aria-valuemin="0" aria-valuemax="${GOAL}" aria-valuenow="${todayOk()}"><i style="width:${g*100}%"></i></div><div class="gl">Objectif du jour : ${Math.min(todayOk(),GOAL)}/${GOAL} bonnes réponses${g>=1?' — atteint, bravo !':''}</div></div>`;
+ $('#seqs').innerHTML=CO.length?`<h2 style="font-size:28px">Cours de la classe</h2><p class="pct" style="margin:4px 0 0">Fiches de synthèse fidèles au cours de la professeure, et entraînement sur les chapitres de chaque séquence.</p><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))">${CO.map(s=>`<article class="seq"><span class="tag">${s.t}</span><h3>${s.n}</h3><span class="chs">${s.chaps.map(id=>CH.find(c=>c.id===id).n).join(' · ')}</span><button class="read" data-cours="${s.id}">Lire le cours</button><span class="pct">S’entraîner sur la séquence :</span><div class="lv">${[1,2,3].map(l=>`<button data-seq="${s.id}" data-l="${l}">${LVN[l]}</button>`).join('')}</div></article>`).join('')}</div>`:'';
+
  $('#themes').innerHTML=TH.map((t,i)=>{const cs2=CH.filter(c=>c.th===i),st=cs2.reduce((s,c)=>s+stars(c.id),0);
   return `<section class="theme"><h2>${t}<span>${st}/${cs2.length*3} étoiles</span></h2><div class="grid">${cs2.map(c=>{const d=S.ch[c.id],s=stars(c.id),r=d&&d.t?Math.round(100*d.ok/d.t):0;
    return `<article class="ch"><div class="row"><h3>${c.n}</h3><div class="stars" aria-label="${s} étoile${s>1?'s':''} sur 3">${star(s>=1)}${star(s>=2)}${star(s>=3)}</div></div>
    <div><div class="row pct"><span>${d&&d.t?`${r} % de réussite`:'Pas encore commencé'}</span><span>${d&&d.t?d.t+' exo'+(d.t>1?'s':''):''}</span></div><div class="bar"><i style="width:${r}%"></i></div></div>
-   <div class="lv">${[1,2,3].map(l=>`<button data-ch="${c.id}" data-l="${l}" class="${d&&d.lv[l]>=5?'m':''}" title="${d?d.lv[l]:0}/5 bonnes réponses pour l’étoile">${LVN[l]}</button>`).join('')}</div></article>`}).join('')}</div></section>`}).join('');
+   ${coursOf(c.id)?`<button class="minilink" data-cours="${coursOf(c.id).id}">Revoir le cours (${coursOf(c.id).t})</button>`:''}<div class="lv">${[1,2,3].map(l=>`<button data-ch="${c.id}" data-l="${l}" class="${d&&d.lv[l]>=5?'m':''}" title="${d?d.lv[l]:0}/5 bonnes réponses pour l’étoile">${LVN[l]}</button>`).join('')}</div></article>`}).join('')}</div></section>`}).join('');
  $('#badges').innerHTML=BADGES.map(([id,n,d],i)=>{const on=S.badges.includes(id);return `<div class="bd${on?'':' off'}">${medal(i,on)}<b>${n}</b><small>${d}</small></div>`}).join('');
 }
 
@@ -581,15 +912,15 @@ function renderHome(){
 let ses=null,ex=null,answered=false,hintUsed=false,timer=null,lastQ='';
 let chronoL=1;
 function show(v){$('#home').classList.toggle('hide',v!=='home');$('#play').classList.toggle('hide',v!=='play');window.scrollTo(0,0)}
-function start(mode,o={}){clearInterval(timer);ses={mode,i:0,n:mode==='chrono'?Infinity:10,score:0,xp:0,streak:0,maxS:0,chap:o.chap,level:o.level||1,t:90,res:[],newB:[]};show('play');if(mode==='chrono')timer=setInterval(tick,1000);next()}
-function pick(){if(ses.mode==='train')return ses.chap;if(ses.mode==='chrono')return CH[Math.floor(Math.random()*CH.length)].id;
+function start(mode,o={}){clearInterval(timer);ses={mode,i:0,n:mode==='chrono'?Infinity:10,score:0,xp:0,streak:0,maxS:0,chap:o.chap,seq:o.seq,level:o.level||1,t:90,res:[],newB:[]};show('play');if(mode==='chrono')timer=setInterval(tick,1000);next()}
+function pick(){if(ses.mode==='train')return ses.chap;if(ses.mode==='seq'){const s=CO.find(x=>x.id===ses.seq);return s.chaps[Math.floor(Math.random()*s.chaps.length)]}if(ses.mode==='chrono')return CH[Math.floor(Math.random()*CH.length)].id;
  const w=CH.map(c=>{const d=S.ch[c.id];return d&&d.t?1+3*(1-d.ok/d.t):3}),tot=w.reduce((a,b)=>a+b,0);let r=Math.random()*tot;for(let i=0;i<CH.length;i++){r-=w[i];if(r<=0)return CH[i].id}return CH[0].id}
 const levelFor=id=>ses.mode==='mission'?Math.min(3,stars(id)+1):ses.level;
 function next(){if(ses.i>=ses.n)return end();const id=pick(),L=levelFor(id);let e=null;
  for(let k=0;k<25;k++){try{e=G[id](L)}catch(err){e=null}if(e&&e.q!==lastQ)break}
  lastQ=e.q;ex=Object.assign(e,{id,L});answered=false;hintUsed=false;render()}
-function topBar(){const c=CH.find(c=>c.id===ex.id);
- return `<div class="top"><button class="quit" id="bQuit">← Quitter</button><span class="ttl">${c.n}</span><span class="chip c${ex.L}">${LVN[ex.L]}</span>${ses.mode==='chrono'?`<span class="clock${ses.t<=15?' low':''}" id="clock">${ses.t}s</span>`:''}</div>
+function topBar(){const c=CH.find(c=>c.id===ex.id),sq=ses.mode==='seq'?CO.find(x=>x.id===ses.seq):null;
+ return `<div class="top"><button class="quit" id="bQuit">← Quitter</button><span class="ttl">${sq?sq.t+' · ':''}${c.n}</span><span class="chip c${ex.L}">${LVN[ex.L]}</span>${ses.mode==='chrono'?`<span class="clock${ses.t<=15?' low':''}" id="clock">${ses.t}s</span>`:''}</div>
  ${ses.mode==='chrono'?`<div class="row" style="margin-top:10px"><span>Score : <strong>${ses.score}</strong></span><span class="combo">${ses.streak>=2?'Série ×'+ses.streak:''}</span></div>`:`<div class="dots" aria-label="Question ${ses.i+1} sur 10">${Array.from({length:10},(_,i)=>`<i class="${ses.res[i]===1?'k':ses.res[i]===0?'x':i===ses.i?'c':''}"></i>`).join('')}</div>`}`}
 function render(){
  const isC=!!ex.choices;
@@ -614,10 +945,11 @@ function submit(given){if(answered)return;let ok;
  else{$('#inp').disabled=true;$('#fAns .go').disabled=true}
  const hb=$('#bHint');if(hb)hb.disabled=true;
  const ansH=ex.choices?ex.choices[ex.ans]:(ex.ansH||fm(ex.a))+(ex.unit?(ex.unit==='°'?'°':' '+ex.unit):'');
+ const cl=coursOf(ex.id),cLink=cl?`<button class="minilink" data-cours="${cl.id}" style="margin-top:8px;display:block">Revoir le cours (${cl.t})</button>`:'';
  const PR=['Bravo !','Exact !','Bien joué !','Parfait !','Impeccable !','Excellent !'];
  if(ses.mode==='chrono'&&ok){$('#fb').innerHTML=`<div class="fb ok"><span class="gain">+${gain} XP</span><h3>${PR[Math.floor(Math.random()*PR.length)]}</h3></div>`;$('#card').classList.add('flash');ses.i++;setTimeout(()=>{if(ses&&ses.mode==='chrono'&&ses.t>0)next()},650);return}
- $('#fb').innerHTML=ok?`<div class="fb ok"><span class="gain">+${gain} XP</span><h3>${PR[Math.floor(Math.random()*PR.length)]}</h3><details><summary>Voir la méthode</summary><div class="sol tscroll">${ex.sol}</div></details><button class="big next" id="bNext"><b>${ses.mode!=='chrono'&&ses.i+1>=ses.n?'Voir le bilan':'Question suivante'}</b></button></div>`
- :`<div class="fb ko"><h3>Pas tout à fait…</h3><div>Réponse attendue : <strong>${ansH}</strong></div><div class="sol tscroll">${ex.sol}</div><button class="big next" id="bNext"><b>${ses.mode!=='chrono'&&ses.i+1>=ses.n?'Voir le bilan':'Question suivante'}</b></button></div>`;
+ $('#fb').innerHTML=ok?`<div class="fb ok"><span class="gain">+${gain} XP</span><h3>${PR[Math.floor(Math.random()*PR.length)]}</h3><details><summary>Voir la méthode</summary><div class="sol tscroll">${ex.sol}</div></details>${cLink}<button class="big next" id="bNext"><b>${ses.mode!=='chrono'&&ses.i+1>=ses.n?'Voir le bilan':'Question suivante'}</b></button></div>`
+ :`<div class="fb ko"><h3>Pas tout à fait…</h3><div>Réponse attendue : <strong>${ansH}</strong></div><div class="sol tscroll">${ex.sol}</div>${cLink}<button class="big next" id="bNext"><b>${ses.mode!=='chrono'&&ses.i+1>=ses.n?'Voir le bilan':'Question suivante'}</b></button></div>`;
  const n=$('#bNext');if(n)n.focus({preventScroll:true});$('#fb').scrollIntoView({block:'nearest',behavior:'smooth'})}
 function tick(){if(!ses)return;ses.t--;const c=$('#clock');if(c){c.textContent=Math.max(0,ses.t)+'s';c.classList.toggle('low',ses.t<=15)}if(ses.t<=0)end()}
 function end(){clearInterval(timer);timer=null;const s=ses;
@@ -627,7 +959,7 @@ function end(){clearInterval(timer);timer=null;const s=ses;
  const tot=s.mode==='chrono'?null:s.n,r=tot?s.score/tot:0;
  const head=s.mode==='chrono'?(rec?'Nouveau record !':'Temps écoulé !'):r>=.9?'Exceptionnel !':r>=.7?'Très bien !':r>=.5?'Pas mal du tout':'On s’accroche, ça va venir';
  const c=s.mode==='train'?CH.find(x=>x.id===s.chap):null;
- $('#playIn').innerHTML=`<div class="card sum"><span class="qn">${s.mode==='train'?c.n+' · '+LVN[s.level]:s.mode==='mission'?'Mission du jour':'Défi chrono · '+LVN[s.level]}</span><h2 style="font-size:34px;margin-top:8px">${head}</h2>
+ $('#playIn').innerHTML=`<div class="card sum"><span class="qn">${s.mode==='train'?c.n+' · '+LVN[s.level]:s.mode==='seq'?CO.find(x=>x.id===s.seq).t+' · '+LVN[s.level]:s.mode==='mission'?'Mission du jour':'Défi chrono · '+LVN[s.level]}</span><h2 style="font-size:34px;margin-top:8px">${head}</h2>
  <div class="score"><mark>${s.score}</mark>${tot?'/'+tot:''}</div>
  <p>${s.mode==='chrono'?`Record en ${LVN[s.level]} : ${S.chrono[s.level]} · `:''}+${s.xp} XP · meilleure série : ${s.maxS}${c?` · ${stars(c.id)}/3 étoiles dans ce chapitre`:''}</p>
  ${s.newB.length?`<h3 style="margin-top:16px">Trophées gagnés</h3><div class="newb">${s.newB.map(id=>{const i=BADGES.findIndex(b=>b[0]===id);return `<div class="bd">${medal(i,true)}<b>${BADGES[i][1]}</b></div>`}).join('')}</div>`:''}
@@ -636,6 +968,7 @@ function end(){clearInterval(timer);timer=null;const s=ses;
 function home(){clearInterval(timer);timer=null;ses=null;renderHome();show('home')}
 
 /* ---------- Événements ---------- */
+$('#seqs').addEventListener('click',e=>{const b=e.target.closest('button[data-seq]');if(b)start('seq',{seq:b.dataset.seq,level:+b.dataset.l})});
 $('#themes').addEventListener('click',e=>{const b=e.target.closest('button[data-ch]');if(b)start('train',{chap:b.dataset.ch,level:+b.dataset.l})});
 $('#bMission').addEventListener('click',()=>start('mission'));
 $('#bChrono').addEventListener('click',()=>start('chrono',{level:chronoL}));
@@ -646,7 +979,7 @@ $('#playIn').addEventListener('click',e=>{const t=e.target;
  if(t.closest('#bNext')){ses.i++;next();return}
  if(t.closest('#bQuit')){home();return}
  if(t.closest('#bHome')){home();return}
- if(t.closest('#bAgain')){start(ses.mode,{chap:ses.chap,level:ses.level});return}
+ if(t.closest('#bAgain')){start(ses.mode,{chap:ses.chap,seq:ses.seq,level:ses.level});return}
  if(t.closest('#bUp')){start('train',{chap:ses.chap,level:ses.level+1})}});
 $('#playIn').addEventListener('submit',e=>{e.preventDefault();if(!answered)submit($('#inp').value)});
 document.addEventListener('keydown',e=>{if($('#play').classList.contains('hide')||!ex)return;
@@ -654,6 +987,16 @@ document.addEventListener('keydown',e=>{if($('#play').classList.contains('hide')
  if(!answered&&ex.choices&&/^[1-5]$/.test(e.key)&&+e.key<=ex.choices.length)submit(+e.key-1)});
 $('#bReset').addEventListener('click',()=>{const m=document.createElement('div');m.className='modal';m.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="mt"><h3 id="mt" style="font-size:24px">Tout remettre à zéro ?</h3><p>XP, étoiles, trophées et records seront effacés de cet appareil. Impossible de revenir en arrière.</p><div class="btns"><button class="btn2" data-a="no">Annuler</button><button class="btn2 danger" data-a="yes">Effacer</button></div></div>`;document.body.appendChild(m);
  m.addEventListener('click',e=>{const a=e.target.dataset.a;if(a==='yes'){S=def();save();renderHome()}if(a||e.target===m)m.remove()});m.querySelector('[data-a=no]').focus()});
+function openCours(id){const s=CO.find(x=>x.id===id);if(!s)return;const tmp=document.createElement('div');tmp.innerHTML=s.html;const heads=[...tmp.querySelectorAll('h2[id]')];
+ $('#coursIn').innerHTML=`<div class="top"><button class="quit" id="cClose">← Fermer le cours</button><span class="ttl"></span></div><div class="card"><span class="qn">${s.t} · synthèse du cours de la classe</span><h1>${s.n}</h1><nav class="toc">${heads.map(h=>`<a href="#${h.id}">${h.textContent}</a>`).join('')}</nav>${s.html}<div class="tr"><strong>S’entraîner sur cette séquence</strong><div class="lv">${[1,2,3].map(l=>`<button data-seq2="${s.id}" data-l="${l}">${LVN[l]}</button>`).join('')}</div></div></div>`;
+ $('#cov').classList.remove('hide');$('#cov').scrollTop=0;document.body.style.overflow='hidden';$('#cClose').focus({preventScroll:true})}
+function closeCours(){$('#cov').classList.add('hide');document.body.style.overflow=''}
+document.addEventListener('click',e=>{const c=e.target.closest('[data-cours]');if(c){e.preventDefault();openCours(c.dataset.cours);return}
+ if(e.target.closest('#cClose')){closeCours();return}
+ const q=e.target.closest('[data-seq2]');if(q){closeCours();start('seq',{seq:q.dataset.seq2,level:+q.dataset.l});return}
+ const a=e.target.closest('.toc a');if(a){e.preventDefault();const t=document.getElementById(a.getAttribute('href').slice(1));if(t)t.scrollIntoView({behavior:'smooth'})}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#cov').classList.contains('hide'))closeCours()},true);
+
 renderHome();
 }
 </script>
