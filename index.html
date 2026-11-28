@@ -211,6 +211,19 @@ table{border-collapse:collapse}
 .bossend{position:relative;width:160px;margin:10px auto 0}.bossend .bsvg{width:160px}.bossend.won .bsvg{filter:grayscale(.6);transform:rotate(-8deg)}.bossend .crown{position:absolute;width:64px;height:48px;right:-18px;top:-14px;transform:rotate(14deg)}
 @media (prefers-reduced-motion:reduce){.bosshud.hit .bsvg,.bosshud.strike{animation:none}}
 .ovl{text-decoration:overline}
+.subs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:10px;margin-top:22px}
+.subc{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:10px 12px;min-height:56px;text-align:left}
+.subc b{display:block;font:800 18px/1.1 'Baloo 2',system-ui,sans-serif}.subc small{font-size:12px;color:var(--soft)}
+.subc .sg{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--grid);font:800 15px 'Baloo 2',system-ui,sans-serif}
+.subc.on{border:2px solid var(--ink);box-shadow:0 3px 0 var(--hl)}.subc.on .sg{background:var(--hl);color:#1d2b6b}
+.subc:disabled{opacity:.5;cursor:default}
+.seq.hot{border-color:var(--red);box-shadow:0 4px 0 #ff8a7a}.seq.hot .tag{color:var(--red)}
+.accbar{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.accbar button{min-width:44px;min-height:40px;border:1.5px solid var(--line);background:var(--card);border-radius:10px;font:600 18px Lexend,system-ui,sans-serif}
+.accbar button:hover:not(:disabled){background:var(--hlsoft)}
+.tl{display:flex;flex-wrap:wrap;gap:8px}.sayb{color:var(--ok);border-color:var(--ok)}
+.blank2{display:inline-block;min-width:4em;border-bottom:2px dotted var(--soft);color:transparent}
+.ctab{border-collapse:collapse;margin:10px 0;font-size:15px}.ctab td{border:1px solid var(--line);padding:4px 12px}.ctab td:first-child{color:var(--soft)}.ctab tr.hl td{background:var(--hlsoft);font-weight:700}
+.vt{border-collapse:collapse;margin:10px 0;font-size:15px;width:100%}.vt th,.vt td{border:1px solid var(--line);padding:5px 8px;text-align:left}.vt th{background:var(--oksoft)}
 @media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.actions{grid-template-columns:minmax(0,1fr)}.opts{grid-template-columns:minmax(0,1fr)}.ring{width:88px;height:88px}.ring b{font-size:32px}.ring small{bottom:11px}.player{padding:14px}.inrow{flex-direction:column}.go{min-height:48px}}
 </style>
@@ -219,10 +232,10 @@ table{border-collapse:collapse}
 <div id="home">
  <header class="hero band"><div class="wrap">
   <div>
-   <h1>Maths <mark>2de</mark>, le défi</h1>
+   <h1><span id="subN">Maths</span> <mark>2de</mark>, le défi</h1>
    <p>Tout le programme de seconde en exercices courts, renouvelés à chaque partie, avec les cours de la classe. Gagne de l’XP, décroche les trois étoiles de chaque chapitre et collectionne les trophées.</p>
    <div class="actions">
-    <button class="big" id="bMission"><b>Mission du jour</b><span>10 questions sur tout le programme, ciblées sur tes points faibles</span></button>
+    <button class="big" id="bMission"><b>Mission du jour</b><span>10 questions sur toute la matière, ciblées sur tes points faibles</span></button>
     <div>
      <button class="big alt" id="bChrono" style="width:100%"><b>Défi chrono</b><span>90 secondes, un maximum de bonnes réponses</span></button>
      <div class="lvsel" id="chronoLv" role="group" aria-label="Niveau du défi chrono"><button data-l="1" aria-pressed="true">Bronze</button><button data-l="2" aria-pressed="false">Argent</button><button data-l="3" aria-pressed="false">Or</button></div>
@@ -233,6 +246,7 @@ table{border-collapse:collapse}
   <div class="player" id="player"></div>
  </div></header>
  <main class="band" style="padding-top:8px"><div class="wrap">
+  <nav class="subs" id="subs" aria-label="Choix de la matière"></nav>
   <section class="seqs" id="seqs"></section>
   <div id="themes"></div>
   <section class="trophies"><h2 style="font-size:28px">Trophées</h2><div class="bgrid" id="badges"></div></section>
@@ -349,7 +363,7 @@ ensembles(L){
  if(L===2){
   if(t===0){const it=item(),g=SET.slice(it.r).join(' ; '),bads=[0,1,2,3,4].filter(i=>i!==it.r).map(i=>SET.slice(i).join(' ; '));
    return {q:`Dans quels ensembles se trouve ${it.h} ? (comme dans le tableau « appartient à »)`,...qcm(g,shuf(bads)),hint:'Un nombre qui appartient à un ensemble appartient aussi à tous les ensembles qui le contiennent.',sol:`${it.n}. Il appartient à ${SET[it.r]} et à tous les ensembles qui le contiennent : ${g}.`}}
-  if(t===1){const S=P([['La somme de deux entiers relatifs est un entier relatif.',1,'Par exemple −3 + 5 = 2 : on reste toujours dans ℤ.'],['La somme de deux entiers relatifs est un entier naturel.',0,'Contre-exemple : (−3) + (−5) = −8 ∉ ℕ.'],['La différence de deux entiers relatifs est un entier relatif.',1,'Par exemple 2 − 7 = −5 ∈ ℤ : on reste toujours dans ℤ.'],['La différence de deux entiers naturels est un entier naturel.',0,'Contre-exemple : 3 − 5 = −2 ∉ ℕ.'],['Le produit de deux entiers relatifs est un entier relatif.',1,'Par exemple (−4) × 3 = −12 ∈ ℤ.'],['Le quotient de deux entiers relatifs non nuls est un entier relatif.',0,`Contre-exemple : ${fx(1,2)} = 0,5 ∉ ℤ.`],['La somme de deux nombres décimaux est un nombre décimal.',1,'Une somme de nombres ayant un nombre fini de décimales a un nombre fini de décimales.'],['Le quotient de deux décimaux non nuls est un décimal.',0,`Contre-exemple : ${fx(1,3)} = 0,333… ∉ 𝔻.`],['La somme de deux irrationnels est un irrationnel.',0,`Contre-exemple : ${rt(2)} + (−${rt(2)}) = 0, qui est rationnel.`],['Le produit de deux entiers naturels est un entier naturel.',1,'Par exemple 4 × 6 = 24 ∈ ℕ.']]);
+  if(t===1){const S=P([['La somme de deux entiers relatifs est un entier relatif.',1,'Par exemple −3 + 5 = 2 : on reste toujours dans ℤ.'],['La somme de deux entiers relatifs est un entier naturel.',0,'Contre-exemple : (−3) + (−5) = −8 ∉ ℕ. En revanche, c’est toujours un entier relatif.'],['La différence de deux entiers relatifs est un entier relatif.',1,'Par exemple 2 − 7 = −5 ∈ ℤ : on reste toujours dans ℤ. Attention : c’est faux dans ℕ, car 3 − 5 = −2 ∉ ℕ.'],['La différence de deux entiers naturels est un entier naturel.',0,'Contre-exemple : 3 − 5 = −2 ∉ ℕ. En revanche, dans ℤ, la différence de deux entiers relatifs est toujours un entier relatif.'],['Le produit de deux entiers relatifs est un entier relatif.',1,'Par exemple (−4) × 3 = −12 ∈ ℤ.'],['Le quotient de deux entiers relatifs non nuls est un entier relatif.',0,`Contre-exemple : ${fx(1,2)} = 0,5 ∉ ℤ. En revanche, le produit de deux entiers relatifs reste toujours dans ℤ.`],['La somme de deux nombres décimaux est un nombre décimal.',1,'Une somme de nombres ayant un nombre fini de décimales a un nombre fini de décimales.'],['Le quotient de deux décimaux non nuls est un décimal.',0,`Contre-exemple : ${fx(1,3)} = 0,333… ∉ 𝔻.`],['La somme de deux irrationnels est un irrationnel.',0,`Contre-exemple : ${rt(2)} + (−${rt(2)}) = 0, qui est rationnel.`],['Le produit de deux entiers naturels est un entier naturel.',1,'Par exemple 4 × 6 = 24 ∈ ℕ.']]);
    return {q:`Vrai ou faux ?<br>${S[0]}`,choices:['Vrai','Faux'],ans:S[1]?0:1,hint:'Pour montrer qu’une affirmation est fausse, un seul contre-exemple suffit.',sol:`${S[1]?'Vrai':'Faux'}. ${S[2]}`}}
   if(R(0,2)===0)return ens133();
   const it=item(),e=R(1,4),ok=it.r<=e;return {q:`Compléter avec ∈ ou ∉ :<br>${it.h} ${B} ${SET[e]}`,choices:['∈','∉'],ans:ok?0:1,hint:H,sol:`${it.n} : son plus petit ensemble est ${SET[it.r]}, donc ${it.h} ${ok?'∈':'∉'} ${SET[e]}.`}}
@@ -776,7 +790,8 @@ const CH=[['ensembles',0,'Ensembles de nombres'],['fractions',0,'Fractions et pr
 ['image',2,'Image et antécédent'],['affines',2,'Fonctions affines'],['reference',2,'Fonctions de référence'],['signes',2,'Tableaux de signes'],
 ['vecgeo',3,'Vecteurs : égalité, somme, produit'],['chasles',3,'Relation de Chasles'],['vecteurs',3,'Vecteurs et coordonnées'],['droites',3,'Équations de droites'],['trigo',3,'Pythagore et trigonométrie'],
 ['pourcentages',4,'Pourcentages et évolutions'],['stats',4,'Statistiques'],['probas',4,'Probabilités et échantillonnage'],
-['python',5,'Algorithmique en Python']].map(([id,th,n])=>({id,th,n}));
+['python',5,'Algorithmique en Python']].map(([id,th,n])=>({id,th,n,sub:'maths'}));
+const THS=['maths','maths','maths','maths','maths','maths'];
 const TH=['Nombres et calculs','Équations et inéquations','Fonctions','Géométrie','Statistiques et probabilités','Algorithmique'];
 
 const parse=s=>{s=String(s).trim().replace(/\s/g,'').replace(/,/g,'.').replace(/[−–]/g,'-').replace(/(%|°|€|cm)$/,'');if(!s)return NaN;
@@ -787,7 +802,7 @@ const check=(ex,s)=>{let v=parse(s);if(isNaN(v))return null;
  if(ex.absOk)v=Math.abs(v);
  let tol=ex.tol;if(tol==null){const exact=/\//.test(s)||Math.abs(ex.a*100-Math.round(ex.a*100))<1e-7;tol=exact?1e-6:.006}
  return Math.abs(v-ex.a)<=tol+1e-9};
-return {G,CH,TH,check,parse,fm};
+return {G,CH,TH,THS,check,parse,fm};
 })();
 </script>
 <script>window.COURS=(()=>{
@@ -945,9 +960,338 @@ const html=`
 return {id:'seq3',t:'Séquence 3',n:'Nombres et calculs',chaps:['fractions','puissances','racines'],html};
 })());
 </script>
+<script>(()=>{
+const M=window.MG,G=M.G;
+const R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a,P=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const qcm=(good,bads)=>{const u=[];for(const b of bads){if(b!==good&&!u.includes(b))u.push(b)}const ch=shuf([good,...u.slice(0,3)]);return {choices:ch,ans:ch.indexOf(good)}};
+const canTTS=typeof window.speechSynthesis!=='undefined';
+const PER=['yo','tú','él / ella','nosotros','vosotros','ellos / ellas'];
+const FR={hablar:'parler',cantar:'chanter',estudiar:'étudier',trabajar:'travailler',viajar:'voyager',escuchar:'écouter',mirar:'regarder',cenar:'dîner',pasear:'se promener',cocinar:'cuisiner',llevar:'porter',pintar:'peindre',preparar:'préparer',bailar:'danser',explicar:'expliquer',llegar:'arriver',buscar:'chercher',empezar:'commencer',pagar:'payer',tocar:'toucher, jouer (instrument)',jugar:'jouer',pensar:'penser',contar:'raconter, compter',encontrar:'trouver',recordar:'se souvenir',cerrar:'fermer',comer:'manger',beber:'boire',aprender:'apprendre',correr:'courir',vender:'vendre',comprender:'comprendre',responder:'répondre',leer:'lire',creer:'croire',entender:'comprendre',volver:'revenir',querer:'vouloir',poder:'pouvoir',tener:'avoir',hacer:'faire',poner:'mettre',proponer:'proposer',saber:'savoir',conocer:'connaître',ver:'voir',ser:'être',estar:'être',traer:'apporter',vivir:'vivre',escribir:'écrire',subir:'monter',abrir:'ouvrir',decidir:'décider',compartir:'partager',recibir:'recevoir',salir:'sortir',venir:'venir',decir:'dire',pedir:'demander',sentir:'sentir, regretter',dormir:'dormir',preferir:'préférer',repetir:'répéter',seguir:'suivre, continuer',ir:'aller',dar:'donner',oír:'entendre',haber:'avoir (auxiliaire)'};
+/* ---- moteur de conjugaison ---- */
+const IMPF={ser:['era','eras','era','éramos','erais','eran'],ir:['iba','ibas','iba','íbamos','ibais','iban'],ver:['veía','veías','veía','veíamos','veíais','veían']};
+const imp=v=>{if(IMPF[v])return IMPF[v];const s=v.slice(0,-2);return v.endsWith('ar')?['aba','abas','aba','ábamos','abais','aban'].map(x=>s+x):['ía','ías','ía','íamos','íais','ían'].map(x=>s+x)};
+const FUI=['fui','fuiste','fue','fuimos','fuisteis','fueron'];
+const PSF={ser:FUI,ir:FUI,dar:['di','diste','dio','dimos','disteis','dieron'],ver:['vi','viste','vio','vimos','visteis','vieron'],hacer:['hice','hiciste','hizo','hicimos','hicisteis','hicieron'],leer:['leí','leíste','leyó','leímos','leísteis','leyeron'],creer:['creí','creíste','creyó','creímos','creísteis','creyeron'],oír:['oí','oíste','oyó','oímos','oísteis','oyeron'],haber:['hube','hubiste','hubo','hubimos','hubisteis','hubieron']};
+const PSS={estar:'estuv',tener:'tuv',poder:'pud',poner:'pus',proponer:'propus',saber:'sup',querer:'quis',venir:'vin',decir:'dij',traer:'traj'};
+const PSA={pedir:'pid',sentir:'sint',dormir:'durm',preferir:'prefir',repetir:'repit',seguir:'sigu'};
+const ps=v=>{if(PSF[v])return PSF[v];if(PSS[v]){const s=PSS[v];return ['e','iste','o','imos','isteis',s.endsWith('j')?'eron':'ieron'].map(x=>s+x)}
+ const st=v.slice(0,-2);
+ if(v.endsWith('ar')){let y=st+'é';if(v.endsWith('car'))y=st.slice(0,-1)+'qué';else if(v.endsWith('gar'))y=st+'ué';else if(v.endsWith('zar'))y=st.slice(0,-1)+'cé';return [y,st+'aste',st+'ó',st+'amos',st+'asteis',st+'aron']}
+ const a=PSA[v]||st;return [st+'í',st+'iste',a+'ió',st+'imos',st+'isteis',a+'ieron']};
+const PRF={ser:['soy','eres','es','somos','sois','son'],ir:['voy','vas','va','vamos','vais','van'],estar:['estoy','estás','está','estamos','estáis','están'],dar:['doy','das','da','damos','dais','dan'],saber:['sé','sabes','sabe','sabemos','sabéis','saben'],ver:['veo','ves','ve','vemos','veis','ven'],haber:['he','has','ha','hemos','habéis','han'],tener:['tengo','tienes','tiene','tenemos','tenéis','tienen'],venir:['vengo','vienes','viene','venimos','venís','vienen'],decir:['digo','dices','dice','decimos','decís','dicen'],oír:['oigo','oyes','oye','oímos','oís','oyen'],seguir:['sigo','sigues','sigue','seguimos','seguís','siguen']};
+const PRYO={hacer:'hago',poner:'pongo',proponer:'propongo',salir:'salgo',traer:'traigo',conocer:'conozco'};
+const DIPH={pensar:['e','ie'],querer:['e','ie'],empezar:['e','ie'],preferir:['e','ie'],sentir:['e','ie'],entender:['e','ie'],cerrar:['e','ie'],volver:['o','ue'],dormir:['o','ue'],contar:['o','ue'],encontrar:['o','ue'],recordar:['o','ue'],poder:['o','ue'],jugar:['u','ue'],pedir:['e','i'],repetir:['e','i']};
+const chg=(st,[a,b])=>{const i=st.lastIndexOf(a);return st.slice(0,i)+b+st.slice(i+1)};
+const pres=v=>{if(PRF[v])return PRF[v];const st=v.slice(0,-2),e=v.slice(-2),E=e==='ar'?['o','as','a','amos','áis','an']:e==='er'?['o','es','e','emos','éis','en']:['o','es','e','imos','ís','en'];
+ const f=E.map((x,i)=>(DIPH[v]&&[0,1,2,5].includes(i)?chg(st,DIPH[v]):st)+x);if(PRYO[v])f[0]=PRYO[v];return f};
+const SBF={ser:'se',ir:'vay',saber:'sep',haber:'hay',ver:'ve'};
+const subj=(v,p)=>{if(v==='estar')return ['esté','estés','esté','estemos','estéis','estén'][p];if(v==='dar')return ['dé','des','dé','demos','deis','den'][p];
+ const e=v.slice(-2),A=['a','as','a','amos','áis','an'];if(SBF[v])return SBF[v]+A[p];
+ let st=pres(v)[0].slice(0,-1);if(DIPH[v]&&(p===3||p===4))st=PSA[v]||(DIPH[v][1]==='i'?st:v.slice(0,-2));
+ if(e==='ar'){if(v.endsWith('car'))st=st.slice(0,-1)+'qu';else if(v.endsWith('gar'))st=st+'u';else if(v.endsWith('zar'))st=st.slice(0,-1)+'c'}
+ return st+(e==='ar'?['e','es','e','emos','éis','en']:A)[p]};
+const IMT={hacer:'haz',tener:'ten',venir:'ven',poner:'pon',salir:'sal',decir:'di',ser:'sé',ir:'ve'};
+const impA=(v,p)=>p===1?(IMT[v]||pres(v)[2]):(v==='ir'?'id':v.slice(0,-1)+'d');
+const GER={decir:'diciendo',venir:'viniendo',pedir:'pidiendo',sentir:'sintiendo',repetir:'repitiendo',seguir:'siguiendo',preferir:'prefiriendo',dormir:'durmiendo',poder:'pudiendo',leer:'leyendo',creer:'creyendo',oír:'oyendo',traer:'trayendo',ir:'yendo'};
+const ger=v=>GER[v]||(v.endsWith('ar')?v.slice(0,-2)+'ando':v.slice(0,-2)+'iendo');
+const PART={hacer:'hecho',ver:'visto',decir:'dicho',escribir:'escrito',poner:'puesto',proponer:'propuesto',volver:'vuelto',abrir:'abierto',leer:'leído',oír:'oído',traer:'traído',creer:'creído'};
+const part=v=>PART[v]||(v.endsWith('ar')?v.slice(0,-2)+'ado':v.slice(0,-2)+'ido');
+const pc=v=>['he','has','ha','hemos','habéis','han'].map(h=>h+' '+part(v));
+const TENSES={imp,ps,pres,pc};
+const REG=['hablar','cantar','estudiar','trabajar','viajar','escuchar','mirar','cenar','pasear','cocinar','llevar','pintar','preparar','bailar','comer','beber','aprender','correr','vender','comprender','responder','vivir','escribir','subir','abrir','decidir','compartir','recibir'];
+const SPELL=['llegar','buscar','empezar','pagar','tocar','explicar','jugar'];
+const ALT=['pedir','sentir','dormir','preferir','repetir','seguir','leer','oír'];
+const STRONG=['estar','tener','poder','poner','saber','querer','venir','hacer','decir','traer','dar','ir','ser','ver'];
+const DIPHV=Object.keys(DIPH);
+const IRRP=['ser','ir','estar','tener','venir','decir','hacer','poner','salir','conocer','saber','dar','ver','traer','oír','seguir'];
+const noAcc=s=>s.normalize('NFD').replace(/[̀-́]/g,'').normalize('NFC');
+const ctab=(F,hl)=>`<table class="ctab">${F.map((f,i)=>`<tr${i===hl?' class="hl"':''}><td>${PER[i]}</td><td>${f}</td></tr>`).join('')}</table>`;
+const TN={imp:'à l’imparfait',ps:'au passé simple',pres:'au présent',pc:'au passé composé'};
+const HINT={imp:'Imparfait : -aba, -abas, -aba, -ábamos, -abais, -aban (verbes en -ar) ; -ía, -ías, -ía, -íamos, -íais, -ían (-er/-ir). Irréguliers : ser (era), ir (iba), ver (veía).',
+ ps:'Passé simple : -é, -aste, -ó, -amos, -asteis, -aron (-ar) ; -í, -iste, -ió, -imos, -isteis, -ieron (-er/-ir). Attention aux accents et aux irréguliers.',
+ pres:'Présent : -o, -as, -a, -amos, -áis, -an (-ar) ; -o, -es, -e, -emos/-imos, -éis/-ís, -en. Pense aux diphtongues (e → ie, o → ue) sauf avec nosotros et vosotros.',
+ pc:'Passé composé : haber au présent (he, has, ha, hemos, habéis, han) + participe passé (-ado, -ido), qui ne s’accorde jamais.'};
+function conjQ(v,tense,p){const F=TENSES[tense](v),a=F[p];let note='';
+ if(tense==='ps'&&noAcc(a)!==a&&!PSS[v])note=`<p class="small">L’accent est obligatoire : <strong>${a}</strong>. Sans accent, ce serait une autre forme (ex. canto = je chante, cante = subjonctif).</p>`;
+ if(tense==='ps'&&PSS[v])note='<p class="small">Passé simple irrégulier : radical modifié et terminaisons sans accent (-e, -iste, -o, -imos, -isteis, -ieron).</p>';
+ if(tense==='ps'&&PSA[v]&&(p===2||p===5))note=`<p class="small">Affaiblissement à la 3e personne : ${v} → ${a}.</p>`;
+ if(tense==='pres'&&DIPH[v])note=`<p class="small">Diphtongue ${DIPH[v][0]} → ${DIPH[v][1]}, sauf avec nosotros et vosotros.</p>`;
+ return {q:`Conjugue <strong lang="es">${v}</strong> (${FR[v]}) ${TN[tense]}, à la personne <strong>${PER[p]}</strong>.`,t:[a],sayA:a,ph:'Ta réponse (sans le pronom)',hint:HINT[tense],sol:`${PER[p]} → <strong>${a}</strong>${ctab(F,p)}${note}`}}
+const blank='<span class="blank2">……</span>';
+/* ---- phrases : imparfait / passé simple ---- */
+const SENT=[
+ ['Cuando era pequeño, ___ (jugar, yo) al fútbol todos los domingos.','jugar',0,'imp','habitude passée : « todos los domingos »'],
+ ['De niña, Lucía ___ (vivir) en Asturias.','vivir',2,'imp','situation durable dans le passé : « de niña »'],
+ ['Antes, mis abuelos ___ (ir) a la playa cada verano.','ir',5,'imp','habitude : « antes », « cada verano »'],
+ ['El chico ___ (tener) el pelo castaño y rizado.','tener',2,'imp','description physique'],
+ ['María ___ (ser) pelirroja y llevaba unas trenzas largas.','ser',2,'imp','description physique'],
+ ['Mientras yo ___ (buscar) una bufanda, mis amigas se probaban unos pendientes.','buscar',0,'imp','action en cours : « mientras »'],
+ ['En aquella época, nosotros ___ (estudiar) en el mismo instituto.','estudiar',3,'imp','situation durable : « en aquella época »'],
+ ['Los alumnos siempre ___ (escuchar) atentamente al profesor.','escuchar',5,'imp','habitude : « siempre »'],
+ ['Cuando éramos niños, mi madre nos ___ (cocinar) recetas especiales.','cocinar',2,'imp','habitude dans l’enfance'],
+ ['Hacía buen tiempo y los niños ___ (correr) por el parque.','correr',5,'imp','décor, action en cours'],
+ ['Normalmente ___ (salir, nosotros) de casa a las ocho.','salir',3,'imp','habitude : « normalmente »'],
+ ['¿Qué ___ (hacer, tú) cuando tenías diez años?','hacer',1,'imp','habitude à un âge donné'],
+ ['Mi abuelo me ___ (contar) historias todas las noches.','contar',2,'imp','habitude : « todas las noches » (pas de diphtongue à l’imparfait)'],
+ ['En el pueblo no ___ (haber) cine.','haber',2,'imp','description d’un lieu'],
+ ['A menudo ___ (ver, yo) a mis primos los fines de semana.','ver',0,'imp','habitude : « a menudo »'],
+ ['Pedro ___ (llevar) ropa de pueblo y parecía tímido.','llevar',2,'imp','description'],
+ ['En aquellos tiempos, mi padre ___ (viajar) por muchas ciudades.','viajar',2,'imp','habitude : « en aquellos tiempos »'],
+ ['Los chicos no ___ (poder) correr dentro del colegio.','poder',5,'imp','règle habituelle (pas de diphtongue à l’imparfait)'],
+ ['Ayer ___ (ir, yo) al cine con mis amigos.','ir',0,'ps','action ponctuelle et datée : « ayer »'],
+ ['El año pasado ___ (viajar, nosotros) a México.','viajar',3,'ps','action terminée : « el año pasado »'],
+ ['Anoche Ana ___ (cenar) en casa de su abuela.','cenar',2,'ps','action ponctuelle : « anoche »'],
+ ['Hace dos años, mi familia ___ (estar) de vacaciones en Brasil.','estar',2,'ps','action terminée et datée : « hace dos años »'],
+ ['La semana pasada ___ (empezar, yo) a estudiar para el examen.','empezar',0,'ps','action ponctuelle : « la semana pasada »'],
+ ['El domingo, Juan ___ (hacer) una tarta.','hacer',2,'ps','action ponctuelle : « el domingo »'],
+ ['En 2017, Patricia Lorenzo Navarro ___ (publicar) la novela Destronada.','publicar',2,'ps','action datée : « en 2017 »'],
+ ['De repente, el teléfono ___ (sonar).','sonar',2,'ps','action soudaine : « de repente »'],
+ ['Un día, Raúl ___ (proponer) crear un club.','proponer',2,'ps','événement ponctuel : « un día »'],
+ ['Ayer por la tarde no ___ (poder, yo) salir a caminar.','poder',0,'ps','action ponctuelle : « ayer por la tarde »'],
+ ['El otro día, Ana me ___ (dar) sus libros.','dar',2,'ps','action ponctuelle : « el otro día »'],
+ ['Velázquez ___ (pintar) a la infanta Margarita en 1656.','pintar',2,'ps','action datée'],
+ ['Anteayer ___ (estar, yo) en casa de mi abuela.','estar',0,'ps','action datée : « anteayer »'],
+ ['Ayer, los alumnos ___ (tener) que aprender el poema de memoria.','tener',5,'ps','action ponctuelle : « ayer »'],
+ ['El domingo, Luis le ___ (traer) flores a su abuela.','traer',2,'ps','action ponctuelle : « el domingo »'],
+ ['Al final, los chicos ___ (decir) la verdad.','decir',5,'ps','événement ponctuel : « al final »'],
+ ['El primer día, Pedro ___ (llegar) tarde al instituto.','llegar',2,'ps','événement ponctuel : « el primer día »'],
+ ['Anoche, Pedro ___ (dormir) muy mal.','dormir',2,'ps','action ponctuelle : « anoche » (affaiblissement o → u)'],
+ ['Ayer, el profesor ___ (pedir) silencio.','pedir',2,'ps','action ponctuelle : « ayer » (affaiblissement e → i)'],
+ ['El sábado, mis primos ___ (leer) el libro entero.','leer',5,'ps','action ponctuelle : « el sábado »'],
+ ['Hace dos semanas, Marta ___ (comenzar) a escribir un cuento.','comenzar',2,'ps','action datée : « hace dos semanas »'],
+ ['El verano pasado ___ (conocer, yo) a otros jóvenes en Asturias.','conocer',0,'ps','action terminée : « el verano pasado »']];
+FR.publicar='publier';FR.sonar='sonner';FR.comenzar='commencer';DIPH.sonar=['o','ue'];DIPH.comenzar=['e','ie'];
+const sentQ=(s,mode,fixed)=>{const [txt,v,p,t,w]=s,F=TENSES[t](v),a=F[p],other=(t==='imp'?ps:imp)(v)[p],q=txt.replace('___',blank);
+ const sol=`<strong>${a}</strong> (${t==='imp'?'imparfait':'passé simple'}) : ${w}.${ctab(F,p)}`;
+ if(mode==='type')return {q:`Complète avec le verbe ${fixed?(t==='imp'?'à l’imparfait':'au passé simple'):'à l’imparfait ou au passé simple'} :<br><span lang="es">${q}</span>`,t:[a],sayA:txt.replace('___',a).replace(/\s*\([^)]*\)/,''),ph:'Ta réponse',hint:'Repère les indices de temps : habitude, description ou action en cours → imparfait ; action ponctuelle, terminée, datée → passé simple.',sol};
+ const bads=[other];if(noAcc(a)!==a)bads.push(noAcc(a));if(mode==='qcm4'){bads.push(pres(v)[p]);bads.push(F[p===2?0:2])}
+ return {q:`Choisis la bonne forme :<br><span lang="es">${q}</span>`,...qcm(a,mode==='qcm2'?[other]:bads),sayA:txt.replace('___',a).replace(/\s*\([^)]*\)/,''),hint:'Habitude, description, action en cours → imparfait. Action ponctuelle, terminée, datée → passé simple.',sol}};
+const VF=[
+ ['À l’imparfait, certaines formes diphtonguent (ex. « piensaba »).',0,'Faux : l’imparfait ne diphtongue jamais : pensar → pensaba, volver → volvía.'],
+ ['À l’imparfait, les verbes en -er et en -ir ont les mêmes terminaisons.',1,'Vrai : -ía, -ías, -ía, -íamos, -íais, -ían (comía, vivía).'],
+ ['Il n’y a que trois verbes irréguliers à l’imparfait : ser, ir et ver.',1,'Vrai : era, iba, veía (nosotros : éramos, íbamos, veíamos).'],
+ ['À l’imparfait, cantar fait « cantabamos » avec nosotros.',0,'Faux : il faut un accent : cantábamos.'],
+ ['Au passé simple, « cené » et « cene » sont la même forme.',0,'Faux : cené est le passé simple (yo) ; cene est un subjonctif. L’accent change le temps.'],
+ ['Au passé simple, pedir fait « pedió » à la 3e personne.',0,'Faux : pidió (affaiblissement e → i à la 3e personne du singulier et du pluriel).'],
+ ['Les passés simples irréguliers comme tuve, tuvo, hice, hizo ne prennent pas d’accent.',1,'Vrai : tuve, tuvo, hice, hizo, pude, pudo… s’écrivent sans accent.'],
+ ['Ir et ser ont la même conjugaison au passé simple.',1,'Vrai : fui, fuiste, fue, fuimos, fuisteis, fueron. Le contexte indique s’il s’agit d’« aller » ou d’« être ».'],
+ ['Au passé simple, empezar fait « empezé » avec yo.',0,'Faux : empecé (z → c devant e). De même : busqué, llegué.'],
+ ['On emploie l’imparfait pour une action ponctuelle et datée (« ayer », « el año pasado »).',0,'Faux : c’est le passé simple. L’imparfait sert aux habitudes, aux descriptions et aux actions en cours.'],
+ ['On emploie l’imparfait pour décrire une personne ou un lieu dans le passé.',1,'Vrai : « María era pelirroja y llevaba trenzas ».'],
+ ['Après « mientras », on emploie en général l’imparfait.',1,'Vrai : « Mientras yo buscaba una bufanda… » (action en cours).'],
+ ['« Todos los días », « siempre », « antes » annoncent plutôt l’imparfait.',1,'Vrai : ce sont des marqueurs d’habitude.'],
+ ['« De repente », « un día », « ayer » annoncent plutôt l’imparfait.',0,'Faux : ils annoncent un événement ponctuel, donc le passé simple.']];
+const vfQ=()=>{const s=P(VF);return {q:`Vrai ou faux ?<br>${s[0]}`,choices:['Vrai','Faux'],ans:s[1]?0:1,hint:'Relis la fiche « L’imparfait et le passé simple ».',sol:s[2]}};
+const REW=[
+ ['El chico tiene el pelo castaño y rizado.','El chico tenía el pelo castaño y rizado.',['El chico tuvo el pelo castaño y rizado.','El chico tenió el pelo castaño y rizado.','El chico tiene el pelo castaño y rizado.'],'description physique → imparfait (tenía)'],
+ ['Mis amigas se prueban unos pendientes mientras estoy buscando una bufanda.','Mis amigas se probaban unos pendientes mientras yo estaba buscando una bufanda.',['Mis amigas se probaron unos pendientes mientras yo estuve buscando una bufanda.','Mis amigas se probaban unos pendientes mientras yo estuve buscando una bufanda.','Mis amigas se probaron unos pendientes mientras yo estaba buscando una bufanda.'],'deux actions en cours, simultanées (« mientras ») → imparfait (probaban, estaba)'],
+ ['Todas las zapatillas que vemos en esta tienda son muy caras.','Todas las zapatillas que vimos en aquella tienda eran muy caras.',['Todas las zapatillas que veíamos en aquella tienda fueron muy caras.','Todas las zapatillas que vimos en aquella tienda fueron muy caras.','Todas las zapatillas que vemos en aquella tienda eran muy caras.'],'« voir » est une action ponctuelle (vimos) ; « être cher » est une description (eran)'],
+ ['María es pelirroja y lleva unas trenzas largas.','María era pelirroja y llevaba unas trenzas largas.',['María fue pelirroja y llevó unas trenzas largas.','María era pelirroja y llevó unas trenzas largas.','María estaba pelirroja y llevaba unas trenzas largas.'],'description physique → imparfait (era, llevaba), avec ser pour une caractéristique'],
+ ['Todos los veranos vamos a la playa.','Todos los veranos íbamos a la playa.',['Todos los veranos fuimos a la playa.','Todos los veranos ibamos a la playa.','Todos los veranos vamos a la playa.'],'habitude (« todos los veranos ») → imparfait, avec l’accent : íbamos'],
+ ['Son las diez y mi madre llama por teléfono.','Eran las diez y mi madre llamó por teléfono.',['Fueron las diez y mi madre llamaba por teléfono.','Fueron las diez y mi madre llamó por teléfono.','Eran las diez y mi madre llamo por teléfono.'],'l’heure est le décor (eran) ; l’appel est l’événement (llamó, avec accent)'],
+ ['El verano pasado Lucía está en Asturias, hace excursiones y conoce a otros jóvenes.','El verano pasado Lucía estuvo en Asturias, hizo excursiones y conoció a otros jóvenes.',['El verano pasado Lucía estaba en Asturias, hacía excursiones y conocía a otros jóvenes.','El verano pasado Lucía estuvo en Asturias, hició excursiones y conoció a otros jóvenes.','El verano pasado Lucía estuve en Asturias, hice excursiones y conocí a otros jóvenes.'],'période terminée (« el verano pasado ») et actions ponctuelles → passé simple']];
+const rewQ=()=>{const [a,g,b,w]=P(REW);return {q:`Réécris la phrase au passé. Quelle est la bonne version ?<br><span lang="es">${a}</span>`,...qcm(g,b),sayA:g,hint:'Décor, description, habitude → imparfait. Événement ponctuel → passé simple.',sol:`<strong lang="es">${g}</strong><br>${w}.`}};
+const classQ=()=>{let v,p,t,f;do{v=P([...REG,...STRONG,...SPELL,...ALT]);p=R(0,5);t=P(['imp','ps']);f=TENSES[t](v)[p]}while(f===imp(v)[p]&&f===ps(v)[p]||pres(v).includes(f));
+ return {q:`La forme verbale <strong lang="es">${f}</strong> est conjuguée :`,choices:['à l’imparfait','au passé simple'],ans:t==='imp'?0:1,sayA:f,hint:'Imparfait : -aba / -ía (et era, iba, veía). Passé simple : -é, -ó, -aste, -iste… ou un radical irrégulier (tuv-, hic-, fui…).',sol:`<strong>${f}</strong> : ${v}, ${t==='imp'?'imparfait':'passé simple'}, personne ${PER[p]}.${ctab(TENSES[t](v),p)}`}};
+const randP=()=>R(0,5);
+G.es_imp=L=>{const r=Math.random();
+ if(L===1)return conjQ(P(REG),'imp',randP());
+ if(L===2){if(r<.35)return conjQ(P(['ser','ir','ver']),'imp',randP());if(r<.7)return sentQ(P(SENT.filter(s=>s[3]==='imp')),'type',1);return conjQ(P([...REG,...SPELL,...DIPHV]),'imp',randP())}
+ if(r<.3)return vfQ();if(r<.75)return sentQ(P(SENT.filter(s=>s[3]==='imp')),'type',1);return conjQ(P([...STRONG,...DIPHV,'ser','ir','ver']),'imp',randP())};
+G.es_ps=L=>{const r=Math.random();
+ if(L===1)return conjQ(P(REG),'ps',randP());
+ if(L===2){if(r<.4)return conjQ(P([...SPELL,...ALT]),'ps',P([0,2,5]));if(r<.7)return conjQ(P(['ir','ser','dar','ver','estar','tener','hacer']),'ps',randP());return sentQ(P(SENT.filter(s=>s[3]==='ps')),'type',1)}
+ if(r<.25)return vfQ();if(r<.6)return conjQ(P(STRONG.concat(ALT)),'ps',randP());return sentQ(P(SENT.filter(s=>s[3]==='ps')),'type',1)};
+G.es_ipps=L=>{const r=Math.random();
+ if(L===1)return r<.4?classQ():sentQ(P(SENT),'qcm2');
+ if(L===2)return r<.25?vfQ():sentQ(P(SENT),'qcm4');
+ return r<.35?rewQ():sentQ(P(SENT),'type')};
+G.es_pres=L=>L===1?conjQ(P(REG),'pres',randP()):L===2?conjQ(P(DIPHV),'pres',randP()):conjQ(P(IRRP),'pres',randP());
+const PCB=[
+ ['Este verano ___ (ir, yo) a París.','he ido',['ha ido','he yendo','he idos']],
+ ['Me ___ (gustar) mucho la playa.','ha gustado',['he gustado','han gustado','ha gustada']],
+ ['Me ___ (encantar) los paisajes de Asturias.','han encantado',['ha encantado','he encantado','han encantados']],
+ ['Hoy ___ (hacer, nosotros) muchas actividades.','hemos hecho',['hemos hacido','habemos hecho','hemos hechos']],
+ ['Nunca ___ (ver, yo) una película tan bonita.','he visto',['he veído','he vido','ha visto']],
+ ['¿___ (escribir, tú) el texto sobre tu verano?','Has escrito',['Has escribido','Ha escrito','Has escrita']],
+ ['Esta semana mis amigos ___ (volver) de vacaciones.','han vuelto',['han volvido','han vuelvido','ha vuelto']],
+ ['Lo mejor ___ (ser) la playa.','ha sido',['ha estado','he sido','ha sida']],
+ ['Este verano Lucía ___ (pasar) tres semanas en Asturias.','ha pasado',['he pasado','ha pasada','a pasado']],
+ ['Todavía no ___ (decir, ellos) nada.','han dicho',['han decido','han dichos','ha dicho']]];
+G.es_pc=L=>{if(L===1)return conjQ(P(REG.filter(v=>!PART[v])),'pc',randP());
+ if(L===2){const v=P(Object.keys(PART).filter(v=>FR[v]));return {q:`Quel est le participe passé de <strong lang="es">${v}</strong> (${FR[v]}) ?`,t:[PART[v]],sayA:PART[v],ph:'Ta réponse',hint:'Certains participes sont irréguliers : hecho, visto, dicho, escrito, puesto, vuelto, abierto…',sol:`${v} → <strong>${PART[v]}</strong> (ex. : he ${PART[v]}).`}}
+ const [s,g,b]=P(PCB);return {q:`Choisis la bonne forme du passé composé :<br><span lang="es">${s.replace('___',blank)}</span>`,...qcm(g,b),sayA:s.replace('___',g).replace(/\s*\([^)]*\)/,''),hint:HINT.pc,sol:`<strong>${g}</strong>. ${HINT.pc} Avec gustar et encantar, le verbe s’accorde avec la chose aimée : me ha gustado la playa / me han encantado los paisajes.`}};
+const IMPB=[
+ ['___ (hacerse, tú) amigo del grupo.','Hazte',['Hácete','Te haces','Hacete'],'hacer → haz ; le pronom s’accroche à la fin : hazte'],
+ ['No ___ (hablar, tú) con el primer grupo.','hables',['habla','hablas','hablad'],'négatif = no + subjonctif : no hables'],
+ ['___ (juntarse, tú) con chicos amables.','Júntate',['Juntate','Te juntas','Júntete'],'affirmatif : junta + te = júntate (accent pour garder l’accent tonique)'],
+ ['No ___ (juntarse, tú) con el grupo problemático.','te juntes',['te juntas','júntate','juntes te'],'négatif : no + pronom + subjonctif : no te juntes'],
+ ['___ (unirse, tú) al segundo grupo.','Únete',['Unete','Te unes','Únate'],'une + te = únete (accent)'],
+ ['___ (conocer, tú) a nuevas personas.','Conoce',['Conozca','Conoces','Conozcas'],'affirmatif tú = 3e personne du présent : conoce'],
+ ['No te ___ (comparar, tú) con los demás.','compares',['comparas','compara','compare'],'no + subjonctif : no te compares'],
+ ['No ___ (tener, vosotros) miedo.','tengáis',['tenéis','tened','tengan'],'vosotros négatif : no + subjonctif : no tengáis'],
+ ['No nos ___ (obsesionar, nosotros) con las redes.','obsesionemos',['obsesionamos','obsesionáis','obsesionen'],'nosotros négatif : no nos obsesionemos'],
+ ['___ (ser, tú) tú mismo.','Sé',['Se','Eres','Seas'],'ser → sé (avec accent)'],
+ ['___ (venir, tú) con nosotros al club.','Ven',['Viene','Vienes','Venga'],'venir → ven'],
+ ['___ (decir, tú) la verdad.','Di',['Dice','Dices','Digas'],'decir → di'],
+ ['No ___ (ir, tú) con ellos.','vayas',['vas','ve','vayáis'],'ir → no vayas'],
+ ['___ (escuchar, vosotros) al profesor.','Escuchad',['Escuchéis','Escucháis','Escuchar'],'vosotros affirmatif : infinitif -r → -d : escuchad'],
+ ['No ___ (salir, tú) solo de noche.','salgas',['sales','sal','salas'],'salir → yo salgo → no salgas'],
+ ['___ (poner, tú) la mesa, por favor.','Pon',['Pone','Pones','Pongas'],'poner → pon']];
+const impbQ=()=>{const [s,g,b,w]=P(IMPB);return {q:`Choisis la bonne forme de l’impératif :<br><span lang="es">${s.replace('___',blank)}</span>`,...qcm(g,b),sayA:s.replace('___',g).replace(/\s*\([^)]*\)/,''),hint:'Affirmatif tú = 3e personne du présent (sauf irréguliers : haz, ten, ven, pon, sal, di, sé, ve). Négatif = no + subjonctif présent.',sol:`<strong>${g}</strong> : ${w}.`}};
+const impGenQ=L=>{const v=P(L===2?[...REG.slice(0,14),'comer','beber','vivir','escribir','pensar','volver','dormir','jugar','pedir']:['hacer','tener','venir','poner','salir','decir','ser','ir','buscar','llegar','empezar','pensar','volver']),p=L===2?1:P([1,4]),neg=Math.random()<.5,a=neg?'no '+subj(v,p):impA(v,p);
+ return {q:`Donne l’impératif de <strong lang="es">${v}</strong> (${FR[v]}), personne <strong>${PER[p]}</strong>, à la forme <strong>${neg?'négative':'affirmative'}</strong>.`,t:neg?[a,a.slice(3)]:[a],sayA:a,ph:neg?'ex : no hables':'ex : habla',hint:'Affirmatif tú = 3e personne du présent ; vosotros = infinitif -r → -d. Négatif = no + subjonctif présent.',sol:`<strong>${a}</strong>. ${neg?`Négatif : no + subjonctif présent (${v} → ${subj(v,p)}).`:p===1?(IMT[v]?`${v} a un impératif irrégulier : ${a}.`:`Affirmatif tú = 3e personne du présent : ${a}.`):`Vosotros affirmatif : ${v} → ${a}.`}`}};
+G.es_imper=L=>L===1?impbQ():L===2?(Math.random()<.5?impbQ():impGenQ(2)):(Math.random()<.4?impbQ():impGenQ(3));
+const GERB=[
+ ['Llevo dos años ___ (estudiar) español.','estudiar'],['Pedro sigue ___ (vivir) en el pueblo.','vivir'],['Estoy ___ (leer) un libro de Montserrat del Amo.','leer'],['¿Qué estás ___ (hacer)?','hacer'],['El alumno llega ___ (correr) el primer día de clase.','correr'],['Las amistades nacen ___ (compartir) aficiones.','compartir'],['Los vínculos se consolidan ___ (expresar) sentimientos.','expresar'],['Seguimos ___ (pedir) ayuda al profesor.','pedir'],['El niño está ___ (dormir).','dormir'],['Se conocieron ___ (bailar) en una fiesta.','bailar'],['Se conocieron ___ (jugar) al fútbol.','jugar'],['El jugador celebra sus goles ___ (reivindicar) su barrio.','reivindicar'],['Siempre está ___ (decir) tonterías.','decir'],['Se conocieron ___ (tocar) la guitarra.','tocar']];
+FR.expresar='exprimer';FR.reivindicar='revendiquer';
+G.es_ger=L=>{if(L<3){const v=P(L===1?REG:Object.keys(GER).filter(v=>FR[v]));return {q:`Quel est le gérondif de <strong lang="es">${v}</strong> (${FR[v]}) ?`,t:[ger(v)],sayA:ger(v),ph:'ex : cantando',hint:'-ar → -ando ; -er / -ir → -iendo. Voyelle + -er/-ir → -yendo (leyendo). Affaiblissement : pidiendo, durmiendo, diciendo.',sol:`${v} → <strong>${ger(v)}</strong>${GER[v]?' (gérondif irrégulier)':''}.`}}
+ const [s,v]=P(GERB),a=ger(v);return {q:`Complète avec le gérondif :<br><span lang="es">${s.replace('___',blank)}</span>`,t:[a],sayA:s.replace('___',a).replace(/\s*\([^)]*\)/,''),ph:'Ta réponse',hint:'estar + gérondif : action en cours ; seguir + gérondif : continuer à ; llevar + durée + gérondif : faire depuis.',sol:`<strong>${a}</strong>. ${s.startsWith('Llevo')?'llevar + durée + gérondif = faire quelque chose depuis : « Llevo dos años estudiando » = j’étudie depuis deux ans.':s.includes('sigue')||s.includes('Seguimos')?'seguir + gérondif = continuer à faire.':s.includes('est')?'estar + gérondif = être en train de.':'Le gérondif indique la manière : « se conocieron bailando » = ils se sont connus en dansant.'}`}};
+/* ---- points FBI ---- */
+const lvPick=(B,L)=>{const ok=B.filter(x=>(x.lv||1)<=L),top=ok.filter(x=>(x.lv||1)===L);return P(top.length&&Math.random()<.6?top:ok)};
+const PP=[['Este regalo es ___ ti.','para','destinataire'],['Caminamos ___ el parque durante una hora.','por','lieu de passage'],['Estudio español ___ trabajar en España.','para','but (pour + infinitif)'],['Gracias ___ tu ayuda.','por','cause (merci pour)'],['Salimos ___ la mañana muy temprano.','por','moment de la journée'],['Este cuadro fue pintado ___ Picasso.','por','complément d’agent (par)'],['El tren pasa ___ Madrid.','por','lieu de passage'],['Tengo que terminar el trabajo ___ mañana.','para','échéance (pour demain)'],['Lo hice ___ amor.','por','cause'],['Te llamo ___ teléfono.','por','moyen'],['Pagué diez euros ___ el libro.','por','échange, prix'],['Mañana salgo ___ Madrid.','para','destination'],['___ mí, es el mejor cuadro del museo.','Para','opinion (pour moi)'],['Voy al instituto dos veces ___ semana.','por','fréquence'],['Hay que estudiar ___ aprobar.','para','but'],['Rechazan a Pedro ___ su ropa.','por','cause'],['Raúl crea un club ___ ayudarse.','para','but'],['Los alumnos corren ___ todas partes.','por','lieu (de tous côtés)']];
+G.es_porpara=L=>{const [s,a,w]=P(PP),q=`Complète avec por ou para :<br><span lang="es">${s.replace('___',blank)}</span>`,sol=`<strong>${a}</strong> : ${w}. Rappel : <strong>para</strong> = but, destination, destinataire, échéance, opinion ; <strong>por</strong> = cause, passage, moyen, agent, échange, moment, fréquence.`;
+ if(L<3)return {q,choices:['por','para'],ans:a.toLowerCase()==='por'?0:1,hint:'Para : but, destinataire, destination. Por : cause, passage, moyen.',sol};return {q,t:[a.toLowerCase()],ph:'por ou para',hint:'Para : but, destinataire, destination. Por : cause, passage, moyen.',sol}};
+const SE=[['Madrid ___ la capital de España.','es','está','ser : identité, définition'],['Hoy el café ___ muy caliente.','está','es','estar : état passager'],['Mis padres ___ médicos.','son','están','ser : profession'],['La puerta ___ cerrada.','está','es','estar + participe : résultat d’une action'],['Nosotros ___ cansados después del viaje.','estamos','somos','estar : état passager'],['La fiesta ___ en casa de Ana.','es','está','ser : lieu d’un événement (piège !)'],['Este ejercicio ___ fácil.','es','está','ser : caractéristique'],['El museo ___ abierto los domingos.','está','es','estar + participe'],['¿Dónde ___ tus llaves?','están','son','estar : localisation d’un objet'],['Juan ___ muy simpático.','es','está','ser : trait de caractère'],['La protagonista ___ ansiosa el primer día de clase.','está','es','estar : état, émotion'],['Las chicas ___ más arregladas que antes.','están','son','estar : état, apparence passagère'],['Pedro ___ un chico nuevo.','es','está','ser : identité'],['Velázquez ___ un pintor español.','es','está','ser : identité, nationalité'],['El rey ___ de pie en el retrato.','está','es','estar : position'],['___ las diez de la noche.','Son','Están','ser : l’heure'],['La sopa ___ fría.','está','es','estar : état passager'],['Nosotros ___ franceses.','somos','estamos','ser : nationalité'],['Ana ___ contenta porque ha aprobado.','está','es','estar : émotion'],['Los pandilleros ___ del barrio.','son','están','ser : origine'],['Hoy ___ martes.','es','está','ser : la date, le jour']];
+G.es_serestar=L=>{const [s,a,b,w]=P(SE),q=`Complète avec ser ou estar conjugué :<br><span lang="es">${s.replace('___',blank)}</span>`,sol=`<strong>${a}</strong> : ${w}.<br>Ser : identité, caractéristique, profession, origine, heure, lieu d’un événement. Estar : état passager, émotion, position, localisation, résultat d’une action.`;
+ return L<3?{q,...qcm(a,[b]),sayA:s.replace('___',a),hint:'Caractéristique durable → ser ; état ou localisation → estar.',sol}:{q,t:[a.toLowerCase()],sayA:s.replace('___',a),ph:'Ta réponse',hint:'Caractéristique durable → ser ; état ou localisation → estar.',sol}};
+const AP=[['___ día muy especial.','Un','Uno',1],['Es el ___ examen del año.','primer','primero',1],['Tengo ___ problema.','algún','alguno',1],['Es una ___ ciudad.','gran','grande',1],['___ estudiante llegó tarde.','Ningún','Ninguno',1],['Ese es el ___ ejemplo.','mal','malo',1],['___ persona puede hacerlo.','Cualquier','Cualquiera',1],['El ___ capítulo es interesante.','tercer','tercero',1],['Necesito ___ consejo.','buen','bueno',1],['Este libro es muy ___.','bueno','buen',2],['Pedro llegó el ___ a clase.','primero','primer',2],['Madrid es una ciudad ___.','grande','gran',2],['No tengo ___.','ninguno','ningún',2],['Hoy es un día ___.','malo','mal',2],['Puedes elegir ___.','cualquiera','cualquier',2],['Es el ___ de la lista.','tercero','tercer',2],['Hace ___ tiempo.','buen','bueno',2],['___ trabajo me cansa.','Demasiado','Demasiada',3]].map(([s,a,b,lv])=>({s,a,b,lv}));
+G.es_apoc=L=>{const it=lvPick(AP,L),ap=it.a.length<it.b.length;return {q:`Choisis la forme correcte :<br><span lang="es">${it.s.replace('___',blank)}</span>`,...qcm(it.a,[it.b]),sayA:it.s.replace('___',it.a),hint:'Uno, bueno, malo, primero, tercero, alguno, ninguno perdent leur -o devant un nom masculin singulier. Grande → gran devant tout nom singulier. Cualquiera → cualquier devant un nom.',sol:it.a==='Demasiado'?'<strong>Demasiado</strong> : « trabajo » est masculin, l’adjectif s’accorde.':ap?`<strong>${it.a}</strong> : apocope, car le mot est placé devant un nom ${it.a.toLowerCase()==='gran'||it.a==='Cualquier'?'singulier':'masculin singulier'}.`:`<strong>${it.a}</strong> : pas d’apocope, car le mot n’est pas placé devant le nom (il est après le nom, après le verbe ou employé seul).`}};
+const TH2=[['___ muchas personas en la sala.','Hay',['Tienen','Han','Están'],'haber impersonnel (il y a) : hay',1],['Yo ___ hambre.','tengo',['hay','he','estoy'],'tener hambre = avoir faim',1],['En este instituto ___ que estudiar mucho.','hay',['tiene','ha','tenemos'],'obligation impersonnelle : hay que + infinitif',2],['Nosotros ___ tiempo libre hoy.','tenemos',['hemos','hay','habemos'],'tener = posséder, avoir',1],['___ habido problemas con el sistema.','Ha',['Han','Hay','Tienen'],'haber impersonnel reste au singulier : ha habido (jamais « han habido »)',3],['¿Cuántos años ___ tu hermano?','tiene',['ha','hay','es'],'tener … años = avoir … ans',1],['Mañana ___ una reunión.','hay',['tiene','ha','es'],'hay = il y a',1],['Ella ___ miedo a volar.','tiene',['ha','hay','está'],'tener miedo = avoir peur',1],['___ que respetar las normas.','Hay',['Tiene','Ha','Es'],'hay que + infinitif = il faut',2],['Ellos ___ razón.','tienen',['han','hay','son'],'tener razón = avoir raison',1],['Yo nunca ___ estado en México.','he',['tengo','hay','ha'],'haber auxiliaire du passé composé : he estado',2],['Ayer ___ muchos alumnos en el pasillo.','había',['habían','tenían','hubieron'],'haber impersonnel au passé reste au singulier : había',3],['Este verano ___ ido a París.','he',['tengo','hay','ha'],'auxiliaire haber : he ido',2],['Pedro ___ que llegar temprano.','tiene',['hay','ha','está'],'obligation personnelle : tener que + infinitif',2]].map(([s,a,b,w,lv])=>({s,a,b,w,lv}));
+G.es_tenhab=L=>{const it=lvPick(TH2,L),q=`Complète avec tener ou haber conjugué :<br><span lang="es">${it.s.replace('___',blank)}</span>`,sol=`<strong>${it.a}</strong> : ${it.w}.`;return L<3?{q,...qcm(it.a,it.b),sayA:it.s.replace('___',it.a),hint:'Tener = posséder, avoir (faim, peur, raison, … ans) ; tener que = obligation personnelle. Haber = auxiliaire (he ido) et « il y a » (hay, había), toujours au singulier.',sol}:{q,t:[it.a.toLowerCase()],sayA:it.s.replace('___',it.a),ph:'Ta réponse',hint:'Haber impersonnel (hay, había, ha habido) reste toujours au singulier.',sol}};
+const CC=[['Una casa ___ (blanco).','blanca','féminin singulier',1],['Los coches ___ (nuevo).','nuevos','masculin pluriel',1],['Las chicas ___ (contento).','contentas','féminin pluriel',1],['Una mujer ___ (trabajador).','trabajadora','les adjectifs en -or prennent un -a au féminin',2],['Una situación ___ (difícil).','difícil','les adjectifs en consonne ne changent pas au féminin',2],['Un problema ___ (grave).','grave','« problema » est masculin ; les adjectifs en -e ne changent pas au féminin',2],['Unas decisiones ___ (importante).','importantes','pluriel : -e → -es',1],['Los idiomas ___ (extranjero).','extranjeros','« idioma » est masculin',2],['Los exámenes ___ (final).','finales','pluriel d’un adjectif en consonne : -es',2],['El agua está ___ (frío).','fría','« agua » est féminin (on dit « el agua » pour la prononciation)',3],['Las amigas están ___ (arreglado).','arregladas','féminin pluriel',1],['Unos cortes de pelo ___ (idéntico).','idénticos','masculin pluriel',2],['La piel ___ (moreno).','morena','« piel » est féminin',2],['Una ciudad ___ (español).','española','les adjectifs de nationalité prennent un -a au féminin',3],['Unos alumnos ___ (francés).','franceses','pluriel : francés → franceses (sans accent)',3],['El mapa ___ (antiguo).','antiguo','« mapa » est masculin (comme « problema », « día »)',3],['Las manos ___ (frío).','frías','« mano » est féminin',3],['Unos chicos ___ (orgulloso).','orgullosos','masculin pluriel',1],['Una sonrisa ___ (amplio).','amplia','féminin singulier',1]].map(([s,a,w,lv])=>({s,a,w,lv}));
+G.es_conc=L=>{const it=lvPick(CC,L);return {q:`Accorde l’adjectif :<br><span lang="es">${it.s.replace('___',blank)}</span>`,t:[it.a],sayA:it.s.replace('___',it.a).replace(/\s*\([^)]*\)/,''),ph:'Ta réponse',hint:'Accorde en genre et en nombre avec le nom. Attention aux noms trompeurs : el agua (féminin), el problema, el mapa, el día (masculins).',sol:`<strong>${it.a}</strong> : ${it.w}.`}};
+const PRP=[['Vivo ___ España desde hace cinco años.','en',['a','de','por'],'en : lieu où l’on est'],['Mañana voy ___ ver a mis abuelos.','a',['de','en','para'],'ir a + infinitif (futur proche)'],['El libro está ___ la mesa del profesor.','sobre',['a','de','por'],'sobre : sur'],['Trabajo ___ las ocho ___ las cuatro.','desde … hasta',['en … a','por … para','a … de'],'desde … hasta : de … à (durée)'],['Hablamos ___ el examen de español.','de',['a','en','con'],'hablar de : parler de'],['Salimos ___ casa muy temprano.','de',['a','en','por'],'salir de : sortir de'],['Este regalo es ___ mi hermana.','para',['por','a','de'],'para : destinataire'],['Camino ___ el parque todas las mañanas.','por',['para','a','en'],'por : lieu de passage'],['Estoy ___ casa ___ mis amigos.','en … con',['a … con','en … de','a … de'],'en : lieu ; con : accompagnement'],['El verano pasado fui ___ París.','a',['en','de','por'],'mouvement vers un lieu → a (et non « en » !)'],['Durante el verano estuve ___ el campo.','en',['a','de','por'],'pas de mouvement → en'],['Pedro viene ___ un pueblo.','de',['a','en','por'],'venir de : origine'],['Voy al instituto ___ bici.','en',['a','de','por'],'moyen de transport : en bici, en coche'],['Llegué ___ casa a las seis.','a',['en','de','por'],'llegar a : arriver à'],['Pienso mucho ___ ti.','en',['a','de','por'],'pensar en : penser à'],['Echa de menos ___ sus amigas.','a',['de','en','—'],'complément de personne → a'],['Conocí ___ otros jóvenes.','a',['de','en','—'],'complément de personne → a']];
+G.es_prep=L=>{const [s,a,b,w]=P(PRP);return {q:`Choisis la bonne préposition :<br><span lang="es">${s.replace(/___/g,blank)}</span>`,...qcm(a,b),hint:'Mouvement → a ; lieu sans mouvement → en ; origine → de ; passage → por ; but → para.',sol:`<strong>${a}</strong> : ${w}.`}};
+const YE=[['Quiero comprar pan ___ leche.','y','y'],['Marta estudia historia ___ idiomas.','e','y'],['¿Prefieres té ___ infusión de hierbas?','o','o'],['Ana y Laura son amigas ___ vecinas.','y','y'],['Trabajo en España ___ Italia.','e','y'],['Pedro canta ___ interpreta obras de teatro.','e','y'],['¿Quieres café ___ helado?','o','o'],['Juan habla francés ___ inglés.','e','y'],['Compré manzanas ___ uvas.','y','y'],['Hay siete ___ ocho alumnos.','u','o'],['Uno ___ otro vendrá.','u','o'],['Tardo minutos ___ horas.','u','o'],['Padre ___ hijo son pintores.','e','y'],['Pon agua ___ hielo en el vaso.','y','y'],['¿Prefieres plata ___ oro?','u','o'],['Mujer ___ hombre, todos son bienvenidos.','u','o'],['Ayer ___ hoy he estudiado.','y','y']];
+G.es_ye=L=>{const [s,a,base]=P(YE),ch=base==='y'?['y','e']:['o','u'];return {q:`Complète avec ${ch.join(' / ')} :<br><span lang="es">${s.replace('___',blank)}</span>`,choices:ch,ans:ch.indexOf(a),hint:'y → e devant un mot commençant par le son [i] (i-, hi-), sauf hie- (agua y hielo). o → u devant un mot commençant par le son [o] (o-, ho-).',sol:`<strong>${a}</strong>. ${a==='e'?'Le mot suivant commence par le son [i] : y devient e.':a==='u'?'Le mot suivant commence par le son [o] : o devient u.':s.includes('hielo')?'Exception : devant « hie- », on garde y (agua y hielo).':'Pas de changement : le mot suivant ne commence pas par le son [i] ou [o].'}`}};
+const CON=[['además','en plus','ajouter une idée'],['sin embargo','cependant','exprimer une opposition'],['por tanto','donc','exprimer une conséquence'],['aunque','bien que, même si','exprimer une opposition'],['en cambio','en revanche','exprimer une opposition'],['es decir','c’est-à-dire','expliquer'],['ya que','puisque','exprimer une cause'],['a pesar de','malgré','exprimer une opposition'],['no obstante','néanmoins','exprimer une opposition'],['quizás','peut-être','exprimer une hypothèse'],['en conclusión','en conclusion','conclure'],['por ejemplo','par exemple','donner un exemple'],['a continuación','ensuite','ordonner le discours'],['por último','enfin','ordonner le discours'],['debido a','en raison de','exprimer une cause'],['de ahí que','d’où le fait que','exprimer une conséquence'],['o sea','c’est-à-dire','expliquer'],['asimismo','de même, également','ajouter une idée'],['en cuanto a','quant à','introduire un thème'],['al contrario','au contraire','exprimer une opposition'],['en mi opinión','à mon avis','donner son opinion'],['a lo mejor','peut-être','exprimer une hypothèse'],['en primer lugar','en premier lieu','ordonner le discours'],['por eso','c’est pour cela que','exprimer une conséquence'],['porque','parce que','exprimer une cause'],['en resumen','en résumé','conclure']];
+const CONS=[['Me gusta mucho el cine. ___, no voy a menudo porque es caro.','Sin embargo',['Además','Por ejemplo','Por tanto']],['Pedro es fuerte y valiente. ___, es humilde.','Además',['Por tanto','En cambio','Aunque']],['Pedro no tiene material escolar; ___, los otros se burlan de él.','por eso',['aunque','sin embargo','por ejemplo']],['Los chicos se sienten aceptados ___ comparten los mismos miedos.','porque',['aunque','sin embargo','en cambio']],['___, el documento es un fragmento de novela. A continuación, presenta a los personajes.','En primer lugar',['Por último','En conclusión','Sin embargo']],['El primer grupo rechaza a Pedro; ___, los pandilleros lo aceptan.','en cambio',['además','por tanto','porque']],['___, los dos documentos muestran que la amistad es importante.','En conclusión',['Por ejemplo','Sin embargo','Aunque']],['Hay muchos tipos de grupos: ___, la pandilla, la hinchada o la tuna.','por ejemplo',['sin embargo','por tanto','aunque']],['___ llueve, salimos a pasear.','Aunque',['Porque','Por tanto','Además']],['___, los selfis no muestran la realidad.','En mi opinión',['Por ejemplo','A continuación','Por último']]];
+G.es_conect=L=>{if(L===1){const it=P(CON);return {q:`Que signifie le connecteur <strong lang="es">${it[0]}</strong> ?`,...qcm(it[1],shuf(CON.filter(x=>x[1]!==it[1])).map(x=>x[1])),sayQ:it[0],hint:'Revois la fiche des connecteurs du discours.',sol:`<strong>${it[0]}</strong> : ${it[1]} (sert à ${it[2]}).`}}
+ if(L===2){const it=P(CON);return {q:`Quel connecteur sert à <strong>${it[2]}</strong> ?`,...qcm(it[0],shuf(CON.filter(x=>x[2]!==it[2])).map(x=>x[0])),sayA:it[0],hint:'Pense au sens : ajouter, opposer, cause, conséquence, conclure…',sol:`<strong>${it[0]}</strong> (${it[1]}) sert à ${it[2]}.`}}
+ const [s,g,b]=P(CONS);return {q:`Choisis le connecteur qui convient :<br><span lang="es">${s.replace('___',blank)}</span>`,...qcm(g,b),sayA:s.replace('___',g),hint:'Lis la phrase entière : les deux idées s’ajoutent, s’opposent, ou l’une est la cause de l’autre ?',sol:`<strong>${g}</strong> : ${CON.find(x=>x[0]===g.toLowerCase())?'sert à '+CON.find(x=>x[0]===g.toLowerCase())[2]:''}.`}};
+/* ---- vocabulaire ---- */
+const VR=[['el verano','l’été'],['las vacaciones','les vacances'],['la playa','la plage'],['la excursión','l’excursion'],['pasarlo bien','bien s’amuser'],['al principio','au début'],['finalmente','finalement'],['el próximo verano','l’été prochain'],['me gustaría','j’aimerais'],['la asignatura favorita','la matière préférée'],['el tiempo libre','le temps libre'],['volver','revenir'],['la vuelta','le retour'],['afrontar','affronter'],['ansioso','anxieux'],['el pasillo','le couloir'],['rugir','rugir, faire beaucoup de bruit'],['correr por todas partes','courir de tous côtés'],['tras','après (= después de)'],['aún','encore'],['encontrar','trouver, retrouver, rencontrer'],['el encuentro','la rencontre'],['un chillido','un cri (= un grito)'],['saludarse','se saluer'],['darse un apretón de manos','se serrer la main'],['abrazarse','s’étreindre, se serrer dans les bras'],['besarse','s’embrasser (= darse un beso)'],['una sonrisa amplia','un large sourire'],['conllevar','entraîner, impliquer'],['estar igual que siempre','être toujours pareil'],['e incluso','et même'],['arreglarse','s’arranger, se faire beau'],['la piel morena','la peau bronzée'],['demasiado','trop'],['el corte de pelo','la coupe de cheveux'],['el fragmento de una novela','l’extrait de roman'],['un adolescente','un adolescent (= un chico)'],['echar de menos','manquer à quelqu’un','Construction : « Echa de menos a sus amigas » = ses amies lui manquent ; « Te echo de menos » = tu me manques ; « Os he echado de menos » = vous m’avez manqué.'],['sin embargo','cependant'],['además','en plus, d’autre part'],['cambiar','changer'],['el cambio','le changement'],['la amistad','l’amitié'],['la apariencia','l’apparence']];
+const V1=[['mostrarse','se montrer'],['esconderse','se cacher'],['mentir','mentir'],['sentirse','se sentir'],['reforzar','renforcer'],['desvelar','dévoiler'],['la identidad','l’identité'],['la intimidad','l’intimité'],['la realidad','la réalité'],['la pantalla','l’écran'],['la autenticidad','l’authenticité'],['la verdad','la vérité'],['los complejos','les complexes'],['la autoestima','l’estime de soi'],['el empoderamiento','l’émancipation, la prise de pouvoir','Attention : « empoderamiento » ne veut pas dire « manipulation ». La manipulation se dit « la manipulación ».'],['el reconocimiento','la reconnaissance'],['ser sincero','être sincère'],['ser famoso','être célèbre'],['ser creativo','être créatif'],['la alegría','la joie'],['la soledad','la solitude'],['la melancolía','la mélancolie'],['la ansiedad','l’anxiété'],['el malestar','le malaise'],['estar ansioso','être anxieux'],['estar obsesionado','être obsédé'],['ser manipulado','être manipulé'],['un cuadro','un tableau (= una pintura)'],['el pintor','le peintre'],['el fotógrafo','le photographe'],['la exposición','l’exposition'],['un autorretrato','un autoportrait'],['el retrato','le portrait'],['el estilo','le style'],['la luz','la lumière'],['la sombra','l’ombre'],['el paisaje','le paysage'],['el detalle','le détail'],['distinto','différent'],['lujoso','luxueux'],['transmitir','transmettre'],['exhibir','exposer, exhiber'],['resaltar','faire ressortir'],['captar','capter, saisir'],['posar','poser'],['la postura','la posture, la pose'],['subir una foto','publier une photo (= colgar una foto)'],['de pie','debout'],['de frente','de face'],['de medio lado','de trois-quarts, de côté'],['la mirada','le regard'],['el fondo','le fond'],['el espejo','le miroir'],['el pincel','le pinceau'],['el móvil','le portable'],['el selfi','le selfie'],['el bigote','la moustache'],['el rey','le roi'],['la reina','la reine'],['a caballo','à cheval'],['el vestido','la robe'],['en primer plano','au premier plan']];
+const V2=[['pertenecer a','appartenir à'],['la pertenencia','l’appartenance'],['el sentimiento de pertenencia','le sentiment d’appartenance'],['la pandilla','la bande (d’amis)'],['el pandillero','le membre d’une bande, le voyou'],['el barrio','le quartier'],['humilde','modeste'],['el vecino','le voisin'],['el orgullo','la fierté'],['orgulloso de','fier de'],['la hinchada','les supporters (= la afición)'],['el equipo','l’équipe'],['la tuna','l’orchestre d’étudiants (la tuna)'],['la convivencia','la vie en commun'],['el vínculo','le lien'],['compartir','partager'],['apoyarse','se soutenir'],['sentirse aceptado','se sentir accepté'],['encajar','s’intégrer, trouver sa place'],['un bicho raro','un drôle d’oiseau, un marginal'],['los incomprendidos','les incompris'],['el acoso escolar','le harcèlement scolaire'],['rechazar','rejeter'],['burlarse de','se moquer de'],['insultar','insulter'],['despectivo','méprisant'],['la clase social','la classe sociale'],['la ropa de marca','les vêtements de marque'],['la ropa usada','les vêtements usés'],['el chico nuevo','le nouveau'],['el pueblo','le village'],['el compañero de clase','le camarade de classe'],['la cárcel','la prison'],['tener líos con la justicia','avoir des ennuis avec la justice'],['juntarse con','fréquenter, traîner avec'],['hacerse amigo de','devenir ami avec'],['unirse a','rejoindre, s’unir à'],['reunirse','se réunir'],['ayudarse','s’entraider'],['el miedo','la peur'],['la afición','la passion, le loisir'],['el líder','le leader'],['dime con quién andas y te diré quién eres','dis-moi qui tu fréquentes, je te dirai qui tu es'],['la unión hace la fuerza','l’union fait la force']];
+const alts=s=>{const out=[s],m=s.match(/^(el|la|los|las|un|una|unos|unas) (.+)$/);if(m)out.push(m[2]);return out};
+const vocQ=(list,L)=>{const others=it=>shuf(list.filter(x=>x!==it));const it=P(list),note=it[2]?`<p class="small">${it[2]}</p>`:'';
+ if(L===1||(L===2&&Math.random()<.45)){const listen=canTTS&&L===2;return {q:listen?'Écoute le mot ou l’expression en espagnol et choisis sa traduction.':`Que signifie <strong lang="es">${it[0]}</strong> ?`,...qcm(it[1],others(it).map(x=>x[1])),sayQ:it[0],autoSay:listen,hint:'Pense au contexte de la séquence étudiée en classe.',sol:`<strong lang="es">${it[0]}</strong> : ${it[1]}.${note}`}}
+ if(L===2)return {q:`Comment dit-on « ${it[1]} » en espagnol ?`,...qcm(it[0],others(it).map(x=>x[0])),sayA:it[0],hint:'Pense au contexte de la séquence étudiée en classe.',sol:`<strong lang="es">${it[0]}</strong> : ${it[1]}.${note}`};
+ const t=P(list.filter(x=>x[0].split(' ').length<=4)),n2=t[2]?`<p class="small">${t[2]}</p>`:'';return {q:`Écris en espagnol : « ${t[1].replace(/ \(=.*\)$/,'')} »`,t:alts(t[0]),sayA:t[0],ph:'Ta réponse en espagnol',hint:`Commence par « ${t[0].slice(0,3)}… » (${t[0].length} caractères).`,sol:`<strong lang="es">${t[0]}</strong> : ${t[1]}.${n2}`}};
+G.es_vocr=L=>vocQ(VR,L);G.es_voc1=L=>vocQ(V1,L);G.es_voc2=L=>vocQ(V2,L);
+/* ---- chapitres et vérification des réponses écrites ---- */
+const ES=[['es_ipps',6,'Imparfait ou passé simple ?'],['es_imp',6,'L’imparfait'],['es_ps',6,'Le passé simple'],['es_pres',6,'Le présent'],['es_pc',6,'Le passé composé'],['es_imper',6,'L’impératif'],['es_ger',6,'Le gérondif'],
+ ['es_serestar',7,'Ser ou estar'],['es_porpara',7,'Por ou para'],['es_tenhab',7,'Tener ou haber'],['es_apoc',7,'L’apocope'],['es_conc',7,'Les accords'],['es_prep',7,'Les prépositions'],['es_ye',7,'Y → e, o → u'],['es_conect',7,'Les connecteurs'],
+ ['es_vocr',8,'Rentrée : mi verano, la vuelta a clase'],['es_voc1',8,'Unidad 1 : ¿Así soy yo?'],['es_voc2',8,'Unidad 2 : Dime con quién andas']];
+ES.forEach(([id,th,n])=>M.CH.push({id,th,n,sub:'es'}));
+M.TH.push('Les temps et la conjugaison','Les points de grammaire','Vocabulaire des séquences');M.THS.push('es','es','es');
+const normT=s=>String(s).toLowerCase().replace(/[.!?¡¿,;:«»"]/g,' ').replace(/\s+/g,' ').trim();
+const stripA=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'');
+const PRON=/^(yo|tú|tu|él|el|ella|usted|nosotros|nosotras|vosotros|vosotras|ellos|ellas|ustedes) /;
+M.checkT=(ex,s)=>{let v=normT(s);if(!v)return null;const T=ex.t.map(normT);if(!T.some(t=>PRON.test(t)))v=v.replace(PRON,'');
+ if(T.includes(v))return true;if(T.some(t=>stripA(t)===stripA(v)))return 'acc';return false};
+M.ES_CONJ={imp,ps,pres,pc,subj,impA,ger,part};
+})();
+</script>
+<script>(()=>{
+const T=(rows,head)=>`<div class="scroll"><table class="vt">${head?`<tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>`:''}${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const PER=['yo','tú','él / ella','nosotros','vosotros','ellos / ellas'];
+const eval_=`
+<div class="tip"><b>Objectif de l’évaluation.</b> Savoir conjuguer l’imparfait et le passé simple (réguliers, irréguliers, accents) et savoir choisir le bon temps dans une phrase. C’est la fiche 39 du manuel.</div>
+<h2 id="e-1">1. L’imparfait (pretérito imperfecto)</h2>
+<div class="box def"><b>Formation.</b> Radical + <strong>-aba</strong> (verbes en -ar) ou <strong>-ía</strong> (verbes en -er et -ir, qui ont les mêmes terminaisons).</div>
+${T(PER.map((p,i)=>[p,['cantaba','cantabas','cantaba','cantábamos','cantabais','cantaban'][i],['comía','comías','comía','comíamos','comíais','comían'][i],['vivía','vivías','vivía','vivíamos','vivíais','vivían'][i]]),['','cantar','comer','vivir'])}
+<div class="box prop"><b>Seulement 3 verbes irréguliers.</b><br>ser : era, eras, era, éramos, erais, eran<br>ir : iba, ibas, iba, íbamos, ibais, iban<br>ver : veía, veías, veía, veíamos, veíais, veían</div>
+<div class="tip"><b>Pièges.</b> Pas de diphtongue à l’imparfait (pensar → pensaba, poder → podía, contar → contaba). Accent avec nosotros en -ar : cantábamos, íbamos, éramos. Accent sur toutes les formes en -ía.</div>
+<div class="box meth"><b>Quand l’employer ?</b> Pour le <strong>décor</strong> du récit :<br>• une <strong>habitude</strong> passée : todos los días, siempre, a menudo, cada verano, antes, de niño, cuando era pequeño… ;<br>• une <strong>description</strong> : personne, lieu, âge, heure, météo (María era pelirroja, eran las diez, hacía buen tiempo) ;<br>• une <strong>action en cours</strong> : mientras yo buscaba una bufanda…</div>
+<h2 id="e-2">2. Le passé simple (pretérito indefinido)</h2>
+<div class="box def"><b>Formation des verbes réguliers.</b> Radical + terminaison.</div>
+${T(PER.map((p,i)=>[p,['canté','cantaste','cantó','cantamos','cantasteis','cantaron'][i],['comí','comiste','comió','comimos','comisteis','comieron'][i],['viví','viviste','vivió','vivimos','vivisteis','vivieron'][i]]),['','cantar','comer','vivir'])}
+<div class="tip"><b>L’accent est obligatoire</b> à yo et él : canté, cantó, comí, comió. Sans accent, c’est une autre forme : canto = je chante, cante = subjonctif, cene ≠ cené, empece n’existe pas → empecé.</div>
+<div class="box prop"><b>Changements d’orthographe (yo).</b> buscar → busqué, explicar → expliqué, tocar → toqué ; llegar → llegué, pagar → pagué, jugar → jugué ; empezar → empecé, comenzar → comencé.</div>
+<div class="box prop"><b>Irréguliers à radical modifié</b>, terminaisons <strong>-e, -iste, -o, -imos, -isteis, -ieron</strong>, sans accent :<br>
+${T([['estar','estuv-','estuve, estuvo'],['tener','tuv-','tuve, tuvo, tuvieron'],['poder','pud-','pude, pudo'],['poner','pus-','puse, puso'],['saber','sup-','supe, supiste, supo'],['querer','quis-','quise, quiso'],['venir','vin-','vine, vino'],['hacer','hic-','hice, hizo (z !)'],['decir','dij-','dije, dijo, dijeron'],['traer','traj-','traje, trajo, trajeron']],['Verbe','Radical','Exemples'])}
+<b>Irréguliers complets :</b> ir et ser → fui, fuiste, fue, fuimos, fuisteis, fueron ; dar → di, diste, dio, dimos, disteis, dieron ; ver → vi, viste, vio, vimos, visteis, vieron.</div>
+<div class="box prop"><b>Affaiblissement à la 3e personne</b> (verbes en -ir à diphtongue ou alternance) : pedir → pidió, pidieron ; sentir → sintió ; dormir → durmió, durmieron ; preferir → prefirió ; seguir → siguió. <b>Leer</b> → leyó, leyeron.</div>
+<div class="box meth"><b>Quand l’employer ?</b> Pour les <strong>événements</strong> du récit : action ponctuelle, terminée, datée. Marqueurs : ayer, anoche, anteayer, el otro día, la semana pasada, el año pasado, hace dos años, en 2017, un día, de repente, al final.</div>
+<h2 id="e-3">3. Choisir entre les deux</h2>
+${T([['Habitude, répétition','Action unique, ponctuelle'],['Description (personnes, lieux, heure, âge, météo)','Événement qui fait avancer le récit'],['Action en cours, arrière-plan (mientras)','Action terminée, datée (ayer, el año pasado…)'],['Llovía, era tarde…','… cuando llegué a casa.']],['Imparfait = le décor','Passé simple = l’événement'])}
+<div class="box meth"><b>Méthode.</b> 1) Cherche un marqueur de temps. 2) Demande-toi : est-ce le décor (imparfait) ou un événement (passé simple) ? 3) Conjugue sans oublier l’accent.<br>Exemple : <em>Cuando era pequeño (décor), jugaba al fútbol todos los domingos (habitude). Un día, me rompí la pierna (événement).</em></div>
+<div class="tip"><b>Erreurs relevées dans le cahier, à ne plus faire.</b><br>• « El profesor <s>fue</s> a la pizarra » dans une description de scène habituelle → <strong>iba</strong> ; « El delegado <s>fue</s> un chico alto » → <strong>era</strong> (description).<br>• « Los alumnos <s>escuchan</s> » → <strong>escuchaban</strong> ; « <s>escribieron</s> » → <strong>escribían</strong> (imparfait demandé).<br>• « María <s>estuvo</s> pelirroja y <s>llevó</s> trenzas » → <strong>era</strong>, <strong>llevaba</strong> ; « se <s>probaron</s> » → <strong>se probaban</strong> (action en cours).<br>• Accents oubliés : empece → <strong>empecé</strong>, cene → <strong>cené</strong>, ceno → <strong>cenó</strong> ; orthographe : tubieron → <strong>tuvieron</strong>, supiote → <strong>supiste</strong>.</div>
+<div class="box def"><b>Ne pas confondre avec le passé composé.</b> He ido, me ha gustado : action passée dans une période qui n’est pas terminée ou liée au présent (hoy, esta semana, este verano, nunca, ya). « Este verano he ido a París » ; mais « El verano pasado fui a París ».</div>`;
+const temps=`
+<h2 id="t-1">1. Le présent de l’indicatif</h2>
+${T(PER.map((p,i)=>[p,['hablo','hablas','habla','hablamos','habláis','hablan'][i],['como','comes','come','comemos','coméis','comen'][i],['vivo','vives','vive','vivimos','vivís','viven'][i]]),['','hablar','comer','vivir'])}
+<div class="box prop"><b>Diphtongues</b> (sauf nosotros et vosotros) : e → ie (pensar → pienso, querer → quiero, empezar → empiezo, preferir → prefiero) ; o → ue (poder → puedo, volver → vuelvo, dormir → duermo, contar → cuento) ; u → ue (jugar → juego) ; e → i (pedir → pido, repetir → repito).</div>
+<div class="box prop"><b>Irréguliers à la 1re personne</b> : hacer → hago, poner → pongo, salir → salgo, traer → traigo, conocer → conozco, saber → sé, dar → doy, ver → veo.<br><b>Très irréguliers</b> : ser (soy, eres, es, somos, sois, son), estar (estoy, estás, está…), ir (voy, vas, va, vamos, vais, van), tener (tengo, tienes, tiene…), venir (vengo, vienes…), decir (digo, dices…).</div>
+<h2 id="t-2">2. Le passé composé (pretérito perfecto)</h2>
+<div class="box def"><b>Formation.</b> haber au présent (he, has, ha, hemos, habéis, han) + participe passé (-ar → -ado, -er/-ir → -ido). Le participe ne s’accorde jamais et ne se sépare pas de haber.</div>
+<div class="box prop"><b>Participes irréguliers</b> : hacer → hecho, ver → visto, decir → dicho, escribir → escrito, poner → puesto, volver → vuelto, abrir → abierto, romper → roto, morir → muerto.</div>
+<p class="ex"><b>Exemples de l’activité « Mi verano en 6 palabras ».</b> Este verano he ido a… ; he estado en… ; he viajado con… ; he hecho… ; me ha gustado… ; me han encantado los paisajes (gustar et encantar s’accordent avec ce qui plaît) ; lo mejor ha sido…</p>`;
+const u1=`
+<div class="box def"><b>Axe 1 : Représentation de soi et rapport à autrui.</b> Problématique : <em>¿Qué dice de nosotros nuestro autorretrato?</em> Que révèlent nos autoportraits sur nous-mêmes ?</div>
+<h2 id="u1-1">1. Les documents étudiés</h2>
+<p>• <strong>Des autoportraits d’artistes</strong> : Frida Kahlo (identité, douleur, féminité), Salvador Dalí (surréalisme, provocation), Antonio Berni (style figuratif et social, Juanito Laguna), Claudia Coca (selfie contemporain, identité féminine, réseaux sociaux).<br>
+• <strong>La chanson <em>Autorretrato</em> d’El Kanka</strong> (2022) : le chanteur de Málaga se décrit avec humour et autodérision, comme une personne normale, avec ses qualités et ses défauts.<br>
+• <strong>Les portraits des rois</strong> Felipe VI et Letizia, photographiés par Annie Leibovitz, qui s’inspire de Velázquez, Goya et Sorolla : pose formelle mais proche, mélange de tradition et de modernité.<br>
+• <strong>Velázquez</strong> : le prince Baltasar Carlos à cheval (position dominante, de trois-quarts), l’infante Margarita debout, en robe élégante.<br>
+• <strong>La rentrée</strong> : un extrait du roman <em>Destronada</em> (Patricia Lorenzo Navarro, 2017), où une adolescente populaire retrouve ses amies, et l’affiche du film <em>Las niñas</em> (Pilar Palomero). Les deux documents montrent que l’adolescence est une période de changements, où comptent l’amitié, mais aussi l’apparence, la popularité et le regard des autres.</p>
+<h2 id="u1-2">2. Décrire un portrait</h2>
+<div class="box meth">En el primer plano / al fondo… ; el rey está de pie, de frente / de medio lado ; la mirada se dirige hacia el espectador ; la luz ilumina a los personajes ; el retrato representa… ; los colores, el fondo, la expresión, la postura.</div>
+<h2 id="u1-3">3. Donner son avis et présenter un document</h2>
+<div class="box meth">El documento habla de… ; La protagonista es… ; Está contenta porque… ; Sin embargo… ; Además… ; Los dos documentos muestran que… ; Prefiero… ; A mí me gustan… ; Pienso que…</div>
+<div class="box prop"><b>Echar de menos (manquer).</b> La personne qui manque est complément, avec « a » : Echa de menos a sus amigas (ses amies lui manquent) ; Te echo de menos (tu me manques) ; Os he echado de menos (vous m’avez manqué) ; Las ha echado de menos (elles lui ont manqué).</div>
+<div class="tip"><b>Ser ou estar avec ce vocabulaire.</b> SER famoso, sincero, creativo, manipulado (caractéristique) ; ESTAR ansioso, obsesionado (état). Attention : el empoderamiento = l’émancipation, pas « la manipulation ».</div>`;
+const u2=`
+<div class="box def"><b>Unidad 2 : Dime con quién andas.</b> Problématique : <em>¿Qué compartimos con los grupos a los que pertenecemos?</em> Le proverbe complet : « Dime con quién andas y te diré quién eres ».</div>
+<h2 id="u2-1">1. Les documents étudiés</h2>
+<p>• <strong><em>El nuevo</em></strong>, de Montserrat del Amo (prix national de littérature jeunesse 1978), extrait d’un recueil contre le harcèlement scolaire. Pedro, un garçon de la campagne, arrive dans un nouveau collège. Un premier groupe d’élèves aisés le rejette à cause de ses vêtements et de son origine et l’insulte. Puis une bande du quartier l’accepte, parce qu’elle croit qu’il a eu des ennuis avec la justice. Thèmes : exclusion, stéréotypes, sentiment d’appartenance.<br>
+• <strong><em>Una pandilla diferente</em></strong> : Raúl, Meri, Eli, Bruno et Valeria se sentent des « bichos raros ». Raúl propose de créer un club pour se réunir et s’entraider : « El Club de los Incomprendidos ». Le groupe est comme une deuxième famille.<br>
+• <strong>Le sentiment d’appartenance</strong> : la fierté des habitants d’un quartier modeste et multiculturel, la passion des supporters pour leur équipe, la tuna (orchestre d’étudiants) qui crée des liens et partage la musique et la joie.</p>
+<h2 id="u2-2">2. Le gérondif</h2>
+<div class="box def"><b>Formation.</b> -ar → <strong>-ando</strong> (jugar → jugando) ; -er/-ir → <strong>-iendo</strong> (aprender → aprendiendo, decidir → decidiendo). Irréguliers : leer → leyendo, oír → oyendo, ir → yendo, pedir → pidiendo, decir → diciendo, sentir → sintiendo, dormir → durmiendo.</div>
+<div class="box prop"><b>Emplois.</b> estar + gérondif : être en train de (Estoy leyendo) ; seguir + gérondif : continuer à (Pedro sigue viviendo en el pueblo) ; llevar + durée + gérondif : faire depuis (Llevo dos años estudiando español) ; manière : Se conocieron bailando, jugando al fútbol, tocando la guitarra ; Las amistades nacen compartiendo aficiones.</div>
+<h2 id="u2-3">3. L’impératif (conseils à Pedro)</h2>
+<div class="box def"><b>Affirmatif.</b> tú = 3e personne du présent (habla, conoce, únete) ; vosotros = infinitif -r → -d (escuchad). Irréguliers tú : haz, ten, ven, pon, sal, di, sé, ve.</div>
+<div class="box prop"><b>Négatif.</b> no + subjonctif présent : no hables, no te compares, no tengáis miedo, no te juntes, no vayas.</div>
+<div class="tip"><b>Enclise.</b> À l’affirmatif, le pronom se colle au verbe, avec un accent si nécessaire : júntate, únete, hazte amigo. Au négatif, il se place devant : no te juntes. Après un verbe conjugué, on garde l’infinitif : « Debes juntarte » (et non « debes juntate »).</div>`;
+const fbi=`
+<h2 id="f-1">1. Ser ou estar (FBI n°3)</h2>
+<div class="box prop"><b>SER</b> : identité, définition, profession, origine, nationalité, caractéristique durable, heure, date, lieu d’un événement (La fiesta es en casa de Ana).<br><b>ESTAR</b> : état passager, émotion, position, localisation d’une personne ou d’un objet, résultat d’une action (La puerta está cerrada).</div>
+<h2 id="f-2">2. Por ou para (FBI n°13)</h2>
+<div class="box prop"><b>PARA</b> : but (para trabajar), destinataire (para ti), destination (salgo para Madrid), échéance (para mañana), opinion (para mí).<br><b>POR</b> : cause (gracias por, por amor), lieu de passage (por el parque), moyen (por teléfono), complément d’agent (pintado por Picasso), échange (diez euros por el libro), moment (por la mañana), fréquence (dos veces por semana).</div>
+<h2 id="f-3">3. Tener ou haber (FBI n°4)</h2>
+<div class="box prop"><b>TENER</b> : posséder ; tener hambre, miedo, razón, … años ; tener que + infinitif (obligation personnelle).<br><b>HABER</b> : auxiliaire (he ido) ; « il y a » : hay, había, ha habido, toujours au singulier (Ha habido problemas, jamais « han habido ») ; hay que + infinitif (obligation impersonnelle).</div>
+<h2 id="f-4">4. L’apocope (FBI n°11)</h2>
+<div class="box prop">Devant un nom masculin singulier : uno → un, bueno → buen, malo → mal, primero → primer, tercero → tercer, alguno → algún, ninguno → ningún. Devant tout nom singulier : grande → gran, cualquiera → cualquier. Pas d’apocope si le mot est après le nom ou employé seul : un día malo, llegó el primero, una ciudad grande.</div>
+<h2 id="f-5">5. Les accords (FBI n°2)</h2>
+<div class="box prop">L’adjectif s’accorde en genre et en nombre. -o → -a ; -or → -ora (trabajadora) ; nationalité → -a (española) ; -e et consonne : invariables en genre (grave, difícil). Pluriel : voyelle + s, consonne + es (finales, franceses).<br>Noms trompeurs : el agua (féminin : el agua está fría), la mano ; el problema, el mapa, el día, el idioma (masculins).</div>
+<h2 id="f-6">6. Les prépositions (FBI n°12)</h2>
+<div class="box prop">Mouvement → <strong>a</strong> (voy a París, llegué a casa) ; lieu sans mouvement → <strong>en</strong> (vivo en España, estoy en casa) ; origine → <strong>de</strong> (viene de un pueblo) ; durée → <strong>desde … hasta</strong> ; transport → <strong>en</strong> bici ; complément de personne → <strong>a</strong> (conocí a otros jóvenes, echa de menos a sus amigas).</div>
+<div class="tip"><b>Erreur du cahier.</b> « Fui <s>en</s> París » → <strong>Fui a París</strong> (mouvement).</div>
+<h2 id="f-7">7. Y → e, o → u (FBI n°15)</h2>
+<div class="box prop"><strong>y → e</strong> devant un mot commençant par le son [i] : historia e idiomas, padre e hijo (mais agua y hielo). <strong>o → u</strong> devant un mot commençant par le son [o] : siete u ocho, plata u oro.</div>
+<h2 id="f-8">8. Les connecteurs du discours</h2>
+${T([['Ordonner','en primer lugar, para empezar, a continuación, por último, finalmente'],['Ajouter','además, asimismo, también, igualmente'],['Expliquer','es decir, o sea, en otras palabras'],['Exemple','por ejemplo, en concreto, en particular'],['Opinion','en mi opinión, para mí, yo creo que, personalmente'],['Hypothèse','quizás, tal vez, a lo mejor, es posible'],['Opposition','pero, sin embargo, aunque, no obstante, en cambio, a pesar de'],['Conséquence','por tanto, por eso, en consecuencia, de ahí que'],['Cause','porque, ya que, como, puesto que, debido a'],['Conclure','en conclusión, para terminar, en resumen, en definitiva']],['Fonction','Connecteurs'])}`;
+window.COURS.push(
+ {id:'es-eval',sub:'es',t:'Grammaire',hot:'évaluation',n:'L’imparfait et le passé simple',chaps:['es_ipps','es_imp','es_ps'],html:eval_},
+ {id:'es-u1',sub:'es',t:'Unidad 1',n:'¿Así soy yo? Représentation de soi',chaps:['es_voc1','es_vocr'],html:u1},
+ {id:'es-u2',sub:'es',t:'Unidad 2',n:'Dime con quién andas : l’appartenance',chaps:['es_voc2','es_ger','es_imper'],html:u2},
+ {id:'es-fbi',sub:'es',t:'Grammaire',n:'Les points FBI et les connecteurs',chaps:['es_serestar','es_porpara','es_tenhab','es_apoc','es_conc','es_prep','es_ye','es_conect'],html:fbi},
+ {id:'es-temps',sub:'es',t:'Grammaire',n:'Le présent et le passé composé',chaps:['es_pres','es_pc'],html:temps});
+})();
+</script>
 <script>{
-const {G,CH,TH,check,fm}=window.MG;
-const CO=window.COURS||[];const coursOf=id=>CO.find(c=>c.chaps.includes(id));
+const {G,CH,TH,THS,check,checkT,fm}=window.MG;
+const CO=window.COURS||[];
+let SUB='maths';try{SUB=localStorage.getItem('maths2de-sub')||'maths'}catch(e){}
+const SUBS=[['maths','Maths','π',1],['es','Espagnol','ñ',1],['en','Anglais','Aa',0],['pc','Physique-Chimie','H₂O',0],['svt','SVT','ADN',0],['hg','Histoire-Géo','HG',0],['ses','SES','SES',0]];
+const inSub=c=>(c.sub||'maths')===SUB,MCH=CH.filter(c=>(c.sub||'maths')==='maths');
+const say=t=>{try{const s=window.speechSynthesis;if(!s)return;const x=new SpeechSynthesisUtterance(t);x.lang='es-ES';const v=s.getVoices().find(v=>/^es/i.test(v.lang));if(v)x.voice=v;x.rate=.9;s.cancel();s.speak(x)}catch(e){}};
+const spk='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const qa=s=>String(s).replace(/"/g,'&quot;');const coursOf=id=>CO.find(c=>c.chaps.includes(id));
 const $=s=>document.querySelector(s);
 const KEY='maths2de-v1',GOAL=15,LVN=['','Bronze','Argent','Or'];
 const day=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
@@ -970,23 +1314,27 @@ const BADGES=[
  ['serie5','En feu','5 bonnes réponses d’affilée',()=>S.best>=5],
  ['serie10','Inarrêtable','10 bonnes réponses d’affilée',()=>S.best>=10],
  ['or','Niveau Or','Réussir un exercice de niveau Or',()=>Object.values(S.ch).some(c=>c.lv[3]>0)],
- ['explo','Explorateur','Essayer les 6 grands thèmes',()=>TH.every((t,i)=>CH.some(c=>c.th===i&&S.ch[c.id]&&S.ch[c.id].t>0))],
+ ['explo','Explorateur','Essayer les 6 grands thèmes de maths',()=>TH.every((t,i)=>THS[i]!=='maths'||CH.some(c=>c.th===i&&S.ch[c.id]&&S.ch[c.id].t>0))],
  ['mission','Mission accomplie','8/10 ou plus à une mission du jour',()=>S.missions>=1],
  ['eclair','Éclair','10 points au défi chrono',()=>Math.max(...Object.values(S.chrono))>=10],
  ['super','Supersonique','20 points au défi chrono',()=>Math.max(...Object.values(S.chrono))>=20],
  ['regulier','Régulier','3 jours d’entraînement d’affilée',()=>S.dayN>=3],
  ['semaine','Semaine parfaite','7 jours d’affilée',()=>S.dayN>=7],
  ['cent','Centurion','100 bonnes réponses',()=>S.ok>=100],
- ['tour','Tour du programme','Une étoile dans chaque chapitre',()=>CH.every(c=>stars(c.id)>=1)],
+ ['tour','Tour du programme','Une étoile dans chaque chapitre de maths',()=>MCH.every(c=>stars(c.id)>=1)],
  ['maitre','Maître','3 étoiles dans 5 chapitres',()=>CH.filter(c=>stars(c.id)===3).length>=5],
+ ['es1','¡Hola!','Une première bonne réponse en espagnol',()=>CH.some(c=>c.sub==='es'&&S.ch[c.id]&&S.ch[c.id].ok>0)],
+ ['espas','Maître du passé','3 étoiles en imparfait, passé simple et « Imparfait ou passé simple ? »',()=>['es_imp','es_ps','es_ipps'].every(id=>stars(id)===3)],
+ ['esvoc','Diccionario','100 bonnes réponses en vocabulaire espagnol',()=>['es_vocr','es_voc1','es_voc2'].reduce((s,id)=>s+(S.ch[id]?S.ch[id].ok:0),0)>=100],
+ ['esfbi','Agente FBI','Une étoile dans tous les points de grammaire espagnols',()=>CH.filter(c=>c.th===7).every(c=>stars(c.id)>=1)],
  ['boss1','Premier boss','Vaincre un boss de fin de chapitre',()=>Object.values(S.boss||{}).some(b=>b.win)],
  ['boss5','Chasseur de boss','Vaincre 5 boss',()=>Object.values(S.boss||{}).filter(b=>b.win).length>=5],
  ['bossseq','Sans peur','Vaincre tous les boss d’une séquence',()=>CO.some(s=>s.chaps.every(id=>S.boss&&S.boss[id]&&S.boss[id].win))],
  ['net10','Nettoyeur','Éliminer 10 erreurs au rattrapage',()=>(S.cleaned||0)>=10],
  ['net50','Implacable','Éliminer 50 erreurs au rattrapage',()=>(S.cleaned||0)>=50],
- ['legende','Légende','3 étoiles partout',()=>CH.every(c=>stars(c.id)===3)]];
+ ['legende','Légende','3 étoiles dans tous les chapitres de maths',()=>MCH.every(c=>stars(c.id)===3)]];
 const DAY=864e5,INT=[1,3,7];
-const BC=['#6c4ab6','#d63b3b','#1f8a70','#1f56c9','#e07b00','#3a3f58'],BSYM=['ℕ','x','f','→','%','</>'],BN=['le Golem des Nombres','l’Hydre des Équations','le Spectre des Fonctions','le Titan des Vecteurs','l’Oracle du Hasard','le Bug Suprême'];
+const BC=['#6c4ab6','#d63b3b','#1f8a70','#1f56c9','#e07b00','#3a3f58','#c2410c','#9f1239','#0f766e'],BSYM=['ℕ','x','f','→','%','</>','ñ','¿?','Aa'],BN=['le Golem des Nombres','l’Hydre des Équations','le Spectre des Fonctions','le Titan des Vecteurs','l’Oracle du Hasard','le Bug Suprême','el Dragón del Pasado','la Esfinge Gramatical','el Monstruo de las Palabras'];
 const bossSVG=(th,ko)=>`<svg viewBox="0 0 120 112" class="bsvg" aria-hidden="true"><ellipse cx="60" cy="104" rx="44" ry="6" fill="rgba(0,0,0,.18)"/><path d="M20 100 Q8 62 26 36 L16 8 L40 26 Q60 16 80 26 L104 8 L94 36 Q112 62 100 100 Z" fill="${BC[th]}" stroke="#1d2b6b" stroke-width="3" stroke-linejoin="round"/>${ko?`<path d="M36 46l14 12m0-12l-14 12M70 46l14 12m0-12l-14 12" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/>`:`<circle cx="44" cy="54" r="10" fill="#fff"/><circle cx="76" cy="54" r="10" fill="#fff"/><circle cx="47" cy="57" r="4.5" fill="#1d2b6b"/><circle cx="73" cy="57" r="4.5" fill="#1d2b6b"/><path d="M30 38l22 9M90 38l-22 9" stroke="#1d2b6b" stroke-width="4.5" stroke-linecap="round"/>`}<path d="M40 76l6.7 6 6.7-6 6.6 6 6.7-6 6.6 6 6.7-6" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><text x="60" y="97" text-anchor="middle" font-family="Baloo 2,system-ui,sans-serif" font-weight="800" font-size="14" fill="#ffe14d">${BSYM[th]}</text></svg>`;
 const crown=`<svg viewBox="0 0 24 18" class="crown" aria-hidden="true"><path d="M2 16h20l1-11-6 5-5-8-5 8-6-5z" fill="#f4c400" stroke="#b08d00" stroke-width="1.3" stroke-linejoin="round"/></svg>`;
 const heart=on=>`<svg viewBox="0 0 24 22" class="heart${on?'':' lost'}" aria-hidden="true"><path d="M12 21C5 15.5 1 11.8 1 7.2 1 3.8 3.7 1 7 1c2 0 3.8 1 5 2.6C13.2 2 15 1 17 1c3.3 0 6 2.8 6 6.2 0 4.6-4 8.3-11 13.8z"/></svg>`;
@@ -994,7 +1342,7 @@ const hashQ=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;re
 const packFig=f=>f?f.replace(/<g class="gl">[\s\S]*?<\/g>/,'<g class="gl"></g>'):f;
 const unpackFig=f=>{if(!f||f.indexOf('<g class="gl"></g>')<0)return f;const m=f.match(/viewBox="-4 -4 ([\d.]+) ([\d.]+)"/);if(!m)return f;const S2=26,W=Math.round((+m[1]-8)/S2),H=Math.round((+m[2]-8)/S2);let g='';for(let i=0;i<=W;i++)g+=`<line x1="${i*S2}" y1="0" x2="${i*S2}" y2="${H*S2}"/>`;for(let j=0;j<=H;j++)g+=`<line x1="0" y1="${j*S2}" x2="${W*S2}" y2="${j*S2}"/>`;return f.replace('<g class="gl"></g>',`<g class="gl">${g}</g>`)};
 function addErr(e){if(!S.err)S.err=[];const k=hashQ(e.q+(e.fig||''));if(S.err.some(x=>x.k===k))return;
- const keep={};['q','choices','ans','a','tol','irr','absOk','ansH','unit','ph','hint','sol'].forEach(f=>{if(e[f]!==undefined)keep[f]=e[f]});if(e.fig)keep.fig=packFig(e.fig);
+ const keep={};['q','choices','ans','a','t','tol','irr','absOk','ansH','unit','ph','hint','sol','sayA','sayQ'].forEach(f=>{if(e[f]!==undefined)keep[f]=e[f]});if(e.fig)keep.fig=packFig(e.fig);
  S.err.push({k,id:e.id,L:e.L,ex:keep,box:0,due:Date.now()+DAY});while(S.err.length>30||JSON.stringify(S.err).length>90000)S.err.shift()}
 const medal=(i,on)=>{const hues=['#f4c400','#e5383b','#1f56c9'];const c=hues[i%3];return `<svg viewBox="0 0 52 60" aria-hidden="true"><path d="M14 0h9l5 20h-9zM38 0h-9l-5 20h9z" fill="${on?'#1d2b6b':'#8890b0'}"/><circle cx="26" cy="38" r="19" fill="${on?c:'#b8bdd0'}" stroke="#1d2b6b" stroke-width="2.5"/><circle cx="26" cy="38" r="12.5" fill="none" stroke="#fff" stroke-width="2" opacity=".75"/><text x="26" y="44" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="17" fill="#fff">${i+1}</text></svg>`};
 
@@ -1007,9 +1355,12 @@ function renderHome(){
  $('#player').innerHTML=`<div class="ring"><svg viewBox="0 0 108 108"><circle cx="54" cy="54" r="46" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="9"/><circle cx="54" cy="54" r="46" fill="none" stroke="#ffe14d" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}"/></svg><b>${L}</b><small>niveau</small></div>
  <div class="pinfo"><h2>${title(L)}</h2><div class="meta"><span><strong>${S.xp}</strong> XP · encore ${b-S.xp} pour le niveau ${L+1}</span><span><strong>${dayStreak()}</strong> jour${dayStreak()>1?'s':''} d’affilée</span><span>Meilleure série : <strong>${S.best}</strong></span></div>
  <div class="goal" role="progressbar" aria-valuemin="0" aria-valuemax="${GOAL}" aria-valuenow="${todayOk()}"><i style="width:${g*100}%"></i></div><div class="gl">Objectif du jour : ${Math.min(todayOk(),GOAL)}/${GOAL} bonnes réponses${g>=1?' — atteint, bravo !':''}</div>${acctHTML()}</div>`;
- $('#seqs').innerHTML=CO.length?`<h2 style="font-size:28px">Cours de la classe</h2><p class="pct" style="margin:4px 0 0">Fiches de synthèse fidèles au cours de la professeure, et entraînement sur les chapitres de chaque séquence.</p><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))">${CO.map(s=>`<article class="seq"><span class="tag">${s.t}</span><h3>${s.n}</h3><span class="chs">${s.chaps.map(id=>CH.find(c=>c.id===id).n).join(' · ')}</span><button class="read" data-cours="${s.id}">Lire le cours</button><span class="pct">S’entraîner sur la séquence :</span><div class="lv">${[1,2,3].map(l=>`<button data-seq="${s.id}" data-l="${l}">${LVN[l]}</button>`).join('')}</div></article>`).join('')}</div>`:'';
+ const sb=SUBS.find(s=>s[0]===SUB)||SUBS[0];$('#subN').textContent=sb[1];
+ $('#subs').innerHTML=SUBS.map(([id,n,g,on])=>{const cs=CH.filter(c=>(c.sub||'maths')===id),st=cs.reduce((a,c)=>a+stars(c.id),0);return `<button class="subc${id===SUB?' on':''}" data-sub="${id}" ${on?'':'disabled'}><span class="sg">${g}</span><span><b>${n}</b><small>${on?`${st}/${cs.length*3} étoiles`:'Bientôt'}</small></span></button>`}).join('');
+ const CS=CO.filter(s=>(s.sub||'maths')===SUB);
+ $('#seqs').innerHTML=CS.length?`<h2 style="font-size:28px">Cours de la classe</h2><p class="pct" style="margin:4px 0 0">${SUB==='es'?'Fiches de synthèse construites à partir du cahier, et entraînement sur les chapitres de chaque unité.':'Fiches de synthèse fidèles au cours de la professeure, et entraînement sur les chapitres de chaque séquence.'}</p><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))">${CS.map(s=>`<article class="seq${s.hot?' hot':''}"><span class="tag">${s.t}${s.hot?' · '+s.hot:''}</span><h3>${s.n}</h3><span class="chs">${s.chaps.map(id=>CH.find(c=>c.id===id).n).join(' · ')}</span><button class="read" data-cours="${s.id}">Lire le cours</button><span class="pct">S’entraîner sur la séquence :</span><div class="lv">${[1,2,3].map(l=>`<button data-seq="${s.id}" data-l="${l}">${LVN[l]}</button>`).join('')}</div></article>`).join('')}</div>`:'';
 
- $('#themes').innerHTML=TH.map((t,i)=>{const cs2=CH.filter(c=>c.th===i),st=cs2.reduce((s,c)=>s+stars(c.id),0);
+ $('#themes').innerHTML=TH.map((t,i)=>{if(THS[i]!==SUB)return '';const cs2=CH.filter(c=>c.th===i),st=cs2.reduce((s,c)=>s+stars(c.id),0);
   return `<section class="theme"><h2>${t}<span>${st}/${cs2.length*3} étoiles</span></h2><div class="grid">${cs2.map(c=>{const d=S.ch[c.id],s=stars(c.id),r=d&&d.t?Math.round(100*d.ok/d.t):0;
    return `<article class="ch"><div class="row"><h3>${c.n}</h3><div class="stars" aria-label="${s} étoile${s>1?'s':''} sur 3">${star(s>=1)}${star(s>=2)}${star(s>=3)}</div></div>
    <div><div class="row pct"><span>${d&&d.t?`${r} % de réussite`:'Pas encore commencé'}</span><span>${d&&d.t?d.t+' exo'+(d.t>1?'s':''):''}</span></div><div class="bar"><i style="width:${r}%"></i></div></div>
@@ -1025,8 +1376,8 @@ function show(v){$('#home').classList.toggle('hide',v!=='home');$('#play').class
 function start(mode,o={}){clearInterval(timer);ses={mode,i:0,n:mode==='chrono'?Infinity:10,score:0,xp:0,streak:0,maxS:0,chap:o.chap,seq:o.seq,level:o.level||1,t:90,res:[],newB:[],lives:3,t0:Date.now(),elim:0};
  if(mode==='review'){const now=Date.now(),all=(S.err||[]).slice().sort((a,b)=>a.due-b.due),due=all.filter(x=>x.due<=now);ses.queue=(due.length?due:all).slice(0,10).map(x=>x.k);ses.n=ses.queue.length;if(!ses.n){home();return}}
  show('play');if(mode==='chrono')timer=setInterval(tick,1000);next()}
-function pick(){if(ses.mode==='train'||ses.mode==='boss')return ses.chap;if(ses.mode==='seq'){const s=CO.find(x=>x.id===ses.seq);return s.chaps[Math.floor(Math.random()*s.chaps.length)]}if(ses.mode==='chrono')return CH[Math.floor(Math.random()*CH.length)].id;
- const w=CH.map(c=>{const d=S.ch[c.id];return d&&d.t?1+3*(1-d.ok/d.t):3}),tot=w.reduce((a,b)=>a+b,0);let r=Math.random()*tot;for(let i=0;i<CH.length;i++){r-=w[i];if(r<=0)return CH[i].id}return CH[0].id}
+function pick(){if(ses.mode==='train'||ses.mode==='boss')return ses.chap;if(ses.mode==='seq'){const s=CO.find(x=>x.id===ses.seq);return s.chaps[Math.floor(Math.random()*s.chaps.length)]}const pool=CH.filter(inSub);if(ses.mode==='chrono')return pool[Math.floor(Math.random()*pool.length)].id;
+ const w=pool.map(c=>{const d=S.ch[c.id];return d&&d.t?1+3*(1-d.ok/d.t):3}),tot=w.reduce((a,b)=>a+b,0);let r=Math.random()*tot;for(let i=0;i<pool.length;i++){r-=w[i];if(r<=0)return pool[i].id}return pool[0].id}
 const BOSSL=[1,1,1,2,2,2,2,3,3,3];
 const levelFor=id=>ses.mode==='mission'?Math.min(3,stars(id)+1):ses.mode==='boss'?BOSSL[ses.i]:ses.level;
 function next(){if(ses.i>=ses.n)return end();if(ses.mode==='boss'&&ses.lives<=0)return end();
@@ -1043,12 +1394,14 @@ function render(){
  $('#playIn').innerHTML=topBar()+`<div class="card" id="card"><div class="row"><span class="qn">${ses.mode==='chrono'?'Question '+(ses.i+1):'Question '+(ses.i+1)+' / '+ses.n}</span><span class="combo">${ses.mode!=='chrono'&&ses.streak>=2?'Série ×'+ses.streak:''}</span></div>
  <div class="q tscroll">${ex.q}</div>${ex.fig?`<div class="fig">${ex.fig}</div>`:''}
  <div class="ans">${isC?`<div class="opts">${ex.choices.map((c,i)=>`<button class="opt" data-i="${i}"><kbd>${i+1}</kbd><span>${c}</span></button>`).join('')}</div>`
- :`<form class="inrow" id="fAns" autocomplete="off"><input id="inp" inputmode="text" placeholder="${ex.ph||'Ta réponse (ex : -3 ; 2,5 ; 7/4)'}" aria-label="Ta réponse"><button class="go" type="submit">Valider</button></form>`}</div>
- <div class="tools">${ex.hint?`<button class="hintb" id="bHint">Coup de pouce (XP ÷ 2)</button>`:'<span></span>'}<span class="warn" id="warn"></span></div><div id="hintbox"></div><div id="fb"></div></div>`;
+ :`<form class="inrow" id="fAns" autocomplete="off"><input id="inp" inputmode="text" ${ex.t?'lang="es" autocapitalize="off" autocorrect="off" spellcheck="false"':''} placeholder="${ex.ph||'Ta réponse (ex : -3 ; 2,5 ; 7/4)'}" aria-label="Ta réponse"><button class="go" type="submit">Valider</button></form>${ex.t?`<div class="accbar" aria-label="Caractères espagnols">${['á','é','í','ó','ú','ñ','ü','¿','¡'].map(c=>`<button type="button" data-acc="${c}">${c}</button>`).join('')}</div>`:''}`}</div>
+ <div class="tools"><span class="tl">${ex.sayQ?`<button class="hintb sayb" data-say="${qa(ex.sayQ)}">${spk}Écouter</button>`:''}${ex.hint?`<button class="hintb" id="bHint">Coup de pouce (XP ÷ 2)</button>`:''}</span><span class="warn" id="warn"></span></div><div id="hintbox"></div><div id="fb"></div></div>`;
  const i=$('#inp');if(i&&matchMedia('(pointer:fine)').matches)i.focus();
+ if(ex.autoSay&&ex.sayQ)say(ex.sayQ);
 }
 function submit(given){if(answered)return;let ok;
- if(ex.choices)ok=given===ex.ans;else{const r=check(ex,given);if(r===null){$('#warn').textContent='Écris un nombre : -3 ; 2,5 ou 7/4';return}ok=r}
+ let accMiss=false;
+ if(ex.choices)ok=given===ex.ans;else if(ex.t){const r=checkT(ex,given);if(r===null){$('#warn').textContent='Écris ta réponse.';return}if(r==='acc'){ok=false;accMiss=true}else ok=r}else{const r=check(ex,given);if(r===null){$('#warn').textContent='Écris un nombre : -3 ; 2,5 ou 7/4';return}ok=r}
  answered=true;$('#warn').textContent='';
  if(S.day!==today()){S.dayN=S.day===yest()?S.dayN+1:1;S.day=today();S.todayOk=0}
  const c=cs(ex.id),L0=lvl(S.xp);c.t++;S.tot++;let gain=0;
@@ -1063,15 +1416,16 @@ function submit(given){if(answered)return;let ok;
  save();ses.newB.push(...checkBadges());
  if(ses.mode==='boss'){const h=$('#hud');if(h){const tmp=document.createElement('div');tmp.innerHTML=topBar();const nh=tmp.querySelector('#hud');if(nh){nh.classList.add(ok?'hit':'strike');h.replaceWith(nh)}}}
  if(ex.choices)document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const k=+b.dataset.i;if(k===ex.ans)b.classList.add('good');else if(k===given)b.classList.add('bad')});
- else{$('#inp').disabled=true;$('#fAns .go').disabled=true}
+ else{$('#inp').disabled=true;$('#fAns .go').disabled=true;document.querySelectorAll('[data-acc]').forEach(b=>b.disabled=true)}
  const hb=$('#bHint');if(hb)hb.disabled=true;
- const ansH=ex.choices?ex.choices[ex.ans]:(ex.ansH||fm(ex.a))+(ex.unit?(ex.unit==='°'?'°':' '+ex.unit):'');
+ const ansH=ex.choices?ex.choices[ex.ans]:ex.t?(ex.ansH||ex.t[0]):(ex.ansH||fm(ex.a))+(ex.unit?(ex.unit==='°'?'°':' '+ex.unit):'');
  const cl=coursOf(ex.id),cLink=cl?`<button class="minilink" data-cours="${cl.id}" style="margin-top:8px;display:block">Revoir le cours (${cl.t})</button>`:'';
  const PR=ses.mode==='boss'?['Coup porté !','Touché !','Critique !','En plein dans le mille !']:['Bravo !','Exact !','Bien joué !','Parfait !','Impeccable !','Excellent !'];
- const nextLbl=ses.mode==='boss'&&ses.lives<=0?'Voir le résultat':ses.mode!=='chrono'&&ses.i+1>=ses.n?'Voir le bilan':'Question suivante',ko=ses.mode==='boss'?`Le boss riposte : −1 vie${ses.lives<=0?' — plus de vies !':''}`:'Pas tout à fait…',rm=rmsg?`<p style="margin:6px 0 0;font-weight:600">${rmsg}</p>`:'';
+ const sayB=ex.sayA?`<button class="hintb sayb" data-say="${qa(ex.sayA)}" style="margin-top:8px">${spk}Écouter la bonne réponse</button>`:'';
+ const nextLbl=ses.mode==='boss'&&ses.lives<=0?'Voir le résultat':ses.mode!=='chrono'&&ses.i+1>=ses.n?'Voir le bilan':'Question suivante',ko=ses.mode==='boss'?`Le boss riposte : −1 vie${ses.lives<=0?' — plus de vies !':''}`:accMiss?'Presque ! Attention aux accents':'Pas tout à fait…',rm=rmsg?`<p style="margin:6px 0 0;font-weight:600">${rmsg}</p>`:'';
  if(ses.mode==='chrono'&&ok){$('#fb').innerHTML=`<div class="fb ok"><span class="gain">+${gain} XP</span><h3>${PR[Math.floor(Math.random()*PR.length)]}</h3></div>`;$('#card').classList.add('flash');ses.i++;setTimeout(()=>{if(ses&&ses.mode==='chrono'&&ses.t>0)next()},650);return}
- $('#fb').innerHTML=ok?`<div class="fb ok"><span class="gain">+${gain} XP</span><h3>${PR[Math.floor(Math.random()*PR.length)]}</h3>${rm}<details><summary>Voir la méthode</summary><div class="sol tscroll">${ex.sol}</div></details>${cLink}<button class="big next" id="bNext"><b>${nextLbl}</b></button></div>`
- :`<div class="fb ko"><h3>${ko}</h3>${rm}<div>Réponse attendue : <strong>${ansH}</strong></div><div class="sol tscroll">${ex.sol}</div>${ses.mode!=='review'?'<p class="small" style="margin:6px 0 0">Cette question est ajoutée à ton rattrapage.</p>':''}${cLink}<button class="big next" id="bNext"><b>${nextLbl}</b></button></div>`;
+ $('#fb').innerHTML=ok?`<div class="fb ok"><span class="gain">+${gain} XP</span><h3>${PR[Math.floor(Math.random()*PR.length)]}</h3>${rm}${sayB}<details><summary>Voir la méthode</summary><div class="sol tscroll">${ex.sol}</div></details>${cLink}<button class="big next" id="bNext"><b>${nextLbl}</b></button></div>`
+ :`<div class="fb ko"><h3>${ko}</h3>${rm}<div>Réponse attendue : <strong${ex.t?' lang="es"':''}>${ansH}</strong>${accMiss?' (vérifie bien chaque accent)':''}</div>${sayB}<div class="sol tscroll">${ex.sol}</div>${ses.mode!=='review'?'<p class="small" style="margin:6px 0 0">Cette question est ajoutée à ton rattrapage.</p>':''}${cLink}<button class="big next" id="bNext"><b>${nextLbl}</b></button></div>`;
  const n=$('#bNext');if(n)n.focus({preventScroll:true});$('#fb').scrollIntoView({block:'nearest',behavior:'smooth'})}
 function tick(){if(!ses)return;ses.t--;const c=$('#clock');if(c){c.textContent=Math.max(0,ses.t)+'s';c.classList.toggle('low',ses.t<=15)}if(ses.t<=0)end()}
 function end(){clearInterval(timer);timer=null;const s=ses;
@@ -1106,10 +1460,13 @@ function endReview(){const s=ses;save();s.newB.push(...checkBadges());const left
 $('#seqs').addEventListener('click',e=>{const b=e.target.closest('button[data-seq]');if(b)start('seq',{seq:b.dataset.seq,level:+b.dataset.l})});
 $('#themes').addEventListener('click',e=>{const bb=e.target.closest('button[data-boss]');if(bb){start('boss',{chap:bb.dataset.boss});return}const b=e.target.closest('button[data-ch]');if(b)start('train',{chap:b.dataset.ch,level:+b.dataset.l})});
 $('#bMission').addEventListener('click',()=>start('mission'));
+$('#subs').addEventListener('click',e=>{const b=e.target.closest('[data-sub]');if(!b||b.disabled)return;SUB=b.dataset.sub;try{localStorage.setItem('maths2de-sub',SUB)}catch(e){}renderHome();$('#subs').scrollIntoView({block:'start',behavior:'smooth'})});
+document.addEventListener('click',e=>{const s=e.target.closest('[data-say]');if(s){e.preventDefault();say(s.dataset.say)}});
 $('#ratBox').addEventListener('click',e=>{if(e.target.closest('#bRat'))start('review')});
 $('#bChrono').addEventListener('click',()=>start('chrono',{level:chronoL}));
 $('#chronoLv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;chronoL=+b.dataset.l;document.querySelectorAll('#chronoLv button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 $('#playIn').addEventListener('click',e=>{const t=e.target;
+ const ac=t.closest('[data-acc]');if(ac&&!answered){const i=$('#inp');if(i){const a=i.selectionStart??i.value.length,b=i.selectionEnd??a;i.value=i.value.slice(0,a)+ac.dataset.acc+i.value.slice(b);i.focus();i.setSelectionRange(a+1,a+1)}return}
  const o=t.closest('.opt');if(o&&!answered){submit(+o.dataset.i);return}
  if(t.closest('#bHint')&&!hintUsed&&!answered){hintUsed=true;$('#hintbox').innerHTML=`<div class="hintbox">${ex.hint}</div>`;t.closest('#bHint').disabled=true;return}
  if(t.closest('#bNext')){ses.i++;next();return}
@@ -1163,7 +1520,7 @@ async function parentModal(){
  const m=modal(`<button class="mx" data-x aria-label="Fermer">×</button><h3 style="font-size:24px">Espace parent</h3><div id="pv"><p>Chargement…</p></div>`),pv=m.querySelector('#pv');
  try{const qs=await FB.getDocs(FB.query(FB.collection(FB.db,'users'),FB.where('parentIds','array-contains',USER.uid)));const kids=[];qs.forEach(d=>kids.push(d.data()));
   if(!kids.length){pv.innerHTML=`<p>Aucun élève ne partage encore sa progression avec vous.</p><p class="small">Sur le compte de l’élève : « Mon compte » → « Partager ma progression avec un parent », puis saisir votre pseudo : <strong>${escH(PSEUDO)}</strong>.</p>`;return}
-  pv.innerHTML=kids.map(k=>{let st={};try{st=JSON.parse(k.state)||{}}catch(e){}const ch=st.ch||{},L=lvl(st.xp||0),rows=CH.filter(c=>ch[c.id]&&ch[c.id].t).map(c=>{const d=ch[c.id],r=Math.round(100*d.ok/d.t),s=[1,2,3].filter(l=>d.lv[l]>=5).length;return {n:c.n,r,t:d.t,s,b:st.boss&&st.boss[c.id]&&st.boss[c.id].win}}).sort((a,b)=>a.r-b.r);
+  pv.innerHTML=kids.map(k=>{let st={};try{st=JSON.parse(k.state)||{}}catch(e){}const ch=st.ch||{},L=lvl(st.xp||0),rows=CH.filter(c=>ch[c.id]&&ch[c.id].t).map(c=>{const d=ch[c.id],r=Math.round(100*d.ok/d.t),s=[1,2,3].filter(l=>d.lv[l]>=5).length;return {n:(c.sub==='es'?'Espagnol · ':'')+c.n,r,t:d.t,s,b:st.boss&&st.boss[c.id]&&st.boss[c.id].win}}).sort((a,b)=>a.r-b.r);
    const last=k.updatedAt?new Date(k.updatedAt).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}):'—';
    return `<section class="kid"><h4 style="font-size:20px">${escH(k.pseudo)}</h4><p class="small">Niveau ${L} · ${st.xp||0} XP · ${st.ok||0} bonnes réponses sur ${st.tot||0} · meilleure série ${st.best||0} · boss vaincus : ${Object.values(st.boss||{}).filter(b=>b.win).length} · erreurs à rattraper : ${(st.err||[]).length} (${st.cleaned||0} éliminées) · dernière activité : ${last}</p>
    ${rows.length?`<div class="scroll"><table class="tbl ptab"><tr><th>Chapitre</th><th>Réussite</th><th>Exercices</th><th>Étoiles</th><th>Boss</th></tr>${rows.map(r=>`<tr><td style="text-align:left">${r.n}</td><td class="${r.r<50?'lowr':''}">${r.r} %</td><td>${r.t}</td><td>${'★'.repeat(r.s)}${'☆'.repeat(3-r.s)}</td><td>${r.b?'vaincu':'—'}</td></tr>`).join('')}</table></div><p class="small">Chapitres triés du plus fragile au plus solide.</p>`:'<p class="small">Pas encore d’exercice fait.</p>'}</section>`}).join('')}
