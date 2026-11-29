@@ -1762,12 +1762,285 @@ window.COURS.push(
  {id:'es-temps',sub:'es',t:'Grammaire',n:'Le présent et le passé composé',chaps:['es_pres','es_pc'],html:temps});
 })();
 </script>
+<script>(()=>{
+/* ===== SVT — Corps d'homme, corps de femme : de la fécondation à la puberté ===== */
+const M=window.MG,G=M.G;
+const R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a,P=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const qcm=(good,bads)=>{const u=[];for(const b of bads){if(b!==good&&!u.includes(b))u.push(b)}const ch=shuf([good,...u.slice(0,3)]);return {choices:ch,ans:ch.indexOf(good)}};
+const ACC=['é','è','ê','à','ï','ç','œ'];
+const TX=(q,t,o)=>Object.assign({q,t,accs:ACC,lang:'fr',ph:'Écris ta réponse'},o);
+const VFR=['Vrai','Faux'];
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+/* ---------- vocabulaire ---------- */
+const VOC=[
+ ['gonade','organe qui produit les gamètes et des hormones sexuelles : testicule ou ovaire',['gonade','gonades','une gonade','la gonade','les gonades'],['svt_sexe','svt_testi','svt_ovaire']],
+ ['testicule','gonade mâle, qui produit les spermatozoïdes et la testostérone',['testicule','testicules','le testicule','les testicules'],['svt_sexe','svt_testi']],
+ ['ovaire','gonade femelle, qui contient les follicules et produit les œstrogènes et la progestérone',['ovaire','ovaires','l ovaire','les ovaires',"l'ovaire"],['svt_sexe','svt_ovaire']],
+ ['caryotype','présentation ordonnée des chromosomes d’une cellule, rangés par paires',['caryotype','le caryotype','un caryotype'],['svt_sexe']],
+ ['chromosomes sexuels','paire de chromosomes différente selon le sexe : XX chez la femme, XY chez l’homme',['chromosomes sexuels','les chromosomes sexuels','chromosome sexuel','gonosomes'],['svt_sexe']],
+ ['gène SRY','gène du chromosome Y qui déclenche la différenciation de la gonade en testicule',['sry','gène sry','le gène sry','gene sry','srY'],['svt_sexe']],
+ ['puberté','période où l’appareil reproducteur devient fonctionnel et où apparaissent les caractères sexuels secondaires',['puberté','la puberté'],['svt_pub']],
+ ['testostérone','hormone sexuelle mâle produite par les cellules interstitielles du testicule',['testostérone','la testostérone'],['svt_pub','svt_testi','svt_hormo']],
+ ['œstrogènes','hormones sexuelles femelles produites par les follicules de l’ovaire',['œstrogènes','oestrogènes','œstrogène','oestrogène','les œstrogènes','les oestrogènes','œstradiol','oestradiol'],['svt_pub','svt_ovaire','svt_uterus']],
+ ['progestérone','hormone produite par le corps jaune, qui prépare l’utérus à une éventuelle implantation',['progestérone','la progestérone'],['svt_ovaire','svt_uterus']],
+ ['tubes séminifères','tubes du testicule dans lesquels les spermatozoïdes sont produits',['tubes séminifères','les tubes séminifères','tube séminifère'],['svt_testi']],
+ ['cellules interstitielles','cellules situées entre les tubes séminifères, qui produisent la testostérone',['cellules interstitielles','les cellules interstitielles','cellule interstitielle','cellules de leydig'],['svt_testi','svt_hormo']],
+ ['follicule','petite structure de l’ovaire formée de cellules qui entourent un futur ovule',['follicule','follicules','un follicule','le follicule','follicule ovarien'],['svt_ovaire']],
+ ['ovulation','libération d’un ovule par le follicule arrivé à maturité',['ovulation','l ovulation',"l'ovulation"],['svt_ovaire','svt_hormo']],
+ ['corps jaune','structure que devient le follicule après l’ovulation ; il produit de la progestérone',['corps jaune','le corps jaune'],['svt_ovaire']],
+ ['ménopause','arrêt définitif du fonctionnement cyclique des ovaires',['ménopause','la ménopause'],['svt_ovaire']],
+ ['muqueuse utérine','couche qui tapisse l’intérieur de l’utérus et s’épaissit à chaque cycle',['muqueuse utérine','la muqueuse utérine','endomètre','l endomètre',"l'endomètre"],['svt_uterus']],
+ ['implantation','fixation de l’embryon dans la muqueuse utérine',['implantation','nidation','l implantation',"l'implantation",'la nidation'],['svt_uterus']],
+ ['hypothalamus','région du cerveau dont certains neurones produisent la GnRH',['hypothalamus','l hypothalamus',"l'hypothalamus"],['svt_hormo']],
+ ['hypophyse','glande située sous le cerveau, qui produit la FSH et la LH',['hypophyse','l hypophyse',"l'hypophyse"],['svt_hormo']],
+ ['GnRH','neurohormone produite par l’hypothalamus, qui stimule l’hypophyse',['gnrh','la gnrh'],['svt_hormo']],
+ ['neurohormone','hormone produite par des neurones et libérée dans le sang',['neurohormone','une neurohormone','neuro-hormone'],['svt_hormo']],
+ ['hormone','molécule produite par une glande, transportée par le sang, qui agit sur des cellules cibles',['hormone','une hormone','hormones'],['svt_hormo','svt_pub']],
+ ['cellule cible','cellule qui possède des récepteurs à une hormone et qui réagit à cette hormone',['cellule cible','cellules cibles','cellule-cible','une cellule cible'],['svt_hormo']],
+ ['AMH','hormone produite par le testicule de l’embryon XY, qui empêche la formation des voies génitales femelles',['amh','l amh',"l'amh",'hormone antimüllérienne','hormone anti-müllérienne'],['svt_sexe']],
+ ['caractères sexuels secondaires','caractères qui apparaissent à la puberté : pilosité, mue de la voix, développement des seins…',['caractères sexuels secondaires','caracteres sexuels secondaires','les caractères sexuels secondaires'],['svt_pub']],
+ ['complexe hypothalamo-hypophysaire','ensemble formé par l’hypothalamus et l’hypophyse, qui contrôle les gonades',['complexe hypothalamo-hypophysaire','complexe hypothalamo hypophysaire','le complexe hypothalamo-hypophysaire'],['svt_hormo']],
+ ['ménopause','âge auquel les ovaires cessent de produire des follicules mûrs, des ovules et des hormones de façon cyclique',['ménopause','la ménopause'],['svt_ovaire']]];
+function vocQ(ch){const pool=VOC.filter(v=>v[3].includes(ch));const v=P(pool.length?pool:VOC);
+ if(Math.random()<.55){const bads=shuf(VOC.filter(w=>w[0]!==v[0])).sort((a,b)=>(b[3].includes(ch)?1:0)-(a[3].includes(ch)?1:0)).map(w=>w[0]);return {q:`Quel terme correspond à cette définition ?<br><em>${cap(v[1])}.</em>`,...qcm(v[0],bads),hint:'Relis les mots en gras de la fiche de cours.',sol:`C’est ${/^[aeiouhéœ]/i.test(v[0])?'l’':''}<strong>${v[0]}</strong> : ${v[1]}.`}}
+ return TX(`Quel mot correspond à cette définition ?<br><em>${cap(v[1])}.</em>`,v[2],{hint:`Il commence par « ${v[0].replace(/^(le |la |les )/,'').slice(0,2)}… ».`,sol:`<strong>${v[0]}</strong> : ${v[1]}.`})}
+/* ---------- qui produit quoi, où agit quoi ---------- */
+const PROD=[['l’hypothalamus (certains neurones)','la GnRH'],['l’hypophyse','la FSH et la LH'],['les cellules interstitielles du testicule','la testostérone'],['les follicules de l’ovaire','les œstrogènes'],['le corps jaune','la progestérone'],['les tubes séminifères','les spermatozoïdes'],['le testicule de l’embryon XY','l’AMH']];
+const TGT=[['La GnRH','les cellules de l’hypophyse'],['Chez l’homme, la FSH et la LH','les cellules interstitielles du testicule'],['Chez la femme, la FSH','les follicules ovariens (leur développement)'],['Les œstrogènes et la progestérone','la muqueuse utérine'],['La testostérone','les tubes séminifères (production de spermatozoïdes)'],['L’AMH','les ébauches des voies génitales femelles']];
+function prodQ(){if(Math.random()<.5){const [o,p]=P(PROD);return Math.random()<.5?{q:`Que produit ${o} ?`,...qcm(p,PROD.map(x=>x[1])),hint:'Pense à la chaîne : hypothalamus → hypophyse → gonades → organes cibles.',sol:`${cap(o)} produit ${p}.`}:{q:`Qui produit ${p} ?`,...qcm(cap(o),PROD.map(x=>cap(x[0]))),hint:'Chaque hormone a son organe producteur.',sol:`${cap(p)} est produite par ${o}.`}}
+ const [h,t]=P(TGT);return {q:`${h} agit directement sur :`,...qcm(t,TGT.map(x=>x[1])),hint:'Une hormone agit sur les cellules qui possèdent ses récepteurs : ses cellules cibles.',sol:`${h} agit sur ${t}.`}}
+/* ---------- vrai / faux ---------- */
+const VF=[
+ ['Le sexe génétique est déterminé dès la fécondation.',true,'Le spermatozoïde apporte un X ou un Y : la cellule-œuf est XX ou XY dès la fécondation.',['svt_sexe']],
+ ['Le sexe de l’embryon n’est déterminé qu’après la différenciation de la gonade.',false,'Le sexe chromosomique (XX ou XY) est fixé dès la fécondation ; c’est lui qui oriente ensuite la différenciation de la gonade.',['svt_sexe']],
+ ['Au début du développement, la gonade est la même chez les embryons XX et XY.',true,'La gonade est d’abord indifférenciée ; elle devient testicule ou ovaire ensuite.',['svt_sexe']],
+ ['Le gène SRY est porté par le chromosome X.',false,'Le gène SRY est porté par le chromosome Y.',['svt_sexe']],
+ ['Le gène SRY déclenche la différenciation de la gonade en testicule.',true,'C’est son rôle : sans SRY fonctionnel, la gonade ne devient pas un testicule.',['svt_sexe']],
+ ['Un seul gène suffit à expliquer toute la différenciation des gonades.',false,'De nombreux gènes interviennent ; SRY est celui qui oriente vers le testicule.',['svt_sexe']],
+ ['L’appareil reproducteur est entièrement fonctionnel dès la naissance.',false,'Il ne devient fonctionnel qu’à la puberté, dernière étape de sa mise en place.',['svt_pub']],
+ ['La puberté est contrôlée par des hormones sexuelles.',true,'Testostérone chez le garçon, œstrogènes chez la fille.',['svt_pub']],
+ ['Après la puberté, l’individu est apte à se reproduire.',true,'L’appareil sexuel est alors fonctionnel : production de gamètes.',['svt_pub']],
+ ['Les spermatozoïdes sont produits dès la naissance.',false,'Ils sont produits à partir de la puberté, puis en continu toute la vie.',['svt_testi','svt_pub']],
+ ['Les gamètes mâles sont produits en continu de la puberté jusqu’à la fin de la vie.',true,'Les tubes séminifères produisent des spermatozoïdes en continu, sans cycle.',['svt_testi']],
+ ['La testostérone est produite par les tubes séminifères.',false,'Elle est produite par les cellules interstitielles, situées entre les tubes séminifères.',['svt_testi']],
+ ['La testostérone stimule la production des spermatozoïdes.',true,'Elle agit sur les tubes séminifères.',['svt_testi']],
+ ['Le testicule fonctionne de façon cyclique.',false,'C’est l’ovaire qui fonctionne par cycles ; le testicule produit en continu.',['svt_testi','svt_ovaire']],
+ ['Les ovaires fonctionnent de façon cyclique jusqu’à la ménopause.',true,'Un cycle d’environ 28 jours se répète de la puberté à la ménopause.',['svt_ovaire']],
+ ['À chaque cycle, plusieurs follicules libèrent un ovule.',false,'Plusieurs follicules se développent, mais un seul arrive à maturité et libère un ovule.',['svt_ovaire']],
+ ['Après l’ovulation, le follicule se transforme en corps jaune.',true,'Le corps jaune produit alors de la progestérone.',['svt_ovaire']],
+ ['Le corps jaune se forme avant l’ovulation.',false,'Il se forme après l’ovulation, à partir du follicule qui a libéré l’ovule.',['svt_ovaire']],
+ ['À la ménopause, la production d’œstrogènes et de progestérone chute.',true,'Les ovaires cessent de fonctionner de façon cyclique.',['svt_ovaire']],
+ ['L’utérus produit les œstrogènes.',false,'Ce sont les ovaires qui produisent les œstrogènes ; l’utérus est un organe cible.',['svt_uterus']],
+ ['Les modifications cycliques de l’utérus sont contrôlées par les hormones ovariennes.',true,'Œstrogènes et progestérone contrôlent l’épaississement de la muqueuse utérine.',['svt_uterus']],
+ ['L’ablation de l’utérus empêche les ovaires de fonctionner.',false,'Les ovaires continuent de fonctionner de façon cyclique : l’utérus ne commande pas les ovaires.',['svt_uterus']],
+ ['Les ovaires agissent sur l’utérus par voie sanguine.',true,'Un ovaire greffé ailleurs dans le corps rétablit les cycles de l’utérus : le message passe par le sang (hormones).',['svt_uterus']],
+ ['Les hormones hypophysaires agissent seulement sur l’utérus.',false,'La FSH et la LH agissent sur les gonades (testicules, ovaires), pas sur l’utérus.',['svt_hormo']],
+ ['La GnRH est une neurohormone produite par l’hypothalamus.',true,'Elle est produite par des neurones de l’hypothalamus et libérée dans le sang.',['svt_hormo']],
+ ['La GnRH agit directement sur les gonades.',false,'La GnRH agit sur l’hypophyse, qui produit FSH et LH ; ce sont elles qui agissent sur les gonades.',['svt_hormo']],
+ ['Chez l’homme, la LH stimule les cellules interstitielles du testicule.',true,'FSH et LH stimulent les cellules interstitielles, qui produisent la testostérone.',['svt_hormo','svt_testi']],
+ ['Un pic de LH et de FSH déclenche l’ovulation.',true,'C’est ce pic qui provoque la libération de l’ovule.',['svt_hormo','svt_ovaire']],
+ ['La FSH stimule le développement des follicules ovariens.',true,'Chez la femme, la FSH agit sur les follicules.',['svt_hormo','svt_ovaire']],
+ ['Le complexe hypothalamo-hypophysaire fait partie de l’appareil reproducteur.',false,'Il est situé dans le cerveau et à sa base ; il contrôle l’appareil reproducteur sans en faire partie.',['svt_hormo']],
+ ['Une hormone agit sur toutes les cellules du corps.',false,'Elle n’agit que sur ses cellules cibles, qui possèdent les récepteurs correspondants.',['svt_hormo']]];
+function vfQ(ch){const pool=VF.filter(v=>v[3].includes(ch));const v=P(pool.length?pool:VF);return {q:`Vrai ou faux ?<br>${v[0]}`,choices:VFR,ans:v[1]?0:1,hint:'Si c’est faux, essaie de corriger la phrase dans ta tête.',sol:`${v[1]?'Vrai':'Faux'}. ${v[2]}`}}
+/* ---------- QCM de cours ---------- */
+const QB=[
+ ['Dans le testicule :','certaines cellules produisent de la testostérone',['on trouve des follicules','toutes les cellules sont des spermatozoïdes','les spermatozoïdes sont produits par cycles de 28 jours'],'Les cellules interstitielles, entre les tubes séminifères, produisent la testostérone.',['svt_testi']],
+ ['Chez une jeune fille, la puberté marque :','le début du fonctionnement cyclique des ovaires',['la chute des œstrogènes','l’arrêt de la sécrétion de FSH','la formation des premiers ovaires'],'À la puberté, les ovaires commencent à fonctionner de façon cyclique.',['svt_pub','svt_ovaire']],
+ ['La maturation des follicules ovariens est contrôlée directement par :','la FSH et la LH',['la progestérone seule','la testostérone','la GnRH'],'Ce sont les hormones de l’hypophyse qui agissent sur l’ovaire.',['svt_ovaire','svt_hormo']],
+ ['L’évolution de la muqueuse utérine est contrôlée directement par :','les œstrogènes et la progestérone',['la testostérone','la GnRH','la FSH et la LH'],'Les hormones ovariennes agissent sur l’utérus.',['svt_uterus']],
+ ['Le complexe hypothalamo-hypophysaire :','est situé dans le cerveau et à sa base',['fait partie de l’appareil reproducteur','produit les œstrogènes','produit les spermatozoïdes'],'Hypothalamus et hypophyse sont dans l’encéphale ; ils contrôlent les gonades à distance.',['svt_hormo']],
+ ['Un follicule mûr, juste avant l’ovulation :','contient un futur ovule',['contient un corps jaune','a déjà libéré son ovule','produit surtout de la progestérone'],'Le follicule entoure l’ovule jusqu’à l’ovulation ; il devient ensuite le corps jaune.',['svt_ovaire']],
+ ['Un individu de caryotype XY possède normalement :','des testicules',['des ovaires','un utérus','deux chromosomes X'],'Le gène SRY du chromosome Y oriente la gonade vers le testicule.',['svt_sexe']],
+ ['Le gène SRY est :','porté par le chromosome Y',['porté par le chromosome X','présent chez tous les individus','une hormone'],'SRY est un gène du chromosome Y.',['svt_sexe']],
+ ['À la puberté, chez le garçon, les caractères sexuels secondaires apparaissent sous l’effet :','de la testostérone',['des œstrogènes','de la progestérone','de l’AMH'],'La testostérone est l’hormone sexuelle mâle.',['svt_pub']],
+ ['À la puberté, chez la fille, le développement des seins est dû :','aux œstrogènes',['à la testostérone','à la GnRH','à l’AMH'],'Les œstrogènes sont les hormones sexuelles femelles.',['svt_pub']],
+ ['La production de spermatozoïdes :','est continue, de la puberté à la fin de la vie',['est cyclique','s’arrête vers 50 ans comme chez la femme','commence avant la naissance'],'Chez l’homme, pas de cycle ni de ménopause.',['svt_testi']],
+ ['À chaque cycle ovarien :','un seul follicule arrive à maturité',['tous les follicules libèrent un ovule','aucun follicule ne se développe','le corps jaune libère l’ovule'],'Plusieurs follicules démarrent, un seul va jusqu’à l’ovulation.',['svt_ovaire']],
+ ['Le rôle de la GnRH est de :','stimuler l’hypophyse',['stimuler directement les testicules','faire épaissir la muqueuse utérine','déclencher la puberté du cerveau'],'L’hypothalamus agit sur l’hypophyse par la GnRH.',['svt_hormo']],
+ ['Une neurohormone est :','une hormone produite par des neurones',['un neurone qui transporte une hormone','une hormone produite par l’ovaire','un récepteur de l’hypophyse'],'La GnRH est produite par des neurones de l’hypothalamus.',['svt_hormo']],
+ ['La ménopause correspond :','à l’arrêt du fonctionnement cyclique des ovaires',['à la première ovulation','à l’arrêt de la production de spermatozoïdes','à l’ablation de l’utérus'],'Les ovaires cessent leurs cycles : plus d’ovulation ni de règles.',['svt_ovaire']],
+ ['Le rôle de la progestérone est de :','préparer la muqueuse utérine à une éventuelle implantation',['déclencher l’ovulation','produire les spermatozoïdes','stimuler l’hypophyse'],'Produite par le corps jaune, elle prépare l’utérus à accueillir un embryon.',['svt_uterus','svt_ovaire']]];
+function qbQ(ch){const pool=QB.filter(v=>v[4].includes(ch));const v=P(pool.length?pool:QB);return {q:v[0],...qcm(v[1],v[2]),hint:'Repère le mot-clé de la question.',sol:v[3]}}
+/* ---------- enchaînements ---------- */
+const CHAINS=[
+ ['svt_sexe','la mise en place de l’appareil génital masculin',['fécondation : cellule-œuf XY','gonade indifférenciée','expression du gène SRY','formation des testicules','production de testostérone et d’AMH','appareil génital masculin','puberté : appareil fonctionnel']],
+ ['svt_sexe','la mise en place de l’appareil génital féminin',['fécondation : cellule-œuf XX','gonade indifférenciée','pas de gène SRY : formation des ovaires','pas d’AMH : les voies génitales femelles se forment','appareil génital féminin','puberté : début des cycles ovariens']],
+ ['svt_hormo','le contrôle du testicule',['neurones de l’hypothalamus','GnRH','hypophyse','FSH et LH','cellules interstitielles','testostérone','production de spermatozoïdes']],
+ ['svt_hormo','le contrôle de l’ovaire et de l’utérus',['hypothalamus','GnRH','hypophyse','FSH et LH','follicules de l’ovaire','œstrogènes (puis progestérone)','muqueuse utérine']],
+ ['svt_ovaire','un cycle ovarien',['plusieurs follicules se développent','un seul follicule arrive à maturité','pic de LH et de FSH','ovulation','formation du corps jaune','production de progestérone']],
+ ['svt_pub','la puberté',['hypothalamus : augmentation de la GnRH','hypophyse : FSH et LH','gonades : hormones sexuelles','caractères sexuels secondaires et gamètes','individu apte à se reproduire']]];
+function chainQ(ch){const pool=CHAINS.filter(c=>c[0]===ch);const [,title,L]=P(pool.length?pool:CHAINS);const i=R(0,L.length-2);
+ if(Math.random()<.5)return {q:`Dans ${title}, quelle étape vient juste après :<br><strong>${L[i]}</strong> ?`,...qcm(cap(L[i+1]),shuf(L.filter((_,k)=>k!==i+1&&k!==i)).map(cap)),hint:'Reconstitue la chaîne dans l’ordre, depuis le début.',sol:`L’enchaînement : ${L.map((s,k)=>k===i+1?`<strong>${s}</strong>`:s).join(' → ')}.`};
+ const j=R(0,L.length-3),k=Math.min(L.length-1,j+3),seg=L.slice(j,k+1),ok=seg.join(' → ');const sw=(a,b)=>{const t=seg.slice();[t[a],t[b]]=[t[b],t[a]];return t.join(' → ')};
+ return {q:`Quel est le bon ordre dans ${title} ?`,...qcm(ok,[sw(0,1),sw(1,2),sw(2,3),seg.slice().reverse().join(' → ')]),hint:'Pose-toi la question : qu’est-ce qui provoque quoi ?',sol:`${L.join(' → ')}.`}}
+/* ---------- schéma fonctionnel à compléter ---------- */
+function schemaQ(sexIn){const male=sexIn!=null?sexIn:Math.random()<.5;
+ const box=male?['Hypothalamus','Hypophyse','Testicules (cellules interstitielles)','Tubes séminifères']:['Hypothalamus','Hypophyse','Ovaires (follicules, corps jaune)','Utérus (muqueuse)'];
+ const lab=male?['GnRH','FSH et LH','testostérone']:['GnRH','FSH et LH','œstrogènes et progestérone'];
+ const bi=Math.random()<.5,idx=bi?R(0,3):R(0,2);const W=300,H=384,bx=30,bw=240,bh=48,gap=104;let s='';
+ for(let i=0;i<4;i++){const y=12+i*gap,hid=bi&&i===idx;s+=`<rect x="${bx}" y="${y}" width="${bw}" height="${bh}" rx="10" fill="${hid?'var(--hl)':'var(--card)'}" stroke="currentColor" stroke-width="2"/><text x="${bx+bw/2}" y="${y+bh/2+6}" text-anchor="middle" style="font:600 14px Lexend,sans-serif" fill="currentColor">${hid?'?':box[i].length>30?box[i].split(' (')[0]:box[i]}</text>`;
+  if(i<3){const y1=y+bh,y2=y+gap,hidL=!bi&&i===idx;s+=`<line x1="${W/2}" y1="${y1+2}" x2="${W/2}" y2="${y2-10}" stroke="var(--ok)" stroke-width="3"/><path d="M${W/2-7} ${y2-12}l7 10l7-10z" fill="var(--ok)"/><text x="${W/2+14}" y="${(y1+y2)/2+5}" style="font:600 14px Lexend,sans-serif" fill="${hidL?'var(--ko)':'var(--ok)'}">${hidL?'? (hormone)':lab[i]}</text>`}}
+ const svg=`<svg viewBox="0 0 ${W} ${H}" style="max-width:300px" role="img" aria-label="Schéma fonctionnel">${s}</svg>`;
+ const good=bi?box[idx]:lab[idx],pool=bi?['Hypothalamus','Hypophyse','Testicules (cellules interstitielles)','Ovaires (follicules, corps jaune)','Utérus (muqueuse)','Tubes séminifères']:['GnRH','FSH et LH','testostérone','œstrogènes et progestérone','AMH'];
+ return {q:`Schéma fonctionnel du contrôle ${male?'des testicules':'des ovaires et de l’utérus'} : que faut-il mettre à la place du « ? » ?`,fig:svg,...qcm(good,shuf(pool.filter(x=>x!==good))),hint:'De haut en bas : cerveau → glande → gonade → organe cible ; chaque flèche porte une hormone.',sol:`Hypothalamus —GnRH→ hypophyse —FSH et LH→ ${male?'testicules (cellules interstitielles) —testostérone→ tubes séminifères (spermatozoïdes) et caractères sexuels':'ovaires —œstrogènes et progestérone→ muqueuse utérine'}. Il fallait mettre : <strong>${good}</strong>.`}}
+/* ---------- simulateur d'expériences ---------- */
+/* flags : hyp, prl (hyperprolactinémie), blk (récepteurs GnRH bloqués), hph, gon, ut, iG (inj. GnRH), iFL, iT, iEP, recT */
+const SC=[
+ {g:'hph',s:'m',t:'on retire l’hypophyse (hypophysectomie)',f:{hph:0},p:'la présence de l’hypophyse',c:'L’hypophyse est indispensable au fonctionnement des testicules.'},
+ {g:'hyp',s:'m',t:'on détruit l’hypothalamus',f:{hyp:0},p:'la présence de l’hypothalamus',c:'L’hypothalamus est indispensable au fonctionnement des testicules, par l’intermédiaire de l’hypophyse.'},
+ {g:'gon',s:'m',t:'on retire les testicules (castration)',f:{gon:0},p:'la présence des testicules',c:'Les testicules produisent la testostérone et les spermatozoïdes.'},
+ {g:'gon',s:'m',t:'on retire les testicules, puis on injecte régulièrement de la testostérone',f:{gon:0,iT:1},p:'l’apport de testostérone',c:'La testostérone, transportée par le sang, suffit à maintenir les caractères sexuels ; mais sans testicules, pas de spermatozoïdes.'},
+ {g:'hph',s:'m',t:'on retire l’hypophyse, puis on injecte régulièrement de la FSH et de la LH',f:{hph:0,iFL:1},p:'l’apport de FSH et de LH',c:'L’hypophyse agit sur les testicules par voie sanguine, grâce à la FSH et à la LH.'},
+ {g:'hyp',s:'m',t:'on détruit l’hypothalamus, puis on injecte régulièrement de la GnRH',f:{hyp:0,iG:1},p:'l’apport de GnRH',c:'L’hypothalamus agit sur l’hypophyse par une neurohormone transportée par le sang : la GnRH.'},
+ {g:'hyp',s:'m',t:'on injecte une molécule qui bloque les récepteurs de la GnRH sur les cellules de l’hypophyse',f:{blk:1},p:'l’action de la GnRH sur l’hypophyse',c:'La GnRH doit se fixer sur ses récepteurs de l’hypophyse pour agir.'},
+ {g:'hyp',s:'m',t:'souffre d’hyperprolactinémie, une maladie qui bloque la sécrétion de GnRH',f:{prl:1},p:'la sécrétion de GnRH',c:'Sans GnRH, l’hypophyse ne stimule plus les gonades.'},
+ {g:'gon',s:'f',t:'on retire les ovaires (ovariectomie)',f:{gon:0},p:'la présence des ovaires',c:'Les ovaires sont indispensables au développement cyclique de la muqueuse utérine.'},
+ {g:'ut',s:'f',t:'on retire l’utérus',f:{ut:0},p:'la présence de l’utérus',c:'L’utérus ne commande pas les ovaires : ceux-ci continuent leurs cycles.'},
+ {g:'gon',s:'f',t:'on retire les ovaires, puis on greffe un ovaire sous la peau du dos',f:{gon:1,graft:1},p:'l’emplacement des ovaires',c:'Les ovaires agissent sur l’utérus par voie sanguine, grâce à des hormones.'},
+ {g:'gon',s:'f',t:'on retire les ovaires, puis on injecte régulièrement des œstrogènes et de la progestérone',f:{gon:0,iEP:1},p:'l’apport d’hormones ovariennes',c:'Ce sont les œstrogènes et la progestérone qui font se développer la muqueuse utérine.'},
+ {g:'ut',s:'f',t:'on greffe un fragment d’utérus sous la peau',f:{utg:1},p:'l’emplacement du tissu utérin',c:'Les hormones ovariennes, transportées par le sang, agissent sur tout tissu utérin, où qu’il soit.'},
+ {g:'hph',s:'f',t:'on retire l’hypophyse (hypophysectomie)',f:{hph:0},p:'la présence de l’hypophyse',c:'L’hypophyse est indispensable au fonctionnement cyclique des ovaires.'},
+ {g:'hph',s:'f',t:'on retire l’hypophyse, puis on injecte de la FSH et de la LH',f:{hph:0,iFL:1},p:'l’apport de FSH et de LH',c:'L’hypophyse agit sur les ovaires par l’intermédiaire de la FSH et de la LH.'},
+ {g:'hyp',s:'f',t:'souffre d’hyperprolactinémie, une maladie qui bloque la sécrétion de GnRH',f:{prl:1},p:'la sécrétion de GnRH',c:'Sans GnRH, plus de FSH ni de LH : plus d’ovulation ni de corps jaune.'},
+ {g:'hyp',s:'f',t:'on détruit l’hypothalamus, puis on injecte de la GnRH',f:{hyp:0,iG:1},p:'l’apport de GnRH',c:'L’hypothalamus agit sur l’hypophyse grâce à la GnRH.'}];
+function sim(sc){const f=Object.assign({hyp:1,prl:0,blk:0,hph:1,gon:1,ut:1,iG:0,iFL:0,iT:0,iEP:0,recT:1},sc.f),o={},why=[];
+ const gnrh=(f.hyp&&!f.prl)||f.iG;o.gnrh=gnrh;why.push(`GnRH : ${gnrh?(f.iG&&!f.hyp?'apportée par l’injection':'produite par l’hypothalamus'):(f.prl?'sécrétion bloquée par la maladie':'plus produite (hypothalamus détruit)')}`);
+ const act=gnrh&&!f.blk,fl=(f.hph&&act)||f.iFL;o.fl=fl;why.push(`FSH et LH : ${fl?(f.iFL&&!(f.hph&&act)?'apportées par l’injection':'produites par l’hypophyse'):(!f.hph?'plus produites (hypophyse retirée)':f.blk?'plus produites (la GnRH ne peut plus agir sur l’hypophyse)':'plus produites (l’hypophyse n’est plus stimulée par la GnRH)')}`);
+ if(sc.s==='m'){const t=(f.gon&&fl)||f.iT;o.testo=t;o.sperm=!!(f.gon&&fl);o.car=t;why.push(`Testostérone : ${t?(f.iT&&!(f.gon&&fl)?'apportée par l’injection':'produite par les cellules interstitielles'):(!f.gon?'plus produite (plus de testicules)':'plus produite (cellules interstitielles non stimulées)')}`);why.push(`Spermatozoïdes : ${o.sperm?'produits par les tubes séminifères':!f.gon?'aucun (plus de testicules)':'plus produits (plus de stimulation hormonale)'}`)}
+ else{const ov=!!(f.gon&&fl);o.foll=ov;o.ovul=ov;o.oe=ov||f.iEP;o.pg=ov||f.iEP;o.muq=(f.ut||f.utg)&&o.oe&&o.pg;o.ovcyc=ov;
+  why.push(`Ovaires : ${ov?'cycles normaux (follicules, ovulation, corps jaune)':!f.gon?'absents':'plus de cycles (pas de FSH ni de LH)'}`);why.push(`Œstrogènes et progestérone : ${o.oe?(ov?'produits par l’ovaire'+(f.graft?' greffé, et transportés par le sang':''):'apportés par l’injection'):'plus produits'}`);why.push(`Muqueuse utérine : ${!(f.ut||f.utg)?'absente (utérus retiré)':o.muq?'se développe':'s’atrophie, faute d’hormones ovariennes'}`)}
+ return {o,why}}
+const OUTM=[['testo','la production de testostérone'],['sperm','la production de spermatozoïdes'],['fl','la sécrétion de FSH et de LH'],['car','les caractères sexuels secondaires']];
+const OUTF=[['muq','la muqueuse utérine'],['ovcyc','le fonctionnement cyclique des ovaires'],['oe','la production d’œstrogènes et de progestérone'],['fl','la sécrétion de FSH et de LH'],['ovul','l’ovulation']];
+function simQ(){for(let k=0;k<30;k++){const sc=P(SC),{o,why}=sim(sc),outs=(sc.s==='m'?OUTM:OUTF).filter(([key])=>!(key==='muq'&&!sc.f.ut&&sc.f.ut!==undefined));const [key,lab]=P(outs);const v=!!o[key];
+  if(sc.s==='f'&&key==='muq'&&sc.f.ut===0)continue;if(key==='fl'&&sc.f.gon===0)continue;
+  const hum=/souffre/.test(sc.t),animal=hum?(sc.s==='m'?'un homme adulte':'une femme adulte'):sc.s==='m'?P(['un rat mâle adulte','une souris mâle adulte']):P(['une souris femelle adulte','une rate adulte']);
+  const yes=key==='muq'?'Elle se développe normalement':key==='car'?'Ils se maintiennent':key==='ovul'?'Elle a lieu':key==='ovcyc'?'Il est normal (cycles)':'Elle est normale';const no=key==='muq'?'Elle s’atrophie':key==='car'?'Ils régressent':key==='ovul'?'Elle n’a plus lieu':key==='ovcyc'?'Il s’arrête':'Elle s’arrête (ou presque)';
+  return {q:`${hum?cap(animal)+' '+sc.t:'Chez '+animal+', '+sc.t}. Que devient ${lab} ?`,...qcm(v?yes:no,[v?no:yes]),hint:'Suis la chaîne de commande : hypothalamus → GnRH → hypophyse → FSH, LH → gonade → hormone sexuelle → cible.',sol:`${v?yes:no}.<br>${why.map(w=>'• '+w).join('<br>')}`}}
+ return schemaQ()}
+function expQ(){const sc=P(SC.filter(x=>!/souffre/.test(x.t))),ty=R(0,1),org=sc.s==='m'?'des rats mâles':'des souris femelles';const {o}=sim(sc);
+ const res=sc.s==='m'?`testostérone ${o.testo?'normale':'effondrée'}, spermatozoïdes ${o.sperm?'produits':'absents'}`:`ovaires ${o.ovcyc?'cycliques':'sans cycle'}${sc.f.ut===0?'':', muqueuse utérine '+(o.muq?'qui se développe':'atrophiée')}`;
+ const q=`Expérience sur ${org} : ${sc.t}. Résultat : ${res}. (Les animaux témoins, ni opérés ni traités, ont un fonctionnement normal.)<br>`;
+ if(ty===0)return {q:q+'Quel paramètre cette expérience teste-t-elle ?',...qcm(cap(sc.p),shuf(SC.filter(x=>x.p!==sc.p&&x.s===sc.s&&!/souffre/.test(x.t))).map(x=>cap(x.p))),hint:'Le paramètre testé est la seule différence entre l’animal témoin et l’animal opéré.',sol:`La seule différence avec le témoin est ${sc.p} : c’est le paramètre testé. ${sc.c}`};
+ return {q:q+'Quelle conclusion peut-on en tirer ?',...qcm(sc.c,shuf(SC.filter(x=>x.c!==sc.c&&x.s===sc.s&&x.g!==sc.g)).map(x=>x.c)),hint:'Compare au témoin : si le résultat change, le paramètre testé a une influence.',sol:`On compare au témoin : ${res}. ${sc.c}`}}
+/* ---------- cas cliniques : différenciation ---------- */
+const CASES=[
+ {d:'Caryotype XY, mais séquence du gène SRY modifiée (mutation) ; pas de testicules, gonades indifférenciées ; phénotype féminin.',h:'Le gène SRY muté ne permet plus la différenciation de la gonade en testicule : sans testicule, ni testostérone ni AMH, d’où un phénotype féminin.',n:'dysgénésie gonadique'},
+ {d:'Caryotype XY, testicules normaux, testostérone et AMH à des taux normaux, mais présence d’un utérus ; les cellules n’ont pas de récepteurs à l’AMH.',h:'L’AMH est bien produite mais ne peut pas agir, faute de récepteurs : les voies génitales femelles (utérus) n’ont pas régressé.',n:'garçon avec utérus'},
+ {d:'Caryotype XX, mais un fragment du chromosome Y portant le gène SRY s’est fixé sur un chromosome X ; présence de testicules ; phénotype masculin.',h:'Le gène SRY, même porté par un X, suffit à orienter la gonade en testicule, qui produit testostérone et AMH.',n:'homme XX'},
+ {d:'Caryotype XY, testicules présents, testostérone à un taux normal, pas d’utérus, mais organes génitaux externes féminins ; les cellules cibles n’ont pas de récepteurs à la testostérone.',h:'La testostérone est produite mais ne peut pas agir sur ses cellules cibles : l’appareil génital mâle ne se forme pas, alors que l’AMH a bien empêché la formation de l’utérus.',n:'insensibilité à la testostérone'}];
+function caseQ(){const c=P(CASES);return {q:`Cas médical : ${c.d}<br>Quelle hypothèse explique le mieux ces observations ?`,...qcm(c.h,CASES.filter(x=>x!==c).map(x=>x.h)),hint:'Repère ce qui est normal (caryotype, hormones) et ce qui ne l’est pas : la cause est là où la chaîne se rompt.',sol:`${c.h}<br><span class="small">C’est le cas étudié sous le nom : ${c.n}.</span>`}}
+/* ---------- séquence d'ADN : comparer ---------- */
+function dnaQ(){const B='ACGT';let s='ATG';while(s.length<30)s+=B[R(0,3)];let pos,kind,old,nw,m;for(let tr=0;tr<50;tr++){pos=R(8,27);kind=Math.random()<.6?0:R(1,2);old=s[pos];nw=old;if(kind===1&&(s[pos-1]===old||s[pos+1]===old))continue;if(kind===2){nw=B[R(0,3)];if(s[pos-1]===nw||s[pos]===nw)continue}break}if(kind===1&&(s[pos-1]===old||s[pos+1]===old))kind=0;if(kind===2&&(s[pos-1]===nw||s[pos]===nw))kind=0;nw=old;
+ if(kind===0){do{nw=B[R(0,3)]}while(nw===old);m=s.slice(0,pos)+nw+s.slice(pos+1)}else if(kind===1){m=s.slice(0,pos)+s.slice(pos+1)}else{do{nw=B[R(0,3)]}while(s[pos-1]===nw||s[pos]===nw);m=s.slice(0,pos)+nw+s.slice(pos)}
+ const col=t=>t.split('').map(c=>`<span style="color:${{A:'#d9480f',T:'#2b8a3e',G:'#1864ab',C:'#212529'}[c]}">${c}</span>`).join('');
+ const fig=`<div class="scroll" style="font:600 17px ui-monospace,Menlo,monospace;letter-spacing:1px;background:var(--soft);border-radius:10px;padding:10px 12px;line-height:1.9">Témoin : ${col(s)}<br>Malade : ${col(m)}</div>`;
+ const good=kind===0?`Substitution : le nucléotide n° ${pos+1} (${old}) est remplacé par ${nw}`:kind===1?`Délétion : le nucléotide n° ${pos+1} (${old}) a disparu`:`Addition : un nucléotide ${nw} est ajouté après le n° ${pos}`;
+ const alts=[`Substitution : le nucléotide n° ${pos+1} (${old}) est remplacé par ${old==='A'?'G':'A'}`,`Délétion : le nucléotide n° ${pos+1} (${old}) a disparu`,`Addition : un nucléotide ${nw} est ajouté après le n° ${pos}`,`Substitution : le nucléotide n° ${pos} est modifié`,'Les deux séquences sont identiques'];
+ return {q:'Portion du gène SRY chez un individu témoin et chez un individu malade (XY, phénotype féminin). Quelle différence observe-t-on ?',fig,...qcm(good,alts),hint:'Compare les séquences lettre par lettre, en comptant les positions à partir de la gauche.',sol:`${good}. Cette mutation peut rendre la protéine SRY non fonctionnelle : la gonade ne devient pas un testicule, d’où un phénotype féminin malgré le caryotype XY.`}}
+/* ---------- graphiques ---------- */
+const plot=(series,o)=>{const W=360,H=230,l=46,r=12,t=14,b=40,xs=v=>l+(v-o.x0)/(o.x1-o.x0)*(W-l-r),ys=v=>H-b-(v/o.ymax)*(H-t-b);let g='';
+ for(let k=0;k<=4;k++){const v=o.ymax*k/4,y=ys(v);g+=`<line x1="${l}" y1="${y}" x2="${W-r}" y2="${y}" stroke="var(--line)" stroke-width="1"/><text x="${l-6}" y="${y+4}" text-anchor="end" style="font:11px Lexend,sans-serif" fill="currentColor">${Math.round(v)}</text>`}
+ for(const tk of o.ticks)g+=`<text x="${xs(tk)}" y="${H-b+16}" text-anchor="middle" style="font:11px Lexend,sans-serif" fill="currentColor">${tk}</text>`;
+ if(o.vline!=null)g+=`<line x1="${xs(o.vline)}" y1="${t}" x2="${xs(o.vline)}" y2="${H-b}" stroke="#3aa0d8" stroke-dasharray="4 4"/>`;
+ series.forEach(sr=>{g+=`<polyline fill="none" stroke="${sr.c}" stroke-width="3" points="${sr.p.map(([x,y])=>xs(x).toFixed(1)+','+ys(y).toFixed(1)).join(' ')}"/>`;if(sr.dots)sr.p.forEach(([x,y])=>g+=`<circle cx="${xs(x)}" cy="${ys(y)}" r="3.5" fill="${sr.c}"/>`)});
+ g+=`<text x="${(W+l)/2}" y="${H-6}" text-anchor="middle" style="font:600 12px Lexend,sans-serif" fill="currentColor">${o.xl}</text>`;
+ const leg=series.map((sr,i)=>`<span style="color:${sr.c};font-weight:700;margin-right:14px">— ${sr.n}</span>`).join('');
+ return `<div style="display:block;width:100%;max-width:440px;margin:0 auto"><div class="small" style="margin-bottom:4px">${o.yl}</div><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="Graphique">${g}</svg><div class="small" style="margin-top:4px">${leg}</div></div>`};
+function cycleQ(){const L=R(26,32),ov=L-14,d=Array.from({length:L},(_,i)=>i+1);
+ const oe=d.map(x=>[x,x<=ov?30+170*Math.exp(-((x-ov+1)**2)/8):30+70*Math.exp(-((x-ov-7)**2)/14)]),pg=d.map(x=>[x,x<=ov?8:8+150*Math.exp(-((x-ov-7)**2)/14)]),lh=d.map(x=>[x,15+175*Math.exp(-((x-ov+.5)**2)/1.2)]);
+ const fig=plot([{n:'Œstrogènes',c:'#2f9e44',p:oe},{n:'Progestérone',c:'#e03131',p:pg},{n:'LH',c:'#1c7ed6',p:lh}],{x0:1,x1:L,ymax:200,ticks:[1,7,14,21,L].filter((v,i,a)=>a.indexOf(v)===i),xl:'Jours du cycle',yl:'Concentrations sanguines (unités arbitraires)'});
+ const t=R(0,3);
+ if(t===0)return {q:`Cycle de ${L} jours. Vers quel jour a lieu le pic de LH ?`,fig,a:ov,tol:1,ph:'Numéro du jour',hint:'Cherche le maximum de la courbe bleue.',sol:`Le pic de LH a lieu vers le jour ${ov} : il déclenche l’ovulation (environ 14 jours avant la fin du cycle).`};
+ if(t===1)return {q:`D’après le graphique, quelle hormone est surtout produite dans la seconde moitié du cycle (après l’ovulation) ?`,fig,...qcm('La progestérone',['La LH','La testostérone','La GnRH']),hint:'Regarde quelle courbe monte après le pic de LH.',sol:'La progestérone augmente après l’ovulation : elle est produite par le corps jaune.'};
+ if(t===2)return {q:`Quel événement est déclenché par le pic de LH visible au jour ${ov} ?`,fig,...qcm('L’ovulation',['La formation des follicules','La puberté','Les règles']),hint:'Rappelle-toi le cours : un pic de LH et de FSH déclenche…',sol:`Le pic de LH (et de FSH) déclenche l’ovulation : le follicule mûr libère l’ovule, puis devient le corps jaune.`};
+ return {q:'Juste avant le pic de LH, quelle hormone atteint un maximum ?',fig,...qcm('Les œstrogènes',['La progestérone','La testostérone','L’AMH']),hint:'Regarde la courbe verte.',sol:'Les œstrogènes, produits par le follicule en croissance, atteignent un maximum juste avant le pic de LH.'}}
+function menoQ(){const pre=[R(105,130),R(100,125),R(110,135)],post=[R(35,45),R(30,40),R(25,35),R(22,32)],ppre=[R(70,85),R(65,80),R(70,85)],ppost=[R(45,52),R(40,47),R(36,44),R(33,42)];
+ const xs=[-6,-4,-2,0,2,4,6,8];const oe=xs.map((x,i)=>[x,i<3?pre[i]:i===3?R(70,85):post[i-4]]),pg=xs.map((x,i)=>[x,i<3?ppre[i]:i===3?R(55,62):ppost[i-4]]);
+ const fig=plot([{n:'Œstradiol',c:'#2f9e44',p:oe,dots:1},{n:'Progestérone',c:'#e03131',p:pg,dots:1}],{x0:-7,x1:9,ymax:200,ticks:xs,vline:0,xl:'Temps (années) — 0 = ménopause',yl:'Concentration sanguine moyenne (pg/mL)'});
+ const t=R(0,2);
+ if(t===0)return {q:'Comment évolue la concentration d’œstradiol (un œstrogène) au moment de la ménopause ?',fig,...qcm('Elle chute fortement',['Elle augmente','Elle reste stable','Elle devient cyclique']),hint:'Compare les valeurs avant et après l’année 0.',sol:`Elle passe d’environ ${pre[2]} pg/mL deux ans avant à environ ${post[0]} pg/mL deux ans après : elle chute.`};
+ if(t===1)return {q:'Quelle est la conséquence de cette chute des hormones ovariennes après la ménopause ?',fig,...qcm('La muqueuse utérine ne se développe plus de façon cyclique : plus de règles',['Les ovaires produisent plus de follicules','L’hypothalamus cesse de fonctionner','Les spermatozoïdes ne sont plus produits']),hint:'Quel organe est la cible des œstrogènes et de la progestérone ?',sol:'Les œstrogènes et la progestérone contrôlent la muqueuse utérine : sans eux, plus de cycles utérins (arrêt des règles) et plus de grossesse possible.'};
+ return {q:'Que traduit cette évolution hormonale ?',fig,...qcm('L’arrêt du fonctionnement cyclique des ovaires',['Le début de la puberté','Une ovulation chaque mois','Une augmentation du nombre de corps jaunes']),hint:'Qui produit l’œstradiol et la progestérone ?',sol:'Les ovaires (follicules, corps jaune) cessent leurs cycles : c’est la ménopause.'}}
+function dataQ(){const S=['Printemps','Été','Automne','Hiver'],base=R(62,72),v=S.map(()=>Math.round((base+R(-5,5)+Math.random())*100)/100),mx=v.indexOf(Math.max(...v)),t=R(0,1);
+ const tab=`<div class="scroll"><table class="vt"><tr><th>Paramètre</th>${S.map(s=>`<th>${s}</th>`).join('')}</tr><tr><td>Concentration en spermatozoïdes (millions/mL)</td>${v.map(x=>`<td>${String(x).replace('.',',')}</td>`).join('')}</tr></table></div>`;
+ if(t===0)return {q:'Des chercheurs comparent la qualité du sperme selon les saisons. À quelle saison la concentration en spermatozoïdes est-elle la plus élevée ?',fig:tab,...qcm(S[mx],S.filter((_,i)=>i!==mx)),hint:'Repère la plus grande valeur du tableau.',sol:`C’est en ${S[mx].toLowerCase()} (${String(v[mx]).replace('.',',')} millions/mL).`};
+ const ecart=Math.round((Math.max(...v)-Math.min(...v))/Math.min(...v)*100);
+ return {q:`Les écarts entre saisons sont d’environ ${ecart} %. Que peut-on dire de ces résultats ?`,fig:tab,...qcm('Les écarts sont faibles : ils ne suffisent pas, seuls, à expliquer des différences de naissances',['La production de spermatozoïdes s’arrête en été','Le testicule fonctionne de façon cyclique, comme l’ovaire','La qualité du sperme explique à elle seule toutes les variations de naissances']),hint:'La production de spermatozoïdes est continue : de petites variations ne sont pas un cycle.',sol:'La production est continue toute l’année ; les variations sont faibles. Il faudrait d’autres données (nombre de rapports, autres paramètres, tests statistiques) avant de conclure.'}}
+/* ---------- chapitres ---------- */
+const MIX=(arr)=>{const tot=arr.reduce((s,a)=>s+a[0],0);let r=Math.random()*tot;for(const [w,f] of arr){if((r-=w)<0)return f()}return arr[0][1]()};
+G.svt_sexe=L=>L===1?MIX([[3,()=>vocQ('svt_sexe')],[2,()=>qbQ('svt_sexe')],[1,()=>vfQ('svt_sexe')]]):L===2?MIX([[3,()=>vfQ('svt_sexe')],[3,()=>chainQ('svt_sexe')],[1,()=>qbQ('svt_sexe')]]):MIX([[3,caseQ],[3,dnaQ],[1,()=>chainQ('svt_sexe')]]);
+G.svt_pub=L=>L===1?MIX([[3,()=>vocQ('svt_pub')],[2,()=>qbQ('svt_pub')]]):L===2?MIX([[3,()=>vfQ('svt_pub')],[2,()=>chainQ('svt_pub')],[1,()=>qbQ('svt_pub')]]):MIX([[2,()=>chainQ('svt_pub')],[2,()=>chainQ('svt_sexe')],[2,caseQ],[1,simQ]]);
+G.svt_testi=L=>L===1?MIX([[3,()=>vocQ('svt_testi')],[2,()=>qbQ('svt_testi')],[1,prodQ]]):L===2?MIX([[3,()=>vfQ('svt_testi')],[2,()=>schemaQ(true)],[1,prodQ]]):MIX([[3,()=>{for(let k=0;k<20;k++){const e=simQ();if(/rat mâle|souris mâle|homme adulte/.test(e.q))return e}return simQ()}],[2,dataQ]]);
+G.svt_ovaire=L=>L===1?MIX([[3,()=>vocQ('svt_ovaire')],[2,()=>qbQ('svt_ovaire')]]):L===2?MIX([[3,()=>vfQ('svt_ovaire')],[2,()=>chainQ('svt_ovaire')],[2,cycleQ]]):MIX([[3,cycleQ],[3,menoQ]]);
+G.svt_uterus=L=>L===1?MIX([[3,()=>vocQ('svt_uterus')],[2,()=>qbQ('svt_uterus')],[1,prodQ]]):L===2?MIX([[3,()=>vfQ('svt_uterus')],[2,()=>schemaQ(false)]]):MIX([[3,()=>{for(let k=0;k<30;k++){const e=simQ();if(/femelle|rate adulte|femme adulte/.test(e.q))return e}return simQ()}],[2,expQ],[1,menoQ]]);
+G.svt_hormo=L=>L===1?MIX([[3,()=>vocQ('svt_hormo')],[3,prodQ],[1,()=>qbQ('svt_hormo')]]):L===2?MIX([[3,()=>vfQ('svt_hormo')],[2,()=>chainQ('svt_hormo')],[3,()=>schemaQ()]]):MIX([[4,simQ],[1,()=>schemaQ()]]);
+G.svt_exp=L=>L===1?MIX([[2,()=>expQ()],[2,dataQ],[1,cycleQ]]):L===2?MIX([[3,expQ],[2,cycleQ],[2,menoQ],[1,dnaQ]]):MIX([[3,simQ],[2,expQ],[2,caseQ],[1,dnaQ],[1,dataQ]]);
+const SV=[['svt_sexe',9,'Sexe génétique et différenciation'],['svt_pub',9,'La puberté'],['svt_testi',10,'Le testicule'],['svt_ovaire',10,'Le cycle ovarien et la ménopause'],['svt_uterus',10,'Ovaires et utérus'],['svt_hormo',11,'Le contrôle hypothalamo-hypophysaire'],['svt_exp',11,'Raisonner sur des expériences et des documents']];
+SV.forEach(([id,th,n])=>M.CH.push({id,th,n,sub:'svt'}));
+M.TH.push('De la fécondation à la puberté','Le fonctionnement des appareils reproducteurs','Le contrôle hormonal');M.THS.push('svt','svt','svt');
+})();
+</script>
+<script>(()=>{
+const svt1=`
+<div class="tip"><b>Le fil du chapitre.</b> Comment un embryon devient-il fille ou garçon, comment l’appareil reproducteur devient-il fonctionnel à la puberté, et qui commande son fonctionnement ? Trois idées : <strong>les chromosomes et les gènes</strong> orientent le développement, <strong>les hormones sexuelles</strong> le terminent, et <strong>le cerveau</strong> (hypothalamus, hypophyse) pilote les gonades.</div>
+
+<h2 id="v-1">1. De la fécondation à la puberté</h2>
+<h3>1.1 Le sexe génétique</h3>
+<div class="box def"><b>Dès la fécondation</b>, le sexe de l’embryon est fixé par ses <strong>chromosomes sexuels</strong> : <strong>XX</strong> pour une fille, <strong>XY</strong> pour un garçon. C’est le spermatozoïde qui apporte un X ou un Y ; l’ovule apporte toujours un X.</div>
+<h3>1.2 La différenciation des gonades</h3>
+<div class="box prop">Au début du développement, l’embryon possède une <strong>gonade indifférenciée</strong>, identique dans les deux sexes. Sous l’action de <strong>nombreux gènes</strong>, elle devient ensuite <strong>testicule</strong> ou <strong>ovaire</strong>.<br>
+• Le <strong>gène SRY</strong>, porté par le <strong>chromosome Y</strong>, déclenche la différenciation de la gonade en <strong>testicule</strong>.<br>
+• Sans gène SRY (embryon XX), la gonade devient un <strong>ovaire</strong>.</div>
+<div class="box meth"><b>Ce que montrent les exercices.</b> Le testicule de l’embryon produit deux hormones :<br>
+• la <strong>testostérone</strong>, qui permet la formation des voies génitales masculines ;<br>
+• l’<strong>AMH</strong> (hormone anti-müllérienne), qui empêche la formation des voies génitales féminines (utérus, trompes).<br>
+<span class="small">Cas étudiés : un individu XY dont le gène SRY est muté n’a pas de testicule, donc ni testostérone ni AMH : il a un phénotype féminin (dysgénésie gonadique). Un garçon XY dont les cellules n’ont pas de récepteur à l’AMH garde un utérus : l’AMH est produite mais ne peut pas agir.</span></div>
+<h3>1.3 La puberté</h3>
+<div class="box def">La <strong>puberté</strong> est la <strong>dernière étape</strong> de la mise en place d’un appareil sexuel <strong>fonctionnel</strong>. Elle est contrôlée par les <strong>hormones sexuelles</strong> : la <strong>testostérone</strong> chez le garçon, les <strong>œstrogènes</strong> chez la fille. Elles font apparaître les <strong>caractères sexuels secondaires</strong> (pilosité, voix, seins, musculature…). Après la puberté, l’individu est <strong>apte à se reproduire</strong>.</div>
+
+<h2 id="v-2">2. Le fonctionnement des appareils reproducteurs à partir de la puberté</h2>
+<h3>2.1 Chez l’homme : une production continue</h3>
+<div class="box prop">Les <strong>tubes séminifères</strong> des testicules produisent un très grand nombre de <strong>spermatozoïdes</strong>, <strong>en continu</strong> et durant toute la vie.<br>
+Cette production est stimulée par la <strong>testostérone</strong>, produite par les <strong>cellules interstitielles</strong>, situées entre les tubes séminifères.</div>
+<h3>2.2 Chez la femme : un fonctionnement cyclique</h3>
+<div class="box prop">Les <strong>ovaires</strong> fonctionnent <strong>par cycles</strong> (environ 28 jours) de la puberté jusqu’à la <strong>ménopause</strong>.<br>
+• À chaque cycle, <strong>plusieurs follicules</strong>, contenant chacun un futur ovule, poursuivent leur développement.<br>
+• Un <strong>seul</strong> arrive à maturité : il libère un ovule lors de l’<strong>ovulation</strong>.<br>
+• Il se transforme ensuite en <strong>corps jaune</strong>.</div>
+<div class="box prop">Les <strong>œstrogènes</strong> (produits par les follicules) et la <strong>progestérone</strong> (produite par le corps jaune) contrôlent les <strong>modifications cycliques de l’utérus</strong> : la <strong>muqueuse utérine</strong> s’épaissit pour préparer la réussite de l’<strong>implantation</strong> d’un éventuel embryon.</div>
+<div class="tip"><b>La ménopause.</b> C’est l’arrêt du fonctionnement cyclique des ovaires. Les concentrations d’œstrogènes et de progestérone chutent : la muqueuse utérine ne se développe plus, les règles et l’ovulation s’arrêtent.</div>
+
+<h2 id="v-3">3. Le contrôle du fonctionnement des appareils reproducteurs</h2>
+<div class="box prop">Le fonctionnement des testicules et des ovaires est contrôlé par le <strong>complexe hypothalamo-hypophysaire</strong>, situé à la base du cerveau.<br>
+• Des neurones de l’<strong>hypothalamus</strong> produisent une <strong>neurohormone</strong>, la <strong>GnRH</strong>.<br>
+• La GnRH stimule ses cellules cibles dans l’<strong>hypophyse</strong>, qui produisent deux hormones : la <strong>FSH</strong> et la <strong>LH</strong>.</div>
+<div class="box prop"><b>Chez l’homme</b> : la FSH et la LH stimulent les <strong>cellules interstitielles</strong> du testicule ; celles-ci produisent la testostérone, qui stimule à son tour la production de spermatozoïdes.<br>
+<b>Chez la femme</b> : la <strong>FSH</strong> stimule le développement des <strong>follicules</strong> ovariens ; un <strong>pic de LH et de FSH déclenche l’ovulation</strong>.</div>
+<div class="box meth"><b>Le schéma fonctionnel à savoir faire.</b><br>
+Hypothalamus —<strong>GnRH</strong>→ hypophyse —<strong>FSH, LH</strong>→ testicules —<strong>testostérone</strong>→ tubes séminifères (spermatozoïdes) et caractères sexuels<br>
+Hypothalamus —<strong>GnRH</strong>→ hypophyse —<strong>FSH, LH</strong>→ ovaires —<strong>œstrogènes, progestérone</strong>→ utérus (muqueuse)<br>
+<span class="small">Pour expliquer une maladie ou une expérience, on repère où la chaîne est coupée : tout ce qui est en dessous ne fonctionne plus. Exemple : l’hyperprolactinémie bloque la sécrétion de GnRH, donc plus de FSH ni de LH, donc plus d’ovulation ni de corps jaune.</span></div>
+
+<h2 id="v-4">4. Méthodes</h2>
+<div class="box meth"><b>Interpréter des résultats d’expériences.</b><br>
+1. <strong>Identifier le paramètre testé</strong> : c’est la seule différence entre l’animal témoin et l’animal de l’expérience.<br>
+2. <strong>Comparer les résultats</strong> deux à deux.<br>
+3. <strong>Conclure</strong> : si les résultats sont identiques, le paramètre n’a pas d’influence ; s’ils sont différents, il a une influence, qu’il faut préciser.<br>
+<span class="small">Exemples : ovariectomie → muqueuse utérine atrophiée : les ovaires sont nécessaires à l’utérus. Ablation de l’utérus → ovaires toujours cycliques : l’utérus ne commande pas les ovaires. Ovaire greffé sous la peau → cycles utérins normaux : l’ovaire agit par le sang, grâce à des hormones.</span></div>
+<div class="box meth"><b>Exploiter un graphique ou un tableau.</b> Décrire (« la concentration passe de … à … »), puis expliquer avec le cours. Quand les écarts sont faibles, rester prudent : ils ne suffisent pas toujours pour conclure.</div>
+<div class="box meth"><b>Comparer deux séquences d’ADN.</b> On compare lettre par lettre : une lettre remplacée (<strong>substitution</strong>), disparue (<strong>délétion</strong>) ou ajoutée (<strong>addition</strong>) est une <strong>mutation</strong>, qui peut rendre la protéine non fonctionnelle.</div>`;
+window.COURS.push({id:'svt-ch11',sub:'svt',t:'Chapitre 11',n:'Corps d’homme, corps de femme : de la fécondation à la puberté',chaps:['svt_sexe','svt_pub','svt_testi','svt_ovaire','svt_uterus','svt_hormo','svt_exp'],html:svt1});
+})();
+</script>
 <script>{
 const {G,CH,TH,THS,check,checkT,fm,AU}=window.MG;
 const AUT=60,BOLT='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="currentColor"/></svg>';let qtimer=null;
 const CO=window.COURS||[];
 let SUB='maths';try{SUB=localStorage.getItem('maths2de-sub')||'maths'}catch(e){}
-const SUBS=[['maths','Maths','π',1],['es','Espagnol','ñ',1],['en','Anglais','Aa',0],['pc','Physique-Chimie','H₂O',0],['svt','SVT','ADN',0],['hg','Histoire-Géo','HG',0],['ses','SES','SES',0]];
+const SUBS=[['maths','Maths','π',1],['es','Espagnol','ñ',1],['en','Anglais','Aa',0],['pc','Physique-Chimie','H₂O',0],['svt','SVT','ADN',1],['hg','Histoire-Géo','HG',0],['ses','SES','SES',0]];
 const inSub=c=>(c.sub||'maths')===SUB,MCH=CH.filter(c=>(c.sub||'maths')==='maths');
 const say=t=>{try{const s=window.speechSynthesis;if(!s)return;const x=new SpeechSynthesisUtterance(t);x.lang='es-ES';const v=s.getVoices().find(v=>/^es/i.test(v.lang));if(v)x.voice=v;x.rate=.9;s.cancel();s.speak(x)}catch(e){}};
 const spk='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
@@ -1786,7 +2059,7 @@ const save=()=>{try{localStorage.setItem(USERKEY||KEY,JSON.stringify(S))}catch(e
 const cs=id=>S.ch[id]||(S.ch[id]={t:0,ok:0,lv:[0,0,0,0]});
 const stars=id=>{const c=S.ch[id];if(!c)return 0;let s=0;for(let l=1;l<=3;l++)if(c.lv[l]>=5)s++;return s};
 const lvl=xp=>Math.floor(Math.sqrt(xp/40))+1,lvXp=l=>40*(l-1)**2;
-const TIT={maths:['Apprenti','Calculateur','Algébriste','Géomètre','Analyste','Stratège','Virtuose','Grand Maître'],es:['Principiante','Aprendiz','Viajero','Explorador','Conversador','Hablante','Experto','Maestro']};
+const TIT={maths:['Apprenti','Calculateur','Algébriste','Géomètre','Analyste','Stratège','Virtuose','Grand Maître'],es:['Principiante','Aprendiz','Viajero','Explorador','Conversador','Hablante','Experto','Maestro'],svt:['Curieux','Observateur','Naturaliste','Expérimentateur','Biologiste','Chercheur','Expert','Prix Nobel']};
 const title=l=>{const T=TIT[SUB]||TIT.maths;return T[Math.min(T.length-1,Math.floor((l-1)/3))]};
 const todayOk=()=>SP().day===today()?SP().todayOk:0;
 const dayStreak=()=>SP().day===today()||SP().day===yest()?SP().dayN:0;
@@ -1812,13 +2085,15 @@ const BADGES=[
  ['espas','Maître du passé','3 étoiles en imparfait, passé simple et « Imparfait ou passé simple ? »',()=>['es_imp','es_ps','es_ipps'].every(id=>stars(id)===3),['es']],
  ['esvoc','Diccionario','100 bonnes réponses en vocabulaire',()=>['es_vocr','es_voc1','es_voc2'].reduce((s,id)=>s+(S.ch[id]?S.ch[id].ok:0),0)>=100,['es']],
  ['esfbi','Agente FBI','Une étoile dans tous les points de grammaire',()=>CH.filter(c=>c.th===7).every(c=>stars(c.id)>=1),['es']],
+ ['svtexp','Expérimentateur','Une étoile dans « Raisonner sur des expériences et des documents »',()=>stars('svt_exp')>=1,['svt']],
+ ['svthor','Maître des hormones','3 étoiles dans « Le contrôle hypothalamo-hypophysaire »',()=>stars('svt_hormo')===3,['svt']],
  ['tour','Tour du programme','Une étoile dans chaque chapitre',(P,s)=>CHS(s).every(c=>stars(c.id)>=1)],
  ['maitre','Maître','3 étoiles dans 5 chapitres',(P,s)=>CHS(s).filter(c=>stars(c.id)===3).length>=5],
  ['legende','Légende','3 étoiles dans tous les chapitres',(P,s)=>CHS(s).every(c=>stars(c.id)===3)]];
 const myB=s=>BADGES.filter(b=>!b[4]||b[4].includes(s));
 const errS=()=>(S.err||[]).filter(x=>{const c=CH.find(c=>c.id===x.id);return c&&(c.sub||'maths')===SUB});
 const DAY=864e5,INT=[1,3,7];
-const BC=['#6c4ab6','#d63b3b','#1f8a70','#1f56c9','#e07b00','#3a3f58','#c2410c','#9f1239','#0f766e'],BSYM=['ℕ','x','f','→','%','</>','ñ','¿?','Aa'],BN=['le Golem des Nombres','l’Hydre des Équations','le Spectre des Fonctions','le Titan des Vecteurs','l’Oracle du Hasard','le Bug Suprême','el Dragón del Pasado','la Esfinge Gramatical','el Monstruo de las Palabras'];
+const BC=['#6c4ab6','#d63b3b','#1f8a70','#1f56c9','#e07b00','#3a3f58','#c2410c','#9f1239','#0f766e','#7c3aed','#be185d','#0369a1'],BSYM=['ℕ','x','f','→','%','</>','ñ','¿?','Aa','XY','♀♂','⇄'],BN=['le Golem des Nombres','l’Hydre des Équations','le Spectre des Fonctions','le Titan des Vecteurs','l’Oracle du Hasard','le Bug Suprême','el Dragón del Pasado','la Esfinge Gramatical','el Monstruo de las Palabras','la Chimère des Chromosomes','le Gardien des Gonades','le Pharaon des Hormones'];
 const bossSVG=(th,ko)=>`<svg viewBox="0 0 120 112" class="bsvg" aria-hidden="true"><ellipse cx="60" cy="104" rx="44" ry="6" fill="rgba(0,0,0,.18)"/><path d="M20 100 Q8 62 26 36 L16 8 L40 26 Q60 16 80 26 L104 8 L94 36 Q112 62 100 100 Z" fill="${BC[th]}" stroke="#1d2b6b" stroke-width="3" stroke-linejoin="round"/>${ko?`<path d="M36 46l14 12m0-12l-14 12M70 46l14 12m0-12l-14 12" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/>`:`<circle cx="44" cy="54" r="10" fill="#fff"/><circle cx="76" cy="54" r="10" fill="#fff"/><circle cx="47" cy="57" r="4.5" fill="#1d2b6b"/><circle cx="73" cy="57" r="4.5" fill="#1d2b6b"/><path d="M30 38l22 9M90 38l-22 9" stroke="#1d2b6b" stroke-width="4.5" stroke-linecap="round"/>`}<path d="M40 76l6.7 6 6.7-6 6.6 6 6.7-6 6.6 6 6.7-6" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><text x="60" y="97" text-anchor="middle" font-family="Baloo 2,system-ui,sans-serif" font-weight="800" font-size="14" fill="#ffe14d">${BSYM[th]}</text></svg>`;
 const crown=`<svg viewBox="0 0 24 18" class="crown" aria-hidden="true"><path d="M2 16h20l1-11-6 5-5-8-5 8-6-5z" fill="#f4c400" stroke="#b08d00" stroke-width="1.3" stroke-linejoin="round"/></svg>`;
 const heart=on=>`<svg viewBox="0 0 24 22" class="heart${on?'':' lost'}" aria-hidden="true"><path d="M12 21C5 15.5 1 11.8 1 7.2 1 3.8 3.7 1 7 1c2 0 3.8 1 5 2.6C13.2 2 15 1 17 1c3.3 0 6 2.8 6 6.2 0 4.6-4 8.3-11 13.8z"/></svg>`;
@@ -1826,7 +2101,7 @@ const hashQ=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;re
 const packFig=f=>f?f.replace(/<g class="gl">[\s\S]*?<\/g>/,'<g class="gl"></g>'):f;
 const unpackFig=f=>{if(!f||f.indexOf('<g class="gl"></g>')<0)return f;const m=f.match(/viewBox="-4 -4 ([\d.]+) ([\d.]+)"/);if(!m)return f;const S2=26,W=Math.round((+m[1]-8)/S2),H=Math.round((+m[2]-8)/S2);let g='';for(let i=0;i<=W;i++)g+=`<line x1="${i*S2}" y1="0" x2="${i*S2}" y2="${H*S2}"/>`;for(let j=0;j<=H;j++)g+=`<line x1="0" y1="${j*S2}" x2="${W*S2}" y2="${j*S2}"/>`;return f.replace('<g class="gl"></g>',`<g class="gl">${g}</g>`)};
 function addErr(e){if(!S.err)S.err=[];const k=hashQ(e.q+(e.fig||''));if(S.err.some(x=>x.k===k))return;
- const keep={};['q','choices','ans','a','t','tol','irr','absOk','ansH','unit','ph','hint','sol','sayA','sayQ'].forEach(f=>{if(e[f]!==undefined)keep[f]=e[f]});if(e.fig)keep.fig=packFig(e.fig);
+ const keep={};['q','choices','ans','a','t','tol','irr','absOk','ansH','unit','ph','hint','sol','sayA','sayQ','accs','lang'].forEach(f=>{if(e[f]!==undefined)keep[f]=e[f]});if(e.fig)keep.fig=packFig(e.fig);
  S.err.push({k,id:e.id,L:e.L,ex:keep,box:0,due:Date.now()+DAY});while(S.err.length>30||JSON.stringify(S.err).length>90000)S.err.shift()}
 const medal=(i,on)=>{const hues=['#f4c400','#e5383b','#1f56c9'];const c=hues[i%3];return `<svg viewBox="0 0 52 60" aria-hidden="true"><path d="M14 0h9l5 20h-9zM38 0h-9l-5 20h9z" fill="${on?'#1d2b6b':'#8890b0'}"/><circle cx="26" cy="38" r="19" fill="${on?c:'#b8bdd0'}" stroke="#1d2b6b" stroke-width="2.5"/><circle cx="26" cy="38" r="12.5" fill="none" stroke="#fff" stroke-width="2" opacity=".75"/><text x="26" y="44" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="17" fill="#fff">${i+1}</text></svg>`};
 
@@ -1842,7 +2117,7 @@ function renderHome(){
  const sb=SUBS.find(s=>s[0]===SUB)||SUBS[0];$('#subN').textContent=sb[1];
  $('#subs').innerHTML=SUBS.map(([id,n,g,on])=>{const cs=CH.filter(c=>(c.sub||'maths')===id),st=cs.reduce((a,c)=>a+stars(c.id),0);return `<button class="subc${id===SUB?' on':''}" data-sub="${id}" ${on?'':'disabled'}><span class="sg">${g}</span><span><b>${n}</b><small>${on?`${st}/${cs.length*3} étoiles`:'Bientôt'}</small></span></button>`}).join('');
  const CS=CO.filter(s=>(s.sub||'maths')===SUB);
- $('#seqs').innerHTML=CS.length?`<h2 style="font-size:28px">Cours de la classe</h2><p class="pct" style="margin:4px 0 0">${SUB==='es'?'Fiches de synthèse construites à partir du cahier, et entraînement sur les chapitres de chaque unité.':'Fiches de synthèse fidèles au cours de la professeure, et entraînement sur les chapitres de chaque séquence.'}</p><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))">${CS.map(s=>`<article class="seq${s.hot?' hot':''}"><span class="tag">${s.t}${s.hot?' · '+s.hot:''}</span><h3>${s.n}</h3><span class="chs">${s.chaps.map(id=>CH.find(c=>c.id===id).n).join(' · ')}</span><button class="read" data-cours="${s.id}">Lire le cours</button><span class="pct">S’entraîner sur la séquence :</span><div class="lv">${[1,2,3].map(l=>`<button data-seq="${s.id}" data-l="${l}">${LVN[l]}</button>`).join('')}</div>${(s.sub||'maths')==='maths'&&AU?`<button class="autob" data-autoseq="${s.id}">${BOLT}Automatismes de la séquence</button>`:''}</article>`).join('')}</div>`:'';
+ $('#seqs').innerHTML=CS.length?`<h2 style="font-size:28px">Cours de la classe</h2><p class="pct" style="margin:4px 0 0">${SUB==='es'?'Fiches de synthèse construites à partir du cahier, et entraînement sur les chapitres de chaque unité.':SUB==='svt'?'Fiche de synthèse fidèle au cours, et entraînement inspiré des exercices du manuel : vocabulaire, mécanismes, expériences et documents.':'Fiches de synthèse fidèles au cours de la professeure, et entraînement sur les chapitres de chaque séquence.'}</p><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))">${CS.map(s=>`<article class="seq${s.hot?' hot':''}"><span class="tag">${s.t}${s.hot?' · '+s.hot:''}</span><h3>${s.n}</h3><span class="chs">${s.chaps.map(id=>CH.find(c=>c.id===id).n).join(' · ')}</span><button class="read" data-cours="${s.id}">Lire le cours</button><span class="pct">S’entraîner sur la séquence :</span><div class="lv">${[1,2,3].map(l=>`<button data-seq="${s.id}" data-l="${l}">${LVN[l]}</button>`).join('')}</div>${(s.sub||'maths')==='maths'&&AU?`<button class="autob" data-autoseq="${s.id}">${BOLT}Automatismes de la séquence</button>`:''}</article>`).join('')}</div>`:'';
 
  const autoBlk=SUB==='maths'&&AU?`<section class="autoall"><div><h2>${BOLT}Automatismes</h2><p>Calculs et réflexes à faire de tête, <strong>sans calculatrice</strong>, comme dans la partie « Automatismes » des interrogations. 10 questions mélangées sur toutes les notions, ${AUT} secondes par question.</p></div><button class="big" data-auto="*"><b>Lancer les automatismes</b></button></section>`:'';
  $('#themes').innerHTML=autoBlk+TH.map((t,i)=>{if(THS[i]!==SUB)return '';const cs2=CH.filter(c=>c.th===i),st=cs2.reduce((s,c)=>s+stars(c.id),0);
@@ -1879,7 +2154,7 @@ function render(){
  $('#playIn').innerHTML=topBar()+`<div class="card" id="card"><div class="row"><span class="qn">${ses.mode==='chrono'?'Question '+(ses.i+1):'Question '+(ses.i+1)+' / '+ses.n}</span><span class="combo">${ses.mode!=='chrono'&&ses.streak>=2?'Série ×'+ses.streak:''}</span></div>
  <div class="q tscroll">${ex.q}</div>${ex.fig?`<div class="fig">${ex.fig}</div>`:''}
  <div class="ans">${isC?`<div class="opts">${ex.choices.map((c,i)=>`<button class="opt" data-i="${i}"><kbd>${i+1}</kbd><span>${c}</span></button>`).join('')}</div>`
- :`<form class="inrow" id="fAns" autocomplete="off"><input id="inp" inputmode="text" ${ex.t?'lang="es" autocapitalize="off" autocorrect="off" spellcheck="false"':''} placeholder="${ex.ph||'Ta réponse (ex : -3 ; 2,5 ; 7/4)'}" aria-label="Ta réponse"><button class="go" type="submit">Valider</button></form>${ex.t?`<div class="accbar" aria-label="Caractères espagnols">${['á','é','í','ó','ú','ñ','ü','¿','¡'].map(c=>`<button type="button" data-acc="${c}">${c}</button>`).join('')}</div>`:''}`}</div>
+ :`<form class="inrow" id="fAns" autocomplete="off"><input id="inp" inputmode="text" ${ex.t?`lang="${ex.lang||'es'}" autocapitalize="off" autocorrect="off" spellcheck="false"`:''} placeholder="${ex.ph||'Ta réponse (ex : -3 ; 2,5 ; 7/4)'}" aria-label="Ta réponse"><button class="go" type="submit">Valider</button></form>${ex.t?`<div class="accbar" aria-label="Caractères spéciaux">${(ex.accs||['á','é','í','ó','ú','ñ','ü','¿','¡']).map(c=>`<button type="button" data-acc="${c}">${c}</button>`).join('')}</div>`:''}`}</div>
  <div class="tools"><span class="tl">${ex.sayQ?`<button class="hintb sayb" data-say="${qa(ex.sayQ)}">${spk}Écouter</button>`:''}${ex.hint?`<button class="hintb" id="bHint">Coup de pouce (XP ÷ 2)</button>`:''}</span><span class="warn" id="warn"></span></div><div id="hintbox"></div><div id="fb"></div></div>`;
  const i=$('#inp');if(i&&matchMedia('(pointer:fine)').matches)i.focus();
  if(ses.mode==='auto'){clearInterval(qtimer);qtimer=setInterval(()=>{if(!ses||ses.mode!=='auto'||answered){clearInterval(qtimer);return}ses.qt--;const c=$('#clock');if(c){c.textContent=Math.max(0,ses.qt)+'s';c.classList.toggle('low',ses.qt<=10)}if(ses.qt<=0){clearInterval(qtimer);submit(null,true)}},1000)}
@@ -1911,7 +2186,7 @@ function submit(given,tout){if(answered)return;let ok;
  const nextLbl=ses.mode==='boss'&&ses.lives<=0?'Voir le résultat':ses.mode!=='chrono'&&ses.i+1>=ses.n?'Voir le bilan':'Question suivante',ko=ses.mode==='boss'?`Le boss riposte : −1 vie${ses.lives<=0?' — plus de vies !':''}`:tout?'Temps écoulé !':accMiss?'Presque ! Attention aux accents':'Pas tout à fait…',rm=rmsg?`<p style="margin:6px 0 0;font-weight:600">${rmsg}</p>`:'';
  if(ses.mode==='chrono'&&ok){$('#fb').innerHTML=`<div class="fb ok"><span class="gain">+${gain} XP</span><h3>${PR[Math.floor(Math.random()*PR.length)]}</h3></div>`;$('#card').classList.add('flash');ses.i++;setTimeout(()=>{if(ses&&ses.mode==='chrono'&&ses.t>0)next()},650);return}
  $('#fb').innerHTML=ok?`<div class="fb ok"><span class="gain">+${gain} XP</span><h3>${PR[Math.floor(Math.random()*PR.length)]}</h3>${rm}${sayB}<details><summary>Voir la méthode</summary><div class="sol tscroll">${ex.sol}</div></details>${cLink}<button class="big next" id="bNext"><b>${nextLbl}</b></button></div>`
- :`<div class="fb ko"><h3>${ko}</h3>${rm}<div>Réponse attendue : <strong${ex.t?' lang="es"':''}>${ansH}</strong>${accMiss?' (vérifie bien chaque accent)':''}</div>${sayB}<div class="sol tscroll">${ex.sol}</div>${ses.mode!=='review'?'<p class="small" style="margin:6px 0 0">Cette question est ajoutée à ton rattrapage.</p>':''}${cLink}<button class="big next" id="bNext"><b>${nextLbl}</b></button></div>`;
+ :`<div class="fb ko"><h3>${ko}</h3>${rm}<div>Réponse attendue : <strong${ex.t?` lang="${ex.lang||'es'}"`:''}>${ansH}</strong>${accMiss?' (vérifie bien chaque accent)':''}</div>${sayB}<div class="sol tscroll">${ex.sol}</div>${ses.mode!=='review'?'<p class="small" style="margin:6px 0 0">Cette question est ajoutée à ton rattrapage.</p>':''}${cLink}<button class="big next" id="bNext"><b>${nextLbl}</b></button></div>`;
  const n=$('#bNext');if(n)n.focus({preventScroll:true});$('#fb').scrollIntoView({block:'nearest',behavior:'smooth'})}
 function tick(){if(!ses)return;ses.t--;const c=$('#clock');if(c){c.textContent=Math.max(0,ses.t)+'s';c.classList.toggle('low',ses.t<=15)}if(ses.t<=0)end()}
 function end(){clearInterval(timer);clearInterval(qtimer);timer=null;const s=ses;
@@ -2008,7 +2283,7 @@ async function parentModal(){
   if(!kids.length){pv.innerHTML=`<p>Aucun élève ne partage encore sa progression avec vous.</p><p class="small">Sur le compte de l’élève : « Mon compte » → « Partager ma progression avec un parent », puis saisir votre pseudo : <strong>${escH(PSEUDO)}</strong>.</p>`;return}
   pv.innerHTML=kids.map(k=>{let st={};try{st=JSON.parse(k.state)||{}}catch(e){}const ch=st.ch||{},L=lvl(st.xp||0),rows=CH.filter(c=>ch[c.id]&&ch[c.id].t).map(c=>{const d=ch[c.id],r=Math.round(100*d.ok/d.t),s=[1,2,3].filter(l=>d.lv[l]>=5).length;return {n:(c.sub==='es'?'Espagnol · ':'')+c.n,r,t:d.t,s,b:st.boss&&st.boss[c.id]&&st.boss[c.id].win}}).sort((a,b)=>a.r-b.r);
    const last=k.updatedAt?new Date(k.updatedAt).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}):'—';
-   return `<section class="kid"><h4 style="font-size:20px">${escH(k.pseudo)}</h4><p class="small">${Object.entries(st.sp||{maths:st}).filter(([k,v])=>v.tot).map(([k,v])=>`<strong>${k==='es'?'Espagnol':'Maths'}</strong> : niveau ${lvl(v.xp||0)}, ${v.xp||0} XP, ${v.ok||0} bonnes réponses sur ${v.tot||0}, meilleure série ${v.best||0}`).join(' · ')||'Pas encore d’exercice.'}<br>Boss vaincus : ${Object.values(st.boss||{}).filter(b=>b.win).length} · erreurs à rattraper : ${(st.err||[]).length} · dernière activité : ${last}</p>
+   return `<section class="kid"><h4 style="font-size:20px">${escH(k.pseudo)}</h4><p class="small">${Object.entries(st.sp||{maths:st}).filter(([k,v])=>v.tot).map(([k,v])=>`<strong>${(SUBS.find(x=>x[0]===k)||[0,k])[1]}</strong> : niveau ${lvl(v.xp||0)}, ${v.xp||0} XP, ${v.ok||0} bonnes réponses sur ${v.tot||0}, meilleure série ${v.best||0}`).join(' · ')||'Pas encore d’exercice.'}<br>Boss vaincus : ${Object.values(st.boss||{}).filter(b=>b.win).length} · erreurs à rattraper : ${(st.err||[]).length} · dernière activité : ${last}</p>
    ${rows.length?`<div class="scroll"><table class="tbl ptab"><tr><th>Chapitre</th><th>Réussite</th><th>Exercices</th><th>Étoiles</th><th>Boss</th></tr>${rows.map(r=>`<tr><td style="text-align:left">${r.n}</td><td class="${r.r<50?'lowr':''}">${r.r} %</td><td>${r.t}</td><td>${'★'.repeat(r.s)}${'☆'.repeat(3-r.s)}</td><td>${r.b?'vaincu':'—'}</td></tr>`).join('')}</table></div><p class="small">Chapitres triés du plus fragile au plus solide.</p>`:'<p class="small">Pas encore d’exercice fait.</p>'}</section>`}).join('')}
  catch(e){pv.innerHTML='<p class="warn">Impossible de charger les données. Vérifiez la connexion internet et les règles de sécurité Firebase.</p>'}}
 document.addEventListener('click',e=>{if(e.target.closest('#aLogin'))loginModal('in');else if(e.target.closest('#aMe'))meModal();else if(e.target.closest('#aParent'))parentModal()});
