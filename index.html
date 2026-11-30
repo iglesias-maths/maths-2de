@@ -92,6 +92,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--hl);outline-off
 .autoall{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:2px solid #2a9d4b;border-radius:18px;padding:18px 20px;margin:8px 0 26px;background:linear-gradient(135deg,rgba(42,157,75,.10),transparent)}
 .autoall h2{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:26px}.autoall p{margin:0;max-width:640px}.autoall .big{min-width:240px}
 .ratbar{display:block;height:8px;border-radius:6px;background:rgba(255,255,255,.25);margin-top:10px;overflow:hidden;width:100%}.ratbar i{display:block;height:100%;background:#ffd84d;border-radius:6px}
+.orbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.orbtns button{border:1.5px solid #2a9d4b;background:var(--card);color:inherit;border-radius:12px;min-height:44px;padding:0 16px;font-weight:700;cursor:pointer}.orbtns button:hover{background:#dff3ea;color:#11643f}
+.oralcard .oprompt{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;margin:8px 0 14px}.oprompt .ov{font:700 34px 'Baloo 2',sans-serif}.oprompt .os{font-size:22px;line-height:1.4}.oprompt .ot{font-size:14px;opacity:.75;text-transform:uppercase;letter-spacing:.06em}
+.orrow{display:flex;justify-content:center;margin-bottom:12px}.omic{display:flex;align-items:center;justify-content:center;gap:10px;width:100%}.omic.rec{animation:pulse 1s infinite;background:#d9480f !important}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(217,72,15,.5)}50%{box-shadow:0 0 0 12px rgba(217,72,15,0)}}
+.oheard{min-height:24px;text-align:center;margin:10px 0}.otype{margin:6px 0 4px}.otype summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}.ores{font-weight:600;color:#11643f;margin:2px 0 6px}:root[data-theme=dark] .ores{color:#7fdcaa}
+.orlv button{min-width:140px}.orlv button[aria-pressed=true]{background:#2a9d4b;color:#fff;border-color:#2a9d4b}
 .chip{font-size:13px;border-radius:20px;padding:4px 10px;font-weight:600;white-space:nowrap}
 .c1{background:#f3d9c3;color:#7a4110}.c2{background:#e2e6ee;color:#3c4a66}.c3{background:#ffe9a3;color:#7a5c00}
 .dots{display:flex;gap:6px;margin:14px 0 0}
@@ -1673,6 +1679,37 @@ const PRON=/^(yo|tú|tu|él|el|ella|usted|nosotros|nosotras|vosotros|vosotras|el
 M.checkT=(ex,s)=>{let v=normT(s);if(!v)return null;const T=ex.t.map(normT);if(!T.some(t=>PRON.test(t)))v=v.replace(PRON,'');
  if(T.includes(v))return true;if(T.some(t=>stripA(t)===stripA(v)))return 'acc';return false};
 M.ES_CONJ={imp,ps,pres,pc,subj,impA,ger,part};
+/* ===== Atelier oral : contenu ===== */
+{const PS=['yo','tú','él','nosotros','vosotros','ellos'];const ES_ACC=['á','é','í','ó','ú','ñ','ü'];
+ const uniq=a=>[...new Set(a)];
+ const POOL={ger:uniq([...REG,...SPELL,'pedir','sentir','dormir','preferir','repetir','seguir','leer','oír','decir','venir','creer','traer','ir','poder']),
+  pres:uniq([...REG.slice(0,18),...DIPHV,...IRRP]),imp:uniq([...REG,'ser','ir','ver','jugar','hacer','tener']),ps:uniq([...REG,...SPELL,...ALT,...STRONG]),
+  pc:uniq([...REG,...Object.keys(PART)]),imper:uniq([...REG.slice(0,20),...Object.keys(IMT),'pensar','volver','dormir','pedir','cerrar'])};
+ const TNS={pres:'presente',imp:'pretérito imperfecto',ps:'pretérito indefinido',pc:'pretérito perfecto'};
+ const TFR={pres:'présent',imp:'imparfait',ps:'passé simple',pc:'passé composé'};
+ const SENT={pres:['Todos los días, {P} ___ ({v}).','Normalmente, {P} ___ ({v}).'],imp:['Antes, {P} ___ ({v}) a menudo.','En aquella época, {P} ___ ({v}) mucho.'],ps:['Ayer, {P} ___ ({v}).','El año pasado, {P} ___ ({v}).'],pc:['Hoy, {P} ___ ({v}).','Esta mañana, {P} ___ ({v}).']};
+ const gerWhy=v=>({pedir:'e → i',sentir:'e → i',repetir:'e → i',seguir:'e → i',preferir:'e → i',dormir:'o → u',poder:'o → u',decir:'irrégulier',venir:'irrégulier',ir:'irrégulier',leer:'radical terminé par une voyelle, on écrit -yendo',creer:'radical terminé par une voyelle, on écrit -yendo',oír:'radical terminé par une voyelle, on écrit -yendo',traer:'radical terminé par une voyelle, on écrit -yendo'})[v]||(v.endsWith('ar')?'-ar → -ando':'-er / -ir → -iendo');
+ const fr=v=>FR[v]?` (${FR[v]})`:'';
+ const sayS=s=>{const m=s.match(/\(([^)]*)\)/);return s.replace(/\s*\([^)]*\)/,'').replace('___','...')+(m?' Verbo: '+m[1]+'.':'')};
+ const conjTopic=k=>({id:k,n:TFR[k].charAt(0).toUpperCase()+TFR[k].slice(1),ch:'es_'+k,
+  gen:L=>{const v=P(POOL[k]),p=R(0,5),F=TENSES[k](v),f=F[p];
+   if(L===1)return {disp:`<span class="ov">${v}</span><span class="ot">${TFR[k]} · ${PS[p]}</span>`,say:`${v}. ${TNS[k]}. ${PS[p]}.`,ans:[f],q:`Conjugue « ${v} »${fr(v)} ${TN[k]} avec « ${PS[p]} ».`,sol:ctab(F,p)};
+   const s=P(SENT[k]).replace('{P}',PS[p]).replace('{v}',v);return {disp:`<span class="os">${s.replace('___','<b>…</b>')}</span><span class="ot">${TFR[k]}</span>`,say:sayS(s),ans:[f],q:`Complète au ${TFR[k]} : ${s}`,sol:ctab(F,p)}}});
+ M.ORAL={acc:ES_ACC,topics:[
+  {id:'ger',n:'Gérondif',ch:'es_ger',explain:[['fr','Le gérondif espagnol s’emploie surtout avec estar, pour dire « être en train de ».'],['es','Estoy hablando. Estamos comiendo.'],['fr','Pour les verbes en a r, on remplace a r par a n d o.'],['es','hablar, hablando. trabajar, trabajando.'],['fr','Pour les verbes en e r et en i r, on remplace la terminaison par i e n d o.'],['es','comer, comiendo. vivir, viviendo.'],['fr','Quand le radical se termine par une voyelle, on écrit y e n d o.'],['es','leer, leyendo. oír, oyendo. traer, trayendo.'],['fr','Certains verbes en i r changent de voyelle : e devient i, o devient u.'],['es','pedir, pidiendo. sentir, sintiendo. dormir, durmiendo.'],['fr','À retenir aussi :'],['es','ir, yendo. decir, diciendo. venir, viniendo. poder, pudiendo.']],
+   gen:L=>{const v=P(POOL.ger),g=ger(v);if(L===1)return {disp:`<span class="ov">${v}</span><span class="ot">gérondif</span>`,say:`${v}. En gerundio.`,ans:[g],q:`Donne le gérondif de « ${v} »${fr(v)}.`,sol:`<strong>${g}</strong> — ${gerWhy(v)}.`};
+    const p=R(0,5),est=pres('estar')[p],s=Math.random()<.5?`Ahora mismo, ${PS[p]} ${est} ___ (${v}).`:P(GERB)[0];const vv=(s.match(/\(([^)]*)\)/)||[0,v])[1],gg=ger(vv);
+    return {disp:`<span class="os">${s.replace('___','<b>…</b>')}</span><span class="ot">gérondif</span>`,say:sayS(s),ans:[gg],q:`Complète avec le gérondif : ${s}`,sol:`<strong>${gg}</strong> — ${gerWhy(vv)}.`}}},
+  Object.assign(conjTopic('pres'),{explain:[['fr','Au présent, on enlève a r, e r ou i r, puis on ajoute les terminaisons.'],['es','hablo, hablas, habla, hablamos, habláis, hablan.'],['es','como, comes, come, comemos, coméis, comen.'],['es','vivo, vives, vive, vivimos, vivís, viven.'],['fr','Certains verbes changent de voyelle, sauf avec nosotros et vosotros : e devient i e, o devient u e, e devient i.'],['es','pienso, vuelvo, pido. Pero: pensamos, volvemos, pedimos.'],['fr','D’autres sont irréguliers à la première personne.'],['es','tengo, hago, pongo, salgo, conozco, sé, doy, veo.'],['fr','Et trois sont totalement irréguliers :'],['es','soy, voy, estoy.']]}),
+  Object.assign(conjTopic('imp'),{explain:[['fr','L’imparfait est le temps le plus régulier.'],['fr','Verbes en a r :'],['es','hablaba, hablabas, hablaba, hablábamos, hablabais, hablaban.'],['fr','Verbes en e r et en i r :'],['es','comía, comías, comía, comíamos, comíais, comían.'],['fr','Il n’y a que trois irréguliers : ser, ir et ver.'],['es','era, iba, veía.']]}),
+  Object.assign(conjTopic('ps'),{explain:[['fr','Le passé simple, en espagnol pretérito indefinido, sert à raconter une action terminée.'],['fr','Verbes en a r :'],['es','hablé, hablaste, habló, hablamos, hablasteis, hablaron.'],['fr','Verbes en e r et en i r :'],['es','comí, comiste, comió, comimos, comisteis, comieron.'],['fr','Les verbes à radical fort n’ont pas d’accent :'],['es','estuve, tuve, pude, puse, supe, quise, vine, dije, hice.'],['fr','Ser et ir ont la même forme :'],['es','fui, fuiste, fue, fuimos, fuisteis, fueron.'],['fr','Certains verbes en i r changent de voyelle aux troisièmes personnes :'],['es','pidió, pidieron. durmió, durmieron.']]}),
+  Object.assign(conjTopic('pc'),{explain:[['fr','Le passé composé se forme avec haber au présent, suivi du participe passé.'],['es','he, has, ha, hemos, habéis, han.'],['fr','Le participe se termine par a d o pour les verbes en a r, et par i d o pour les autres.'],['es','he hablado. hemos comido. han vivido.'],['fr','Quelques participes irréguliers :'],['es','hecho, visto, dicho, escrito, puesto, vuelto, abierto.']]}),
+  {id:'imper',n:'Impératif',ch:'es_imper',explain:[['fr','À l’impératif affirmatif, avec tú, on prend la troisième personne du singulier du présent.'],['es','habla, come, vive, piensa.'],['fr','Huit verbes sont irréguliers avec tú :'],['es','haz, ten, ven, pon, sal, di, sé, ve.'],['fr','Avec vosotros, on remplace le r de l’infinitif par un d.'],['es','hablad, comed, vivid, id.']],
+   gen:L=>{const v=P(POOL.imper),p=Math.random()<.65?1:4,f=impA(v,p),who=p===1?'tú':'vosotros';
+    if(L===1)return {disp:`<span class="ov">${v}</span><span class="ot">impératif · ${who}</span>`,say:`${v}. Imperativo. ${who}.`,ans:[f],q:`Mets « ${v} »${fr(v)} à l’impératif affirmatif (${who}).`,sol:`<strong>${f}</strong> : ${p===1?(IMT[v]?'irrégulier avec tú':'3ᵉ personne du singulier du présent'):'infinitif : -r → -d'}.`};
+    const s=p===1?`${P(['Pablo','Lucía','Marta','Diego'])}, ¡___ (${v}) ahora!`:`Chicos, ¡___ (${v}) ahora!`;return {disp:`<span class="os">${s.replace('___','<b>…</b>')}</span><span class="ot">impératif · ${who}</span>`,say:sayS(s),ans:[f],q:`Complète à l’impératif (${who}) : ${s}`,sol:`<strong>${f}</strong> : ${p===1?(IMT[v]?'irrégulier avec tú':'3ᵉ personne du singulier du présent'):'infinitif : -r → -d'}.`}}}]};
+ M.ORAL.topics=[M.ORAL.topics[0],M.ORAL.topics[1],M.ORAL.topics[2],M.ORAL.topics[3],M.ORAL.topics[4],M.ORAL.topics[5]];}
+
 })();
 </script>
 <script>(()=>{
@@ -2120,7 +2157,7 @@ function renderHome(){
  const CS=CO.filter(s=>(s.sub||'maths')===SUB);
  $('#seqs').innerHTML=CS.length?`<h2 style="font-size:28px">Cours de la classe</h2><p class="pct" style="margin:4px 0 0">${SUB==='es'?'Fiches de synthèse construites à partir du cahier, et entraînement sur les chapitres de chaque unité.':SUB==='svt'?'Fiche de synthèse fidèle au cours, et entraînement inspiré des exercices du manuel : vocabulaire, mécanismes, expériences et documents.':'Fiches de synthèse fidèles au cours de la professeure, et entraînement sur les chapitres de chaque séquence.'}</p><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))">${CS.map(s=>`<article class="seq${s.hot?' hot':''}"><span class="tag">${s.t}${s.hot?' · '+s.hot:''}</span><h3>${s.n}</h3><span class="chs">${s.chaps.map(id=>CH.find(c=>c.id===id).n).join(' · ')}</span><button class="read" data-cours="${s.id}">Lire le cours</button><span class="pct">S’entraîner sur la séquence :</span><div class="lv">${[1,2,3].map(l=>`<button data-seq="${s.id}" data-l="${l}">${LVN[l]}</button>`).join('')}</div>${(s.sub||'maths')==='maths'&&AU?`<button class="autob" data-autoseq="${s.id}">${BOLT}Automatismes de la séquence</button>`:''}</article>`).join('')}</div>`:'';
 
- const autoBlk=SUB==='maths'&&AU?`<section class="autoall"><div><h2>${BOLT}Automatismes</h2><p>Calculs et réflexes à faire de tête, <strong>sans calculatrice</strong>, comme dans la partie « Automatismes » des interrogations. 10 questions mélangées sur toutes les notions, ${AUT} secondes par question.</p></div><button class="big" data-auto="*"><b>Lancer les automatismes</b></button></section>`:'';
+ const autoBlk=SUB==='es'?oralBlk():SUB==='maths'&&AU?`<section class="autoall"><div><h2>${BOLT}Automatismes</h2><p>Calculs et réflexes à faire de tête, <strong>sans calculatrice</strong>, comme dans la partie « Automatismes » des interrogations. 10 questions mélangées sur toutes les notions, ${AUT} secondes par question.</p></div><button class="big" data-auto="*"><b>Lancer les automatismes</b></button></section>`:'';
  $('#themes').innerHTML=autoBlk+TH.map((t,i)=>{if(THS[i]!==SUB)return '';const cs2=CH.filter(c=>c.th===i),st=cs2.reduce((s,c)=>s+stars(c.id),0);
   return `<section class="theme"><h2>${t}<span>${st}/${cs2.length*3} étoiles</span></h2><div class="grid">${cs2.map(c=>{const d=S.ch[c.id],s=stars(c.id),r=d&&d.t?Math.round(100*d.ok/d.t):0;
    return `<article class="ch"><div class="row"><h3>${c.n}</h3><div class="stars" aria-label="${s} étoile${s>1?'s':''} sur 3">${star(s>=1)}${star(s>=2)}${star(s>=3)}</div></div>
@@ -2209,7 +2246,68 @@ function end(){clearInterval(timer);clearInterval(qtimer);timer=null;const s=ses
  ${s.newB.length?`<h3 style="margin-top:16px">Trophées gagnés</h3><div class="newb">${s.newB.map(id=>{const i=BADGES.findIndex(b=>b[0]===id);return `<div class="bd">${medal(i,true)}<b>${BADGES[i][1]}</b></div>`}).join('')}</div>`:''}
  <div class="btns">${s.mode==='train'&&s.level<3&&r>=.7?`<button class="big" id="bUp"><b>Passer au niveau ${LVN[s.level+1]}</b></button>`:''}<button class="big alt" id="bAgain" style="box-shadow:0 4px 0 var(--line);border:1.5px solid var(--line)"><b>Rejouer</b></button><button class="btn2" id="bHome">Retour à l’accueil</button></div></div>`;
 }
-function home(){clearInterval(timer);clearInterval(qtimer);timer=null;ses=null;renderHome();show('home')}
+/* ===== Atelier oral (langues) ===== */
+const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;let OR=null,orRec=null;
+const MIC='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1A7 7 0 0 0 19 12z" fill="currentColor"/></svg>';
+const vLang=l=>l==='es'?'es-ES':l==='en'?'en-GB':'fr-FR';
+function speakL(t,l,cb){try{const s=window.speechSynthesis;if(!s){cb&&cb();return}const x=new SpeechSynthesisUtterance(t);x.lang=vLang(l);const vs=s.getVoices(),v=vs.find(v=>v.lang.toLowerCase().replace('_','-').startsWith(x.lang.toLowerCase()))||vs.find(v=>v.lang.toLowerCase().startsWith(l));if(v)x.voice=v;x.rate=l==='fr'?1:.88;if(cb)x.onend=cb;s.speak(x)}catch(e){cb&&cb()}}
+function speakSeq(segs,cb){try{speechSynthesis.cancel()}catch(e){}segs.forEach(([l,t],i)=>speakL(t,l,i===segs.length-1?cb:null))}
+const normO=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[¿?¡!.,;:«»"()…]/g,' ').replace(/\s+/g,' ').trim();
+const oralOK=(alts,ans)=>{const A=ans.map(normO);return alts.some(t=>{const n=' '+normO(t)+' ';return A.some(a=>n.includes(' '+a+' '))})};
+window.__orAns=()=>OR&&OR.cur?OR.cur.ans[0]:null;
+function oralStop(){try{orRec&&orRec.abort()}catch(e){}orRec=null;try{speechSynthesis.cancel()}catch(e){}}
+function oralBlk(){const O=window.MG.ORAL;if(!O)return '';return `<section class="autoall oralblk"><div><h2>${MIC}Atelier oral</h2><p>L’appli parle en espagnol, tu réponds <strong>à voix haute</strong> et elle te corrige avec la bonne prononciation. Choisis un point de grammaire :</p><div class="orbtns">${O.topics.map(t=>`<button data-oral="${t.id}">${t.n}</button>`).join('')}</div></div></section>`}
+const dispFr=t=>t.replace(/i e n d o/g,'-iendo').replace(/y e n d o/g,'-yendo').replace(/a n d o/g,'-ando').replace(/a d o/g,'-ado').replace(/i d o/g,'-ido').replace(/\ba r\b/g,'-ar').replace(/\be r\b/g,'-er').replace(/\bi r\b/g,'-ir').replace(/\bi e\b/g,'ie').replace(/\bu e\b/g,'ue').replace(/le r de/g,'le -r de').replace(/par un d\./g,'par un -d.');
+function oralOpen(id){oralStop();const T=window.MG.ORAL.topics.find(t=>t.id===id);OR={T,L:1,i:0,n:10,score:0,xp:0,res:[],cur:null,done:false,tries:0};
+ $('#playIn').innerHTML=`<div class="top"><button class="quit" id="bQuit">← Quitter</button><span class="ttl">Atelier oral · ${T.n}</span><span class="chip c0">Oral</span></div>
+ <div class="card oralcard"><h2>${T.n}</h2>
+ <div class="orexp"><button class="hintb" id="oExp">${spk}Écouter l’explication</button><div id="oExpTxt" class="small" style="margin-top:10px">${T.explain.map(([l,t])=>l==='es'?`<div lang="es" class="ores">${t}</div>`:`<div>${dispFr(t)}</div>`).join('')}</div></div>
+ <p style="margin-top:16px"><strong>Type de questions</strong></p><div class="lv orlv"><button data-ol="1" aria-pressed="true">Verbe seul</button><button data-ol="2" aria-pressed="false">Dans une phrase</button></div>
+ ${SRC?'':'<p class="warn" style="margin-top:12px">La reconnaissance vocale n’est pas disponible sur ce navigateur : tu pourras écouter et taper tes réponses. Pour parler, utilise Chrome (Android, ordinateur) ou Safari (iPhone, iPad, Mac).</p>'}
+ <button class="big" id="oGo" style="margin-top:18px"><b>Commencer (10 questions)</b></button></div>`;show('play');
+ $('#oExp').onclick=()=>speakSeq(T.explain);
+ document.querySelectorAll('[data-ol]').forEach(b=>b.onclick=()=>{OR.L=+b.dataset.ol;document.querySelectorAll('[data-ol]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+ $('#oGo').onclick=()=>{oralStop();oralNext()}}
+function oralNext(){if(!OR)return;if(OR.i>=OR.n)return oralEnd();let e;for(let k=0;k<30;k++){e=OR.T.gen(OR.L);if(!OR.seen)OR.seen=new Set();if(!OR.seen.has(e.q))break}OR.seen.add(e.q);OR.cur=e;OR.done=false;OR.tries=0;
+ $('#playIn').innerHTML=`<div class="top"><button class="quit" id="bQuit">← Quitter</button><span class="ttl">Atelier oral · ${OR.T.n}</span><span class="chip c0">${OR.i+1}/${OR.n}</span></div>
+ <div class="card oralcard"><div class="oprompt" lang="es">${e.disp}</div>
+ <div class="orrow"><button class="hintb" id="oSay">${spk}Réécouter</button></div>
+ <button class="big omic" id="oMic" ${SRC?'':'disabled'}>${MIC}<b id="oMicT">${SRC?'Appuie et réponds à voix haute':'Micro indisponible'}</b></button>
+ <div id="oHeard" class="oheard"></div>
+ <details class="otype" ${SRC?'':'open'}><summary>Taper ma réponse</summary><form id="oForm" autocomplete="off"><div class="accbar">${window.MG.ORAL.acc.map(a=>`<button type="button" data-oa="${a}">${a}</button>`).join('')}</div><div class="row"><input id="oInp" lang="es" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Ta réponse"><button class="go" type="submit">Valider</button></div></form></details>
+ <div id="oFb"></div></div>`;
+ $('#oSay').onclick=()=>speakSeq([['es',e.say]]);
+ $('#oMic').onclick=oralListen;
+ document.querySelectorAll('[data-oa]').forEach(b=>b.onclick=()=>{const i=$('#oInp'),a=i.selectionStart??i.value.length;i.value=i.value.slice(0,a)+b.dataset.oa+i.value.slice(i.selectionEnd??a);i.focus();i.setSelectionRange(a+1,a+1)});
+ $('#oForm').onsubmit=ev=>{ev.preventDefault();const v=$('#oInp').value.trim();if(!v)return;const r=checkT({t:e.ans},v);oralJudge(r===true,'typed',[v],r==='acc')};
+ setTimeout(()=>{if(OR&&OR.cur===e)speakSeq([['es',e.say]])},250)}
+function oralListen(){if(!SRC||!OR||OR.done)return;oralStop();const r=new SRC();orRec=r;r.lang='es-ES';r.interimResults=false;r.maxAlternatives=5;let got=false;
+ const b=$('#oMic'),t=$('#oMicT');b.classList.add('rec');t.textContent='J’écoute… parle maintenant';
+ r.onresult=ev=>{got=true;const alts=[...ev.results[0]].map(x=>x.transcript);$('#oHeard').innerHTML=`J’ai entendu : <strong lang="es">« ${alts[0]} »</strong>`;oralJudge(oralOK(alts,OR.cur.ans),'oral',alts)};
+ r.onerror=ev=>{const m=ev.error==='not-allowed'||ev.error==='service-not-allowed'?'Le micro est bloqué : autorise-le dans les réglages du navigateur, ou tape ta réponse.':ev.error==='no-speech'?'Je n’ai rien entendu : réessaie en parlant plus fort, plus près du micro.':ev.error==='network'?'La reconnaissance vocale a besoin d’Internet. Tu peux taper ta réponse.':'';if(m)$('#oHeard').textContent=m};
+ r.onend=()=>{b.classList.remove('rec');if(!OR||OR.done)return;t.textContent=got?'Réessayer à voix haute':'Appuie et réponds à voix haute'};
+ try{r.start()}catch(e){b.classList.remove('rec')}}
+function oralJudge(ok,how,alts,acc){const e=OR.cur;if(!e||OR.done)return;OR.tries++;
+ if(!ok&&how==='oral'&&OR.tries<2){$('#oFb').innerHTML=`<div class="fb ko"><strong>Pas tout à fait…</strong> Écoute la question et réessaie une fois.</div>`;speakL('Inténtalo otra vez.','es');return}
+ OR.done=true;oralStop();{const mb=$('#oMic');if(mb){mb.classList.remove('rec');const mt=$('#oMicT');if(mt)mt.textContent=ok?'Bonne réponse':'Réponse enregistrée'}}const c=cs(e.ch||OR.T.ch);
+ if(SP().day!==today()){SP().dayN=SP().day===yest()?SP().dayN+1:1;SP().day=today();SP().todayOk=0}
+ const L0=lvl(SP().xp);c.t++;SP().tot++;let gain=0;
+ if(ok){c.ok++;SP().ok++;SP().todayOk++;gain=OR.tries>1?5:(how==='oral'?12:8);SP().xp+=gain;OR.xp+=gain;OR.score++}
+ else addErr({q:e.q,t:e.ans,accs:window.MG.ORAL.acc,lang:'es',ph:'Ta réponse',hint:'Réécoute la règle dans l’atelier oral.',sol:e.sol,id:OR.T.ch,L:1});
+ OR.res[OR.i]=ok?1:0;if(lvl(SP().xp)>L0)toast('Niveau '+lvl(SP().xp)+' atteint',title(lvl(SP().xp)));save();
+ const good=e.ans[0];$('#oMic').disabled=true;const fi=$('#oInp');if(fi)fi.disabled=true;
+ $('#oFb').innerHTML=`<div class="fb ${ok?'ok':'ko'}"><div class="row"><strong>${ok?(how==='oral'?'¡Muy bien! Bien prononcé.':'¡Muy bien!'):acc?'Presque ! Attention aux accents.':'Pas tout à fait…'}</strong>${gain?`<span class="xpg">+${gain} XP</span>`:''}</div>${ok?'':`<p>Réponse attendue : <strong lang="es">${good}</strong></p>`}<div class="sol">${e.sol}</div><button class="hintb" id="oRep" style="margin-top:8px">${spk}${ok?'Réécouter':'Écouter et répéter'}</button><button class="big" id="oNext" style="margin-top:12px"><b>${OR.i+1<OR.n?'Question suivante':'Voir le bilan'}</b></button></div>`;
+ speakL(ok?'¡Muy bien! '+good+'.':'No. Se dice: '+good+'.','es');
+ $('#oRep').onclick=()=>speakSeq([['es',good]]);$('#oNext').onclick=()=>{OR.i++;oralNext()};
+ if(ok)setTimeout(()=>{if(OR&&OR.cur===e&&OR.done){OR.i++;oralNext()}},2600)}
+function oralEnd(){oralStop();const o=OR;const ch=checkBadges();save();
+ $('#playIn').innerHTML=`<div class="card sum"><h2>Atelier oral · ${o.T.n}</h2><div class="score"><mark>${o.score}</mark>/${o.n}</div><p>+${o.xp} XP · ${o.score===o.n?'Parfait, ¡enhorabuena!':o.score>=7?'¡Muy bien!':'Les verbes ratés reviendront dans le rattrapage.'}</p>
+ <div class="dots">${o.res.map(r=>`<i class="${r?'k':'x'}"></i>`).join('')}</div>
+ <div class="row" style="justify-content:center;gap:10px;margin-top:16px;flex-wrap:wrap"><button class="big" id="oAgain"><b>Recommencer</b></button><button class="hintb" id="bHome">Accueil</button></div></div>`;
+ $('#oAgain').onclick=()=>{const id=o.T.id,L=o.L;oralOpen(id);OR.L=L;document.querySelectorAll('[data-ol]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.ol===L))};
+ ch.forEach(b=>toast('Trophée débloqué',b));OR=null}
+
+function home(){oralStop();OR=null;clearInterval(timer);clearInterval(qtimer);timer=null;ses=null;renderHome();show('home')}
 function endBoss(){const s=ses,c=CH.find(x=>x.id===s.chap),win=s.lives>0&&s.i>=10,sec=Math.round((Date.now()-s.t0)/1000),b=S.boss[c.id]||(S.boss[c.id]={win:false,tries:0,best:0});b.tries++;b.best=Math.max(b.best||0,s.score);let bonus=0;
  if(win){const first=!b.win;b.win=true;b.time=b.time?Math.min(b.time,sec):sec;bonus=first?150:50;SP().xp+=bonus;s.xp+=bonus}
  save();s.newB.push(...checkBadges());const nm=BN[c.th].charAt(0).toUpperCase()+BN[c.th].slice(1),mm=Math.floor(sec/60)+' min '+String(sec%60).padStart(2,'0')+' s';
@@ -2225,7 +2323,7 @@ function endReview(){const s=ses;save();s.newB.push(...checkBadges());const left
 
 /* ---------- Événements ---------- */
 $('#seqs').addEventListener('click',e=>{const ba=e.target.closest('button[data-autoseq]');if(ba){start('auto',{seq:ba.dataset.autoseq});return}const b=e.target.closest('button[data-seq]');if(b)start('seq',{seq:b.dataset.seq,level:+b.dataset.l})});
-$('#themes').addEventListener('click',e=>{const ba=e.target.closest('button[data-auto]');if(ba){start('auto',{chap:ba.dataset.auto==='*'?undefined:ba.dataset.auto});return}const bb=e.target.closest('button[data-boss]');if(bb){start('boss',{chap:bb.dataset.boss});return}const b=e.target.closest('button[data-ch]');if(b)start('train',{chap:b.dataset.ch,level:+b.dataset.l})});
+$('#themes').addEventListener('click',e=>{const bo=e.target.closest('button[data-oral]');if(bo){oralOpen(bo.dataset.oral);return}const ba=e.target.closest('button[data-auto]');if(ba){start('auto',{chap:ba.dataset.auto==='*'?undefined:ba.dataset.auto});return}const bb=e.target.closest('button[data-boss]');if(bb){start('boss',{chap:bb.dataset.boss});return}const b=e.target.closest('button[data-ch]');if(b)start('train',{chap:b.dataset.ch,level:+b.dataset.l})});
 $('#bMission').addEventListener('click',()=>start('mission'));
 $('#subs').addEventListener('click',e=>{const b=e.target.closest('[data-sub]');if(!b||b.disabled)return;SUB=b.dataset.sub;try{localStorage.setItem('maths2de-sub',SUB)}catch(e){}renderHome();$('#subs').scrollIntoView({block:'start',behavior:'smooth'})});
 document.addEventListener('click',e=>{const s=e.target.closest('[data-say]');if(s){e.preventDefault();say(s.dataset.say)}});
@@ -2241,8 +2339,8 @@ $('#playIn').addEventListener('click',e=>{const t=e.target;
  if(t.closest('#bHome')){home();return}
  if(t.closest('#bAgain')){start(ses.mode,{chap:ses.chap,seq:ses.seq,level:ses.level});return}
  if(t.closest('#bUp')){start('train',{chap:ses.chap,level:ses.level+1})}});
-$('#playIn').addEventListener('submit',e=>{e.preventDefault();if(!answered)submit($('#inp').value)});
-document.addEventListener('keydown',e=>{if($('#play').classList.contains('hide')||!ex)return;
+$('#playIn').addEventListener('submit',e=>{if(e.target.id==='oForm')return;e.preventDefault();if(!answered&&$('#inp'))submit($('#inp').value)});
+document.addEventListener('keydown',e=>{if($('#play').classList.contains('hide')||!ex||OR)return;
  if(answered&&e.key==='Enter'&&$('#bNext')&&document.activeElement!==$('#bNext')){e.preventDefault();ses.i++;next();return}
  if(!answered&&ex.choices&&/^[1-5]$/.test(e.key)&&+e.key<=ex.choices.length)submit(+e.key-1)});
 /* ---------- Comptes et sauvegarde en ligne (Firebase) ---------- */
