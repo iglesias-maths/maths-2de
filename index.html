@@ -2263,7 +2263,7 @@ function oralOpen(id){oralStop();const T=window.MG.ORAL.topics.find(t=>t.id===id
  <div class="card oralcard"><h2>${T.n}</h2>
  <div class="orexp"><button class="hintb" id="oExp">${spk}Écouter l’explication</button><div id="oExpTxt" class="small" style="margin-top:10px">${T.explain.map(([l,t])=>l==='es'?`<div lang="es" class="ores">${t}</div>`:`<div>${dispFr(t)}</div>`).join('')}</div></div>
  <p style="margin-top:16px"><strong>Type de questions</strong></p><div class="lv orlv"><button data-ol="1" aria-pressed="true">Verbe seul</button><button data-ol="2" aria-pressed="false">Dans une phrase</button></div>
- ${SRC?'':'<p class="warn" style="margin-top:12px">La reconnaissance vocale n’est pas disponible sur ce navigateur : tu pourras écouter et taper tes réponses. Pour parler, utilise Chrome (Android, ordinateur) ou Safari (iPhone, iPad, Mac).</p>'}
+ ${SRC&&navigator.standalone?'<p class="warn" style="margin-top:12px">Sur iPhone et iPad, la reconnaissance vocale peut ne pas répondre dans l’appli installée sur l’écran d’accueil. Si le micro ne réagit pas, ouvre le site dans Safari, ou tape tes réponses.</p>':''}${SRC?'':'<p class="warn" style="margin-top:12px">La reconnaissance vocale n’est pas disponible sur ce navigateur : tu pourras écouter et taper tes réponses. Pour parler, utilise Chrome (Android, ordinateur) ou Safari (iPhone, iPad, Mac).</p>'}
  <button class="big" id="oGo" style="margin-top:18px"><b>Commencer (10 questions)</b></button></div>`;show('play');
  $('#oExp').onclick=()=>speakSeq(T.explain);
  document.querySelectorAll('[data-ol]').forEach(b=>b.onclick=()=>{OR.L=+b.dataset.ol;document.querySelectorAll('[data-ol]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
@@ -2281,12 +2281,17 @@ function oralNext(){if(!OR)return;if(OR.i>=OR.n)return oralEnd();let e;for(let k
  document.querySelectorAll('[data-oa]').forEach(b=>b.onclick=()=>{const i=$('#oInp'),a=i.selectionStart??i.value.length;i.value=i.value.slice(0,a)+b.dataset.oa+i.value.slice(i.selectionEnd??a);i.focus();i.setSelectionRange(a+1,a+1)});
  $('#oForm').onsubmit=ev=>{ev.preventDefault();const v=$('#oInp').value.trim();if(!v)return;const r=checkT({t:e.ans},v);oralJudge(r===true,'typed',[v],r==='acc')};
  setTimeout(()=>{if(OR&&OR.cur===e)speakSeq([['es',e.say]])},250)}
-function oralListen(){if(!SRC||!OR||OR.done)return;oralStop();const r=new SRC();orRec=r;r.lang='es-ES';r.interimResults=false;r.maxAlternatives=5;let got=false;
- const b=$('#oMic'),t=$('#oMicT');b.classList.add('rec');t.textContent='J’écoute… parle maintenant';
- r.onresult=ev=>{got=true;const alts=[...ev.results[0]].map(x=>x.transcript);$('#oHeard').innerHTML=`J’ai entendu : <strong lang="es">« ${alts[0]} »</strong>`;oralJudge(oralOK(alts,OR.cur.ans),'oral',alts)};
- r.onerror=ev=>{const m=ev.error==='not-allowed'||ev.error==='service-not-allowed'?'Le micro est bloqué : autorise-le dans les réglages du navigateur, ou tape ta réponse.':ev.error==='no-speech'?'Je n’ai rien entendu : réessaie en parlant plus fort, plus près du micro.':ev.error==='network'?'La reconnaissance vocale a besoin d’Internet. Tu peux taper ta réponse.':'';if(m)$('#oHeard').textContent=m};
- r.onend=()=>{b.classList.remove('rec');if(!OR||OR.done)return;t.textContent=got?'Réessayer à voix haute':'Appuie et réponds à voix haute'};
- try{r.start()}catch(e){b.classList.remove('rec')}}
+function oralListen(){if(!SRC||!OR||OR.done)return;
+ if(orRec){try{orRec.stop()}catch(e){}return}
+ try{speechSynthesis.cancel()}catch(e){}
+ const r=new SRC();orRec=r;r.lang='es-ES';r.interimResults=true;r.continuous=false;r.maxAlternatives=5;let alts=[],fin=false,judged=false,errM='';
+ const b=$('#oMic'),t=$('#oMicT'),h=$('#oHeard');b.classList.add('rec');t.textContent='J’écoute… parle, puis appuie ici quand tu as fini';h.textContent='';
+ const stopT=setTimeout(()=>{try{r.stop()}catch(e){}},8000);
+ const judge=()=>{if(judged||!OR||OR.done)return;judged=true;if(!alts.length||!alts[0].trim()){h.textContent=errM||'Je n’ai rien compris. Réessaie en parlant fort et près du micro, ou tape ta réponse.';return}h.innerHTML=`J’ai entendu : <strong lang="es">« ${alts[0]} »</strong>`;oralJudge(oralOK(alts,OR.cur.ans),'oral',alts)};
+ r.onresult=ev=>{let txt='';const res=ev.results[ev.results.length-1];alts=[...res].map(x=>x.transcript);for(let k=0;k<ev.results.length;k++)txt+=ev.results[k][0].transcript;if(txt)alts[0]=txt;h.innerHTML=`J’entends : <span lang="es">« ${txt} »</span>`;if(res.isFinal){fin=true;clearTimeout(stopT);try{r.stop()}catch(e){}judge()}};
+ r.onerror=ev=>{errM=ev.error==='not-allowed'||ev.error==='service-not-allowed'?'Le micro ou la reconnaissance vocale est bloqué : autorise le micro pour ce site dans les réglages, ou tape ta réponse.':ev.error==='no-speech'?'Je n’ai rien entendu : réessaie en parlant plus fort, plus près du micro.':ev.error==='network'?'La reconnaissance vocale a besoin d’Internet. Tu peux taper ta réponse.':ev.error==='aborted'?'':'Le micro n’a pas fonctionné ('+ev.error+'). Tu peux taper ta réponse.';if(errM)h.textContent=errM};
+ r.onend=()=>{clearTimeout(stopT);orRec=null;b.classList.remove('rec');if(!OR||OR.done)return;t.textContent='Appuie et réponds à voix haute';judge()};
+ try{r.start()}catch(e){orRec=null;b.classList.remove('rec');h.textContent='Impossible de démarrer le micro sur cet appareil. Tu peux taper ta réponse.'}}
 function oralJudge(ok,how,alts,acc){const e=OR.cur;if(!e||OR.done)return;OR.tries++;
  if(!ok&&how==='oral'&&OR.tries<2){$('#oFb').innerHTML=`<div class="fb ko"><strong>Pas tout à fait…</strong> Écoute la question et réessaie une fois.</div>`;speakL('Inténtalo otra vez.','es');return}
  OR.done=true;oralStop();{const mb=$('#oMic');if(mb){mb.classList.remove('rec');const mt=$('#oMicT');if(mt)mt.textContent=ok?'Bonne réponse':'Réponse enregistrée'}}const c=cs(e.ch||OR.T.ch);
