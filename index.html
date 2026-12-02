@@ -102,6 +102,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--hl);outline-off
 .modal select{width:100%;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:inherit;font:inherit;padding:0 10px;margin-top:4px}
 .dlist{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-direction:column;gap:8px}.dl{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:var(--card);border:1.5px solid var(--line)}
 .dl.todo{border-color:#e8590c;background:rgba(232,89,12,.08)}.dl.win{border-color:#2a9d4b}.dl.lose{border-color:#c92a2a}.dbtn{display:flex;gap:6px}.btn2.ghost{background:transparent}
+.lexbar{display:flex;flex-direction:column;gap:10px;margin:10px 0}.lexbar input{min-height:48px;border-radius:12px;border:1.5px solid var(--line);padding:0 14px;font:inherit;background:var(--card);color:inherit}
+.lexcats{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.lexcats button{min-height:40px;border-radius:20px;border:1.5px solid var(--line);background:var(--card);color:inherit;padding:0 14px;cursor:pointer;font-size:14px}.lexcats button[aria-pressed=true]{background:#2a9d4b;color:#fff;border-color:#2a9d4b}
+.lexh{margin:18px 0 6px;font-size:20px;border-bottom:2px solid var(--line)}.lexul{list-style:none;padding:0;margin:0}.lexul li{display:grid;grid-template-columns:1fr 1fr auto;gap:4px 12px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line)}
+.lx1{font-weight:700}.lx2{opacity:.85}.lxs{min-width:44px;min-height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center}.lxc{grid-column:1/-1;font-size:12px;opacity:.6;margin-top:-4px}
+@media (max-width:560px){.lexul li{grid-template-columns:1fr auto}.lx2{grid-column:1/2}.lxs{grid-row:1/3;grid-column:2}}
+.opp{width:100%;text-align:right;font-size:14px;margin:-4px 0 6px;opacity:.9}.score.count mark{font-size:72px}.vs{display:flex;align-items:center;justify-content:center;gap:18px;margin:14px 0}.vs div{display:flex;flex-direction:column;align-items:center;min-width:110px}.vs mark{font:800 44px 'Baloo 2',sans-serif;background:none;color:inherit}.vs small{opacity:.75}
 .chip{font-size:13px;border-radius:20px;padding:4px 10px;font-weight:600;white-space:nowrap}
 .c1{background:#f3d9c3;color:#7a4110}.c2{background:#e2e6ee;color:#3c4a66}.c3{background:#ffe9a3;color:#7a5c00}
 .dots{display:flex;gap:6px;margin:14px 0 0}
@@ -1683,6 +1689,12 @@ const PRON=/^(yo|tú|tu|él|el|ella|usted|nosotros|nosotras|vosotros|vosotras|el
 M.checkT=(ex,s)=>{let v=normT(s);if(!v)return null;const T=ex.t.map(normT);if(!T.some(t=>PRON.test(t)))v=v.replace(PRON,'');
  if(T.includes(v))return true;if(T.some(t=>stripA(t)===stripA(v)))return 'acc';return false};
 M.ES_CONJ={imp,ps,pres,pc,subj,impA,ger,part};
+/* ===== Lexique espagnol ⇄ français ===== */
+{const L=[],seen=new Set(),add=(es,fr,cat)=>{const k=es.toLowerCase();if(seen.has(k))return;seen.add(k);L.push({es,fr,cat})};
+ VR.forEach(([e,f])=>add(e,f,'Rentrée : mi verano, la vuelta a clase'));V1.forEach(([e,f])=>add(e,f,'Unidad 1 : ¿Así soy yo?'));V2.forEach(([e,f])=>add(e,f,'Unidad 2 : Dime con quién andas'));
+ Object.entries(FR).forEach(([e,f])=>add(e,f,'Verbes'));CON.forEach(([e,f])=>add(e,f,'Connecteurs'));
+ window.LEXICON=window.LEXICON||{};window.LEXICON.es={lang:'es',name:'Espagnol',cats:['Rentrée : mi verano, la vuelta a clase','Unidad 1 : ¿Así soy yo?','Unidad 2 : Dime con quién andas','Verbes','Connecteurs'],words:L};}
+
 /* ===== Atelier oral : contenu ===== */
 {const PS=['yo','tú','él','nosotros','vosotros','ellos'];const ES_ACC=['á','é','í','ó','ú','ñ','ü'];
  const uniq=a=>[...new Set(a)];
@@ -2153,7 +2165,7 @@ function toast(t,s){const d=document.createElement('div');d.className='toast';d.
 function checkBadges(){const nw=[],P=SP();for(const [id,n,d,f] of myB(SUB)){if(!P.badges.includes(id)){let ok=false;try{ok=f(P,SUB)}catch(e){}if(ok){SP().badges.push(id);nw.push(id);toast('Trophée : '+n,d)}}}if(nw.length)save();return nw}
 
 /* ---------- Accueil ---------- */
-function renderHome(){if(USER&&FB&&Date.now()-duelT>60000)setTimeout(()=>loadDuels(),50);
+function renderHome(){if(USER&&FB&&!duelUnsub)setTimeout(()=>loadDuels(),50);
  const L=lvl(SP().xp),a=lvXp(L),b=lvXp(L+1),p=(SP().xp-a)/(b-a),C=2*Math.PI*46,g=Math.min(1,todayOk()/GOAL);
  $('#player').innerHTML=`<div class="ring"><svg viewBox="0 0 108 108"><circle cx="54" cy="54" r="46" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="9"/><circle cx="54" cy="54" r="46" fill="none" stroke="#ffe14d" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}"/></svg><b>${L}</b><small>niveau</small></div>
  <div class="pinfo"><h2>${title(L)}</h2><div class="meta"><span><strong>${SP().xp}</strong> XP · encore ${b-SP().xp} pour le niveau ${L+1}</span><span><strong>${dayStreak()}</strong> jour${dayStreak()>1?'s':''} d’affilée</span><span>Meilleure série : <strong>${SP().best}</strong></span></div>
@@ -2163,7 +2175,7 @@ function renderHome(){if(USER&&FB&&Date.now()-duelT>60000)setTimeout(()=>loadDue
  const CS=CO.filter(s=>(s.sub||'maths')===SUB);
  $('#seqs').innerHTML=CS.length?`<h2 style="font-size:28px">Cours de la classe</h2><p class="pct" style="margin:4px 0 0">${SUB==='es'?'Fiches de synthèse construites à partir du cahier, et entraînement sur les chapitres de chaque unité.':SUB==='svt'?'Fiche de synthèse fidèle au cours, et entraînement inspiré des exercices du manuel : vocabulaire, mécanismes, expériences et documents.':'Fiches de synthèse fidèles au cours de la professeure, et entraînement sur les chapitres de chaque séquence.'}</p><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))">${CS.map(s=>`<article class="seq${s.hot?' hot':''}"><span class="tag">${s.t}${s.hot?' · '+s.hot:''}</span><h3>${s.n}</h3><span class="chs">${s.chaps.map(id=>CH.find(c=>c.id===id).n).join(' · ')}</span><button class="read" data-cours="${s.id}">Lire le cours</button><span class="pct">S’entraîner sur la séquence :</span><div class="lv">${[1,2,3].map(l=>`<button data-seq="${s.id}" data-l="${l}">${LVN[l]}</button>`).join('')}</div>${(s.sub||'maths')==='maths'&&AU?`<button class="autob" data-autoseq="${s.id}">${BOLT}Automatismes de la séquence</button>`:''}</article>`).join('')}</div>`:'';
 
- const autoBlk=(SUB==='es'?oralBlk():''+(SUB==='maths'&&AU?`<section class="autoall"><div><h2>${BOLT}Automatismes</h2><p>Calculs et réflexes à faire de tête, <strong>sans calculatrice</strong>, comme dans la partie « Automatismes » des interrogations. 10 questions mélangées sur toutes les notions, ${AUT} secondes par question.</p></div><button class="big" data-auto="*"><b>Lancer les automatismes</b></button></section>`:''));
+ const autoBlk=(SUB==='es'?oralBlk()+lexBlk():''+(SUB==='maths'&&AU?`<section class="autoall"><div><h2>${BOLT}Automatismes</h2><p>Calculs et réflexes à faire de tête, <strong>sans calculatrice</strong>, comme dans la partie « Automatismes » des interrogations. 10 questions mélangées sur toutes les notions, ${AUT} secondes par question.</p></div><button class="big" data-auto="*"><b>Lancer les automatismes</b></button></section>`:''));
  const dB=duelBlk(),hasTodo=USER&&DUELS.some(d=>d.sub===SUB&&d.status==='open'&&d.to===USER.uid);
  $('#themes').innerHTML=(hasTodo?dB+autoBlk:autoBlk+dB)+TH.map((t,i)=>{if(THS[i]!==SUB)return '';const cs2=CH.filter(c=>c.th===i),st=cs2.reduce((s,c)=>s+stars(c.id),0);
   return `<section class="theme"><h2>${t}<span>${st}/${cs2.length*3} étoiles</span></h2><div class="grid">${cs2.map(c=>{const d=S.ch[c.id],s=stars(c.id),r=d&&d.t?Math.round(100*d.ok/d.t):0;
@@ -2198,7 +2210,7 @@ function next(){if(ses.i>=ses.n)return end();if(ses.mode==='boss'&&ses.lives<=0)
  lastQ=e.q;ex=Object.assign(e,{id,L});answered=false;hintUsed=false;ses.qt=AUT;render()}
 function topBar(){const c=CH.find(c=>c.id===ex.id),sq=ses.mode==='seq'?CO.find(x=>x.id===ses.seq):null;
  if(ses.mode==='boss'){const hp=Math.max(0,10-ses.score);return `<div class="top"><button class="quit" id="bQuit">← Fuir</button><span class="ttl">Boss · ${c.n}</span><span class="chip c${ex.L}">${LVN[ex.L]}</span></div><div class="bosshud" id="hud">${bossSVG(c.th,false)}<div class="bh"><strong>${BN[c.th].charAt(0).toUpperCase()+BN[c.th].slice(1)}</strong><div class="hp" aria-label="Points de vie du boss"><i style="width:${hp*10}%"></i></div><div class="row"><span class="hearts" aria-label="${ses.lives} vies">${heart(ses.lives>=1)}${heart(ses.lives>=2)}${heart(ses.lives>=3)}</span><span class="pct">Question ${ses.i+1} / 10</span></div></div></div>`}
- return `<div class="top"><button class="quit" id="bQuit">← Quitter</button><span class="ttl">${ses.mode==='review'?'Rattrapage · ':ses.mode==='duel'?'Duel · ':ses.mode==='auto'?'':sq?sq.t+' · ':''}${c.n}</span><span class="chip c${ex.L}">${LVN[ex.L]}</span>${ses.mode==='auto'?`<span class="clock${ses.qt<=10?' low':''}" id="clock">${ses.qt}s</span>`:''}${ses.mode==='chrono'?`<span class="clock${ses.t<=15?' low':''}" id="clock">${ses.t}s</span>`:''}</div>
+ return `<div class="top"><button class="quit" id="bQuit">← Quitter</button><span class="ttl">${ses.mode==='review'?'Rattrapage · ':ses.mode==='duel'?'Duel · ':ses.mode==='auto'?'':sq?sq.t+' · ':''}${c.n}</span><span class="chip c${ex.L}">${LVN[ex.L]}</span>${ses.mode==='auto'?`<span class="clock${ses.qt<=10?' low':''}" id="clock">${ses.qt}s</span>`:''}${ses.mode==='duel'?`<span class="clock" id="dClock"></span></div><div class="opp" id="dOpp">`:''}${ses.mode==='chrono'?`<span class="clock${ses.t<=15?' low':''}" id="clock">${ses.t}s</span>`:''}</div>
  ${ses.mode==='chrono'?`<div class="row" style="margin-top:10px"><span>Score : <strong>${ses.score}</strong></span><span class="combo">${ses.streak>=2?'Série ×'+ses.streak:''}</span></div>`:`${ses.mode==='review'?'<p class="pct" style="margin:8px 0 0">Rattrapage : réussis la question pour faire reculer cette erreur.</p>':''}<div class="dots" aria-label="Question ${ses.i+1} sur ${ses.n}">${Array.from({length:ses.n},(_,i)=>`<i class="${ses.res[i]===1?'k':ses.res[i]===0?'x':i===ses.i?'c':''}"></i>`).join('')}</div>`}`}
 function render(){
  const isC=!!ex.choices;
@@ -2320,62 +2332,111 @@ function oralEnd(){oralStop();const o=OR;const ch=checkBadges();save();
  $('#oAgain').onclick=()=>{const id=o.T.id,L=o.L;oralOpen(id);OR.L=L;document.querySelectorAll('[data-ol]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.ol===L))};
  OR=null}
 
-/* ===== Duels à distance ===== */
+/* ===== Duels en direct ===== */
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const SWORD='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M14.5 3H21v6.5l-9.3 9.3 1.4 1.4-1.4 1.4-2.1-2.1-3 3-1.4-1.4 3-3-2.1-2.1 1.4-1.4 1.4 1.4zM9.5 3H3v6.5l3.6 3.6 1.4-1.4L5 8.7V5h3.7l2.9 2.9 1.4-1.4z" fill="currentColor"/></svg>';
 const DKEEP=['q','choices','ans','a','t','tol','irr','absOk','ansH','unit','ph','hint','sol','sayA','sayQ','accs','lang','fig','id','L'];
-let DUELS=[],duelT=0,duelBusy=false;
-const dWin=(d)=>{if(!d.b)return null;const a=d.a,b=d.b;if(a.score!==b.score)return a.score>b.score?'a':'b';if(Math.abs(a.time-b.time)>=.1)return a.time<b.time?'a':'b';return 'n'};
-const fmtT=s=>{s=Math.round(s);return s>=60?`${Math.floor(s/60)} min ${String(s%60).padStart(2,'0')} s`:`${s} s`};
-async function loadDuels(force){if(!FB||!USER)return;if(!force&&Date.now()-duelT<30000)return;duelT=Date.now();
- try{const qs=await FB.getDocs(FB.query(FB.collection(FB.db,'duels'),FB.where('parts','array-contains',USER.uid)));const L=[];qs.forEach(d=>L.push(Object.assign({_id:d.id},d.data())));L.sort((x,y)=>(y.updatedAt||0)-(x.updatedAt||0));DUELS=L;if(!window.__dN)window.__dN=new Set();L.filter(d=>d.status==='open'&&d.to===USER.uid&&!window.__dN.has(d._id)).forEach(d=>{window.__dN.add(d._id);toast('Nouveau défi !',`${d.fromP} te défie en ${d.title}${d.sub!==SUB?' ('+((SUBS.find(x=>x[0]===d.sub)||[0,d.sub])[1])+')':''}.`)});duelRewards();renderHome()}catch(e){console.warn('duels',e)}}
-function duelRewards(){if(!S.duel)S.duel={seen:[],w:0,l:0,n:0};const D=S.duel;let ch=false;
- for(const d of DUELS){if(d.status!=='done'||D.seen.includes(d._id))continue;const me=d.from===USER.uid?'a':'b',w=dWin(d);D.seen.push(d._id);ch=true;
-  if(me==='b')continue;/* le joueur b a déjà été récompensé en fin de partie */
-  const sp=S.sp&&S.sp[d.sub]?S.sp[d.sub]:null;if(w==='a'){D.w++;if(sp)sp.xp+=60;toast('Duel gagné !',`${d.toP} n’a pas fait mieux que toi en ${d.title}. +60 XP`)}else if(w==='n'){D.n++;if(sp)sp.xp+=30;toast('Duel : égalité',`Avec ${d.toP} en ${d.title}. +30 XP`)}else{D.l++;if(sp)sp.xp+=15;toast('Duel perdu',`${d.toP} t’a battu en ${d.title}. +15 XP pour la participation`)}}
- if(D.seen.length>200)D.seen=D.seen.slice(-200);if(ch){checkBadges();save()}}
-const DUEL_SUBS=['maths','es','en'];
+const DUEL_SUBS=['maths','es','en'],INV_TTL=120000;
+let DUELS=[],duelUnsub=null,LIVE=null,liveTick=null,duelT=0;
+const dWin=d=>{const a=d.a||{},b=d.b||{};if((a.score||0)!==(b.score||0))return (a.score||0)>(b.score||0)?'a':'b';const ta=a.done?a.time:1e9,tb=b.done?b.time:1e9;if(Math.abs(ta-tb)>=.1)return ta<tb?'a':'b';return 'n'};
+const fmtT=s=>{s=Math.max(0,Math.round(s));return s>=60?`${Math.floor(s/60)} min ${String(s%60).padStart(2,'0')} s`:`${s} s`};
+const meOf=d=>d.from===USER.uid?'a':'b',opOf=d=>d.from===USER.uid?d.toP:d.fromP;
+const invAlive=d=>d.status==='invite'&&Date.now()-(d.created||0)<INV_TTL;
+function loadDuels(){/* écoute en temps réel */if(!FB||!USER||duelUnsub)return;
+ try{duelUnsub=FB.onSnapshot(FB.query(FB.collection(FB.db,'duels'),FB.where('parts','array-contains',USER.uid)),qs=>{const L=[];qs.forEach(d=>L.push(Object.assign({_id:d.id},d.data())));L.sort((x,y)=>(y.updatedAt||0)-(x.updatedAt||0));DUELS=L;duelOnChange()},e=>console.warn('duels',e))}catch(e){console.warn(e)}}
+function duelStopListen(){try{duelUnsub&&duelUnsub()}catch(e){}duelUnsub=null;DUELS=[]}
+function duelOnChange(){
+ if(LIVE){const d=DUELS.find(x=>x._id===LIVE.id);if(d){LIVE.d=d;liveStep()}}
+ if(!window.__dN)window.__dN=new Set();
+ for(const d of DUELS){if(d.to!==USER.uid||!invAlive(d)||window.__dN.has(d._id))continue;window.__dN.add(d._id);if(!LIVE)duelInviteModal(d);else toast('Défi reçu',`${d.fromP} te défie, mais tu es déjà en duel.`)}
+ if(!LIVE&&!$('#home').classList.contains('hide'))renderHome()}
 function duelBlk(){if(!DUEL_SUBS.includes(SUB))return '';
- if(!USER)return `<section class="autoall duelblk"><div><h2>${SWORD}Duels</h2><p>Défie un camarade : vous jouez les <strong>mêmes 10 questions</strong>, chacun sur son appareil, quand vous voulez. Le meilleur score gagne, et en cas d’égalité, le plus rapide.</p></div><button class="big" id="aLogin"><b>Se connecter pour jouer</b></button></section>`;
- const mine=DUELS.filter(d=>d.sub===SUB),todo=mine.filter(d=>d.status==='open'&&d.to===USER.uid),wait=mine.filter(d=>d.status==='open'&&d.from===USER.uid),done=mine.filter(d=>d.status==='done').slice(0,5),D=S.duel||{w:0,l:0,n:0};
- const row=d=>{const me=d.from===USER.uid?'a':'b',op=me==='a'?d.toP:d.fromP;
-  if(d.status==='open'&&me==='b')return `<li class="dl todo"><span><strong>${esc(op)}</strong> te défie · ${esc(d.title)}</span><span class="dbtn"><button class="btn2" data-dplay="${d._id}">Relever le défi</button><button class="btn2 ghost" data-ddel="${d._id}" aria-label="Refuser le défi">Refuser</button></span></li>`;
-  if(d.status==='open')return `<li class="dl"><span>Défi envoyé à <strong>${esc(op)}</strong> · ${esc(d.title)} · ton score ${d.a.score}/10</span><span class="small">en attente</span></li>`;
-  const w=dWin(d),res=w==='n'?'Égalité':w===me?'Gagné':'Perdu',mine2=d[me],th=d[me==='a'?'b':'a'];
-  return `<li class="dl ${w==='n'?'':w===me?'win':'lose'}"><span><strong>${res}</strong> contre ${esc(op)} · ${esc(d.title)}</span><span class="small">${mine2.score}/10 (${fmtT(mine2.time)}) contre ${th.score}/10 (${fmtT(th.time)})</span></li>`};
- return `<section class="autoall duelblk"><div style="flex:1;min-width:260px"><h2>${SWORD}Duels</h2><p>Mêmes 10 questions pour les deux joueurs, chacun sur son appareil. Meilleur score, puis le plus rapide. Bilan : <strong>${D.w} victoire${D.w>1?'s':''}</strong> · ${D.n} égalité${D.n>1?'s':''} · ${D.l} défaite${D.l>1?'s':''}.</p>
- ${todo.length||wait.length||done.length?`<ul class="dlist">${[...todo,...wait,...done].map(row).join('')}</ul>`:''}</div><button class="big" id="dNew"><b>Lancer un défi</b></button></section>`}
+ if(!USER)return `<section class="autoall duelblk"><div><h2>${SWORD}Duel en direct</h2><p>Affronte un camarade <strong>en même temps</strong>, chacun sur son appareil : mêmes questions, même compte à rebours. Le meilleur score gagne, et en cas d’égalité, le plus rapide.</p></div><button class="big" id="aLogin"><b>Se connecter pour jouer</b></button></section>`;
+ const mine=DUELS.filter(d=>d.sub===SUB),inv=mine.filter(d=>invAlive(d)&&d.to===USER.uid),done=mine.filter(d=>d.status==='done').slice(0,5),D=S.duel||{w:0,l:0,n:0};
+ const row=d=>{const me=meOf(d),op=opOf(d);if(invAlive(d))return `<li class="dl todo"><span><strong>${esc(op)}</strong> te défie en direct · ${esc(d.title)}</span><span class="dbtn"><button class="btn2" data-dacc="${d._id}">Accepter</button><button class="btn2 ghost" data-ddec="${d._id}">Refuser</button></span></li>`;
+  const w=dWin(d),o=me==='a'?'b':'a',res=w==='n'?'Égalité':w===me?'Gagné':'Perdu';return `<li class="dl ${w==='n'?'':w===me?'win':'lose'}"><span><strong>${res}</strong> contre ${esc(op)} · ${esc(d.title)}</span><span class="small">${d[me].score||0}/10 contre ${d[o].score||0}/10</span></li>`};
+ return `<section class="autoall duelblk"><div style="flex:1;min-width:260px"><h2>${SWORD}Duel en direct</h2><p>Mêmes questions, même compte à rebours, chacun sur son appareil. Bilan : <strong>${D.w} victoire${D.w>1?'s':''}</strong> · ${D.n} égalité${D.n>1?'s':''} · ${D.l} défaite${D.l>1?'s':''}.</p>
+ ${inv.length||done.length?`<ul class="dlist">${[...inv,...done].map(row).join('')}</ul>`:''}</div><button class="big" id="dNew"><b>Défier quelqu’un</b></button></section>`}
 function duelNewModal(){const m=document.createElement('div');m.className='modal';const chs=CH.filter(c=>(c.sub||'maths')===SUB);
- m.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="dt" class="mbox"><h3 id="dt" style="font-size:24px">Lancer un défi</h3><form id="fDuel" autocomplete="off"><label>Pseudo de ton adversaire<input id="dP" autocapitalize="off" maxlength="20" required></label>
+ m.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="dt" class="mbox"><h3 id="dt" style="font-size:24px">Duel en direct</h3><form id="fDuel" autocomplete="off"><label>Pseudo de ton adversaire<input id="dP" autocapitalize="off" maxlength="20" required></label>
  <label>Chapitre<select id="dC">${TH.map((t,i)=>THS[i]===SUB?`<optgroup label="${esc(t)}">${chs.filter(c=>c.th===i).map(c=>`<option value="${c.id}">${esc(c.n)}</option>`).join('')}</optgroup>`:'').join('')}</select></label>
- <span class="small" style="display:block;margin-top:6px">Niveau</span><div class="dlv" id="dL">${[1,2,3].map(l=>`<button type="button" data-dl="${l}" aria-pressed="${l===2}">${LVN[l]}</button>`).join('')}</div>
- <p class="small">Tu joues d’abord tes 10 questions, sans coup de pouce ; ton adversaire recevra ensuite exactement les mêmes.</p><p class="warn" id="dE" role="alert"></p>
- <button class="go" type="submit" style="width:100%">Jouer mes 10 questions</button><button type="button" class="btn2" data-a="no" style="width:100%;margin-top:8px">Annuler</button></form></div>`;document.body.appendChild(m);
- let L=2;m.querySelectorAll('[data-dl]').forEach(b=>b.onclick=()=>{L=+b.dataset.dl;m.querySelectorAll('[data-dl]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+ <span class="small" style="display:block;margin-top:6px">Niveau</span><div class="dlv">${[1,2,3].map(l=>`<button type="button" data-dl="${l}" aria-pressed="${l===2}">${LVN[l]}</button>`).join('')}</div>
+ <span class="small" style="display:block;margin-top:6px">Temps limite</span><div class="dlv">${[[90,'1 min 30'],[120,'2 min'],[180,'3 min']].map(([v,n])=>`<button type="button" data-dd="${v}" aria-pressed="${v===120}">${n}</button>`).join('')}</div>
+ <p class="small">Ton adversaire doit avoir l’appli ouverte : il reçoit l’invitation tout de suite et a 2 minutes pour l’accepter. Vous jouez ensuite les mêmes 10 questions, en même temps.</p><p class="warn" id="dE" role="alert"></p>
+ <button class="go" type="submit" style="width:100%">Envoyer l’invitation</button><button type="button" class="btn2" data-a="no" style="width:100%;margin-top:8px">Annuler</button></form></div>`;document.body.appendChild(m);
+ let L=2,dur=120;m.querySelectorAll('[data-dl]').forEach(b=>b.onclick=()=>{L=+b.dataset.dl;m.querySelectorAll('[data-dl]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+ m.querySelectorAll('[data-dd]').forEach(b=>b.onclick=()=>{dur=+b.dataset.dd;m.querySelectorAll('[data-dd]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
  m.addEventListener('click',e=>{if(e.target.dataset.a==='no'||e.target===m)m.remove()});m.querySelector('#dP').focus();
  m.querySelector('#fDuel').addEventListener('submit',async e=>{e.preventDefault();const E=m.querySelector('#dE'),p=m.querySelector('#dP').value.trim(),s=slug(p);E.textContent='';if(!s){E.textContent='Écris un pseudo.';return}
   try{const d=await FB.getDoc(FB.doc(FB.db,'pseudos',s));if(!d.exists()){E.textContent='Aucun compte avec ce pseudo.';return}const uid=d.data().uid;if(uid===USER.uid){E.textContent='Tu ne peux pas te défier toi-même !';return}
-   const id=m.querySelector('#dC').value;m.remove();duelStart({mode:'new',to:uid,toP:p,chap:id,L})}catch(err){E.textContent='Connexion impossible. Réessaie.'}})}
+   const id=m.querySelector('#dC').value,c=CH.find(x=>x.id===id),qs=JSON.stringify(duelGen(id,L)),now=Date.now();
+   const ref=await FB.addDoc(FB.collection(FB.db,'duels'),{mode:'live',from:USER.uid,fromP:PSEUDO,to:uid,toP:p,parts:[USER.uid,uid],sub:SUB,chap:id,L,dur,title:`${c.n} · ${LVN[L]}`,qs,status:'invite',startAt:0,a:{score:0,n:0,done:false,time:0},b:{score:0,n:0,done:false,time:0},created:now,updatedAt:now});
+   m.remove();liveEnter(ref.id,'a')}catch(err){E.textContent='Envoi impossible : vérifie ta connexion (et que les règles Firebase sont à jour).'}})}
+function duelInviteModal(d){const m=document.createElement('div');m.className='modal';
+ m.innerHTML=`<div role="dialog" aria-modal="true" class="mbox"><h3 style="font-size:24px">${SWORD} Défi en direct !</h3><p><strong>${esc(d.fromP)}</strong> te défie maintenant :<br>${esc(d.title)} · ${fmtT(d.dur)}${d.sub!==SUB?` (${esc((SUBS.find(x=>x[0]===d.sub)||[0,d.sub])[1])})`:''}.</p><button class="go" id="iAcc" style="width:100%">Accepter et jouer</button><button class="btn2" id="iDec" style="width:100%;margin-top:8px">Refuser</button></div>`;document.body.appendChild(m);
+ m.querySelector('#iAcc').onclick=()=>{m.remove();duelAccept(d._id)};m.querySelector('#iDec').onclick=()=>{m.remove();duelDecline(d._id)}}
+async function duelAccept(id){const d=DUELS.find(x=>x._id===id);if(!d||!invAlive(d)){toast('Trop tard','Cette invitation a expiré.');return}
+ if(d.sub!==SUB){SUB=d.sub;try{localStorage.setItem('maths2de-sub',SUB)}catch(e){}}
+ try{await FB.updateDoc(FB.doc(FB.db,'duels',id),{status:'go',startAt:Date.now()+6000,updatedAt:Date.now()});liveEnter(id,'b')}catch(e){toast('Impossible','Vérifie ta connexion.')}}
+function duelDecline(id){FB.updateDoc(FB.doc(FB.db,'duels',id),{status:'declined',updatedAt:Date.now()}).catch(()=>{})}
 function duelGen(id,L){const out=[],seen=new Set();for(let i=0;i<10;i++){let e=null;for(let k=0;k<60;k++){try{e=G[id](L)}catch(err){e=null}if(e&&!seen.has(qKey(e)))break}if(!e)continue;seen.add(qKey(e));const o={};DKEEP.forEach(f=>{if(e[f]!==undefined)o[f]=e[f]});o.id=id;o.L=L;if(o.fig)o.fig=packFig(o.fig);out.push(o)}return out}
-function duelStart(o){let pre,duel;
- if(o.mode==='new'){pre=duelGen(o.chap,o.L);const c=CH.find(x=>x.id===o.chap);duel={mode:'new',to:o.to,toP:o.toP,chap:o.chap,L:o.L,title:`${c.n} · ${LVN[o.L]}`}}
- else{const d=o.d;try{pre=JSON.parse(d.qs)}catch(e){toast('Défi illisible','Ce défi ne peut pas être joué.');return}duel={mode:'answer',d}}
- start('duel',{pre,duel})}
-async function duelFinish(s){const score=s.score,time=Math.round((Date.now()-s.t0)/100)/10,du=s.duel;let msg='',ok=true;
- if(du.mode==='new'){try{const qs=JSON.stringify(s.pre);if(qs.length>290000)throw new Error('size');
-   await FB.addDoc(FB.collection(FB.db,'duels'),{from:USER.uid,fromP:PSEUDO,to:du.to,toP:du.toP,parts:[USER.uid,du.to],sub:SUB,chap:du.chap,L:du.L,title:du.title,qs,a:{score,time},b:null,status:'open',created:Date.now(),updatedAt:Date.now()});
-   msg=`Défi envoyé à <strong>${esc(du.toP)}</strong> ! Il ou elle verra ton défi à sa prochaine connexion. Ton score : <strong>${score}/10</strong> en ${fmtT(time)}.`}catch(e){ok=false;msg='Le défi n’a pas pu être envoyé (connexion, ou règles Firebase pas encore mises à jour).'}}
- else{const d=du.d;try{await FB.updateDoc(FB.doc(FB.db,'duels',d._id),{b:{score,time},status:'done',updatedAt:Date.now()});
-   if(!S.duel)S.duel={seen:[],w:0,l:0,n:0};S.duel.seen.push(d._id);const dd=Object.assign({},d,{b:{score,time}}),w=dWin(dd);let g=15;if(w==='b'){S.duel.w++;g=60}else if(w==='n'){S.duel.n++;g=30}else S.duel.l++;SP().xp+=g;
-   msg=`${w==='b'?'<strong>Victoire !</strong>':w==='n'?'<strong>Égalité !</strong>':'<strong>Défaite…</strong>'} Toi : ${score}/10 en ${fmtT(time)} · ${esc(d.fromP)} : ${d.a.score}/10 en ${fmtT(d.a.time)}. +${g} XP.`}catch(e){ok=false;msg='Le résultat n’a pas pu être enregistré. Vérifie ta connexion.'}}
- checkBadges();save();duelT=0;loadDuels(true);return {msg,ok,score,time}}
+/* --- déroulement d'une partie en direct --- */
+function liveEnter(id,me){LIVE={id,me,phase:'wait',d:DUELS.find(x=>x._id===id)||null,t0:Date.now(),done:false,rewarded:false};show('play');liveStep();clearInterval(liveTick);liveTick=setInterval(liveStep,250)}
+function liveQuit(){if(!LIVE)return;const L0=LIVE;if(L0.phase==='wait'&&L0.me==='a')FB.updateDoc(FB.doc(FB.db,'duels',L0.id),{status:'cancelled',updatedAt:Date.now()}).catch(()=>{});clearInterval(liveTick);LIVE=null}
+function liveStep(){const L0=LIVE;if(!L0)return;const d=L0.d,now=Date.now();
+ if(L0.phase==='wait'){
+  if(d&&d.status==='go'&&d.startAt){L0.phase='count';return liveStep()}
+  const left=Math.ceil((INV_TTL-(now-(d?d.created:L0.t0)))/1000);
+  if(d&&(d.status==='declined'||d.status==='cancelled'||left<=0)){clearInterval(liveTick);if(L0.me==='a'&&d.status==='invite')FB.updateDoc(FB.doc(FB.db,'duels',L0.id),{status:'cancelled',updatedAt:now}).catch(()=>{});LIVE=null;$('#playIn').innerHTML=`<div class="card sum"><h2>${SWORD} Pas de duel cette fois</h2><p>${d.status==='declined'?esc(d.toP)+' a refusé le défi.':'L’invitation a expiré : '+esc(d?d.toP:'ton adversaire')+' n’a pas répondu à temps.'}</p><button class="big" id="bHome"><b>Retour à l’accueil</b></button></div>`;return}
+  if(!$('#lvWait'))$('#playIn').innerHTML=`<div class="top"><button class="quit" id="bQuit">← Annuler</button><span class="ttl">Duel en direct</span></div><div class="card sum" id="lvWait"><h2>${SWORD} En attente de <span id="lvWho">${esc(d?d.toP:'ton adversaire')}</span>…</h2><p>${esc(d?d.title:'')}</p><p class="small">Dis-lui d’ouvrir l’appli : l’invitation s’affiche aussitôt.</p><div class="score"><mark id="lvLeft">${left}</mark> s</div></div>`;
+  else{$('#lvLeft').textContent=left;if(d&&$('#lvWho'))$('#lvWho').textContent=d.toP}return}
+ if(L0.phase==='count'){const s=Math.ceil((d.startAt-now)/1000);if(s<=0){L0.phase='play';return liveBegin()}
+  const op=L0.me==='a'?d.toP:d.fromP;$('#playIn').innerHTML=`<div class="card sum"><h2>${SWORD} ${esc(d.fromP)} contre ${esc(d.toP)}</h2><p>${esc(d.title)} · ${fmtT(d.dur)} pour 10 questions</p><div class="score count"><mark>${s}</mark></div><p class="small">Prépare-toi : ${esc(op)} commence en même temps que toi.</p></div>`;return}
+ if(L0.phase==='play'){const rem=(d.startAt+d.dur*1000-now)/1000,c=$('#dClock'),o=$('#dOpp'),od=d[L0.me==='a'?'b':'a']||{};
+  if(c){c.textContent=fmtT(rem);c.classList.toggle('low',rem<=15)}if(o)o.innerHTML=`${esc(L0.me==='a'?d.toP:d.fromP)} : <strong>${od.score||0}</strong> ✔ · ${od.n||0}/10${od.done?' · fini':''}`;
+  if(rem<=0&&ses&&ses.mode==='duel'&&!L0.done){L0.done=true;end()}return}
+ if(L0.phase==='end')liveResult()}
+function liveBegin(){const d=LIVE.d;let pre;try{pre=JSON.parse(d.qs)}catch(e){toast('Duel illisible','');LIVE=null;home();return}start('duel',{pre,duel:{id:d._id}})}
+function liveSync(fin){if(!LIVE||!ses||ses.mode!=='duel')return;const k=LIVE.me,o={score:ses.score,n:(ses.res||[]).length,done:!!fin,time:fin?Math.round((Date.now()-LIVE.d.startAt)/100)/10:0};
+ FB.updateDoc(FB.doc(FB.db,'duels',LIVE.id),{[k]:o,updatedAt:Date.now()}).catch(()=>{})}
+async function endDuel(){if(!LIVE){home();return}LIVE.done=true;LIVE.score=ses.score;LIVE.res=(ses.res||[]).slice();liveSync(true);LIVE.phase='end';LIVE.endAt=Date.now();liveResult()}
+function liveResult(){const L0=LIVE;if(!L0)return;const d=L0.d,me=L0.me,o=me==='a'?'b':'a',op=me==='a'?d.toP:d.fromP,od=d[o]||{},deadline=d.startAt+d.dur*1000+8000,over=od.done||Date.now()>deadline;
+ if(!over){if(!$('#lvEnd'))$('#playIn').innerHTML=`<div class="card sum" id="lvEnd"><h2>${SWORD} Terminé !</h2><div class="score"><mark>${L0.score}</mark>/10</div><p id="lvOpp"></p><p class="small">On attend la fin de la partie de ${esc(op)}…</p></div>`;const p=$('#lvOpp');if(p)p.innerHTML=`${esc(op)} : <strong>${od.score||0}</strong> ✔ · ${od.n||0}/10`;return}
+ clearInterval(liveTick);const dd=Object.assign({},d,{[me]:{score:L0.score,done:true,time:(d[me]||{}).time||(L0.endAt-d.startAt)/1000}}),w=dWin(dd);
+ if(!S.duel)S.duel={seen:[],w:0,l:0,n:0};let g=0;if(!S.duel.seen.includes(d._id)){S.duel.seen.push(d._id);if(S.duel.seen.length>200)S.duel.seen=S.duel.seen.slice(-200);g=w===me?60:w==='n'?30:15;if(w===me)S.duel.w++;else if(w==='n')S.duel.n++;else S.duel.l++;SP().xp+=g;checkBadges();save()}
+ if(d.status!=='done')FB.updateDoc(FB.doc(FB.db,'duels',d._id),{status:'done',updatedAt:Date.now()}).catch(()=>{});
+ const mt=(dd[me].time),ot=od.time;
+ $('#playIn').innerHTML=`<div class="card sum"><h2>${SWORD} ${w===me?'Victoire !':w==='n'?'Égalité !':'Défaite…'}</h2><p>${esc(d.title)}</p>
+ <div class="vs"><div><span>Toi</span><mark>${L0.score}</mark><small>${od?fmtT(mt):''}</small></div><b>contre</b><div><span>${esc(op)}</span><mark>${od.score||0}</mark><small>${od.done?fmtT(ot):'temps écoulé'}</small></div></div>
+ <div class="dots">${(L0.res||[]).map(x=>`<i class="${x?'k':'x'}"></i>`).join('')}</div><p>${L0.score===(od.score||0)&&w!=='n'?'Même score : départagés par le temps. ':''}${g?'+'+g+' XP':''}</p>
+ <div class="row" style="justify-content:center;gap:10px;margin-top:16px;flex-wrap:wrap"><button class="big" id="bHome"><b>Retour à l’accueil</b></button></div></div>`;LIVE=null}
 
-function home(){oralStop();OR=null;clearInterval(timer);clearInterval(qtimer);timer=null;ses=null;renderHome();show('home')}
-async function endDuel(){const s=ses;$('#playIn').innerHTML=`<div class="card sum"><h2>${SWORD} Duel terminé</h2><p>Enregistrement du résultat…</p></div>`;
- const r=await duelFinish(s);s.newB.push(...checkBadges());
- $('#playIn').innerHTML=`<div class="card sum"><h2>${SWORD} Duel · ${esc(s.duel.mode==='new'?s.duel.title:s.duel.d.title)}</h2><div class="score"><mark>${r.score}</mark>/10</div><p>${fmtT(r.time)}</p><div class="dots">${s.res.map(x=>`<i class="${x==='k'||x===1||x===true?'k':x==='c'?'c':'x'}"></i>`).join('')}</div><p class="${r.ok?'':'warn'}" style="margin-top:12px">${r.msg}</p>
- <div class="row" style="justify-content:center;gap:10px;margin-top:16px;flex-wrap:wrap"><button class="big" id="bHome"><b>Retour à l’accueil</b></button></div></div>`;
-}
+{const _sub=submit;submit=function(...a){_sub(...a);if(ses&&ses.mode==='duel'&&LIVE)liveSync(false)}}
+/* ===== Lexique bilingue ===== */
+const lexN=t=>String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[’']/g,' ');
+const lexK=t=>lexN(t).replace(/^(el|la|los|las|lo|un|una|unos|unas|l|le|les|se|s)\s+/,'').replace(/^[¿¡(]+/,'');
+let LX={sub:null,dir:'es',cat:'',q:''};
+function lexBlk(){const X=(window.LEXICON||{})[SUB];if(!X)return '';return `<section class="autoall lexblk"><div><h2>${BOOK}Lexique ${X.name.toLowerCase()} ⇄ français</h2><p>Tous les mots et expressions vus en classe (${X.words.length}), classés par unité, avec recherche dans les deux langues et prononciation.</p></div><button class="big" id="lexOpen"><b>Ouvrir le lexique</b></button></section>`}
+const BOOK='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5a1.5 1.5 0 0 0 0 3H20v-2h0v2H6.5A2.5 2.5 0 0 1 4 19.5zM8 6v2h8V6z" fill="currentColor"/></svg>';
+function openLex(){const X=window.LEXICON[SUB];LX.sub=SUB;
+ $('#coursIn').innerHTML=`<div class="top"><button class="quit" id="cClose">← Fermer le lexique</button><span class="ttl"></span></div><div class="card lexcard"><h1>Lexique ${X.name.toLowerCase()} ⇄ français</h1>
+ <div class="lexbar"><input id="lexQ" type="search" placeholder="Chercher un mot en ${X.name.toLowerCase()} ou en français" autocomplete="off" aria-label="Chercher un mot"><div class="dlv" id="lexDir"><button type="button" data-ld="${X.lang}" aria-pressed="true">${X.name} → français</button><button type="button" data-ld="fr" aria-pressed="false">Français → ${X.name.toLowerCase()}</button></div></div>
+ <div class="lexcats" id="lexCats"><button data-lc="" aria-pressed="true">Tout</button>${X.cats.map(c=>`<button data-lc="${esc(c)}" aria-pressed="false">${esc(c)}</button>`).join('')}</div>
+ <p class="small" id="lexN"></p><div id="lexL"></div></div>`;
+ LX.dir=X.lang;LX.cat='';LX.q='';lexRender();
+ $('#lexQ').oninput=e=>{LX.q=e.target.value;lexRender()};
+ document.querySelectorAll('[data-ld]').forEach(b=>b.onclick=()=>{LX.dir=b.dataset.ld;document.querySelectorAll('[data-ld]').forEach(x=>x.setAttribute('aria-pressed',x===b));lexRender()});
+ document.querySelectorAll('[data-lc]').forEach(b=>b.onclick=()=>{LX.cat=b.dataset.lc;document.querySelectorAll('[data-lc]').forEach(x=>x.setAttribute('aria-pressed',x===b));lexRender()});
+ $('#lexL').onclick=e=>{const b=e.target.closest('[data-lsay]');if(b)speakSeq([[X.lang,b.dataset.lsay]])};
+ $('#cov').classList.remove('hide');$('#cov').scrollTop=0;document.body.style.overflow='hidden';$('#cClose').focus({preventScroll:true})}
+function lexRender(){const X=window.LEXICON[LX.sub],q=lexN(LX.q.trim()),src=LX.dir==='fr'?'fr':'es',dst=src==='fr'?'es':'fr';
+ let W=X.words.filter(w=>(!LX.cat||w.cat===LX.cat)&&(!q||lexN(w.es).includes(q)||lexN(w.fr).includes(q)));
+ W=W.slice().sort((a,b)=>lexK(a[src]).localeCompare(lexK(b[src]),'fr'));
+ const groups={};W.forEach(w=>{const l=(lexK(w[src])[0]||'#').toUpperCase();(groups[l]=groups[l]||[]).push(w)});
+ $('#lexN').textContent=`${W.length} mot${W.length>1?'s':''}${q?' trouvé'+(W.length>1?'s':''):''}`;
+ $('#lexL').innerHTML=W.length?Object.keys(groups).map(l=>`<h3 class="lexh">${l}</h3><ul class="lexul">${groups[l].map(w=>`<li><span class="lx1" ${src==='es'?`lang="${X.lang}"`:''}>${esc(w[src])}</span><span class="lx2" ${dst==='es'?`lang="${X.lang}"`:''}>${esc(w[dst])}</span><button class="lxs" data-lsay="${esc(w.es)}" aria-label="Écouter ${esc(w.es)}">${spk}</button>${LX.cat?'':`<span class="lxc">${esc(w.cat.split(' : ')[0])}</span>`}</li>`).join('')}</ul>`).join(''):'<p>Aucun mot ne correspond à ta recherche.</p>'}
+
+function home(){oralStop();OR=null;liveQuit();clearInterval(timer);clearInterval(qtimer);timer=null;ses=null;renderHome();show('home')}
 function endBoss(){const s=ses,c=CH.find(x=>x.id===s.chap),win=s.lives>0&&s.i>=10,sec=Math.round((Date.now()-s.t0)/1000),b=S.boss[c.id]||(S.boss[c.id]={win:false,tries:0,best:0});b.tries++;b.best=Math.max(b.best||0,s.score);let bonus=0;
  if(win){const first=!b.win;b.win=true;b.time=b.time?Math.min(b.time,sec):sec;bonus=first?150:50;SP().xp+=bonus;s.xp+=bonus}
  save();s.newB.push(...checkBadges());const nm=BN[c.th].charAt(0).toUpperCase()+BN[c.th].slice(1),mm=Math.floor(sec/60)+' min '+String(sec%60).padStart(2,'0')+' s';
@@ -2391,7 +2452,7 @@ function endReview(){const s=ses;save();s.newB.push(...checkBadges());const left
 
 /* ---------- Événements ---------- */
 $('#seqs').addEventListener('click',e=>{const ba=e.target.closest('button[data-autoseq]');if(ba){start('auto',{seq:ba.dataset.autoseq});return}const b=e.target.closest('button[data-seq]');if(b)start('seq',{seq:b.dataset.seq,level:+b.dataset.l})});
-$('#themes').addEventListener('click',e=>{if(e.target.closest('#dNew')){duelNewModal();return}const dp=e.target.closest('[data-dplay]');if(dp){const d=DUELS.find(x=>x._id===dp.dataset.dplay);if(d)duelStart({mode:'answer',d});return}const dd=e.target.closest('[data-ddel]');if(dd){FB.deleteDoc(FB.doc(FB.db,'duels',dd.dataset.ddel)).then(()=>{DUELS=DUELS.filter(x=>x._id!==dd.dataset.ddel);renderHome()}).catch(()=>toast('Impossible','Vérifie ta connexion.'));return}const bo=e.target.closest('button[data-oral]');if(bo){oralOpen(bo.dataset.oral);return}const ba=e.target.closest('button[data-auto]');if(ba){start('auto',{chap:ba.dataset.auto==='*'?undefined:ba.dataset.auto});return}const bb=e.target.closest('button[data-boss]');if(bb){start('boss',{chap:bb.dataset.boss});return}const b=e.target.closest('button[data-ch]');if(b)start('train',{chap:b.dataset.ch,level:+b.dataset.l})});
+$('#themes').addEventListener('click',e=>{if(e.target.closest('#lexOpen')){openLex();return}if(e.target.closest('#dNew')){duelNewModal();return}const da=e.target.closest('[data-dacc]');if(da){duelAccept(da.dataset.dacc);return}const dc=e.target.closest('[data-ddec]');if(dc){duelDecline(dc.dataset.ddec);return}const bo=e.target.closest('button[data-oral]');if(bo){oralOpen(bo.dataset.oral);return}const ba=e.target.closest('button[data-auto]');if(ba){start('auto',{chap:ba.dataset.auto==='*'?undefined:ba.dataset.auto});return}const bb=e.target.closest('button[data-boss]');if(bb){start('boss',{chap:bb.dataset.boss});return}const b=e.target.closest('button[data-ch]');if(b)start('train',{chap:b.dataset.ch,level:+b.dataset.l})});
 $('#bMission').addEventListener('click',()=>start('mission'));
 $('#subs').addEventListener('click',e=>{const b=e.target.closest('[data-sub]');if(!b||b.disabled)return;SUB=b.dataset.sub;try{localStorage.setItem('maths2de-sub',SUB)}catch(e){}renderHome();$('#subs').scrollIntoView({block:'start',behavior:'smooth'})});
 document.addEventListener('click',e=>{const s=e.target.closest('[data-say]');if(s){e.preventDefault();say(s.dataset.say)}});
@@ -2463,12 +2524,12 @@ document.addEventListener('click',e=>{if(e.target.closest('#aLogin'))loginModal(
  const [A,Au,F]=await Promise.all([import(FBB+'firebase-app.js'),import(FBB+'firebase-auth.js'),import(FBB+'firebase-firestore.js')]);
  const app=A.initializeApp(FB_CONF);FB={auth:Au.getAuth(app),db:F.getFirestore(app),...Au,...F};
  FB.onAuthStateChanged(FB.auth,async u=>{
-  if(!u){USER=null;USERKEY=null;PSEUDO='';PARENTS=[];let g=def();try{const r=localStorage.getItem(KEY);if(r)g=Object.assign(def(),JSON.parse(r))}catch(e){}S=g;cloudState='ready';renderHome();return}
+  if(!u){duelStopListen();USER=null;USERKEY=null;PSEUDO='';PARENTS=[];let g=def();try{const r=localStorage.getItem(KEY);if(r)g=Object.assign(def(),JSON.parse(r))}catch(e){}S=g;cloudState='ready';renderHome();return}
   USER=u;cloudState='ready';
   try{const d=await FB.getDoc(FB.doc(FB.db,'users',u.uid));
    if(d.exists()){const v=d.data();PSEUDO=v.pseudo||PSEUDO||u.email.split('@')[0];PARENTS=v.parents||[];try{S=Object.assign(def(),JSON.parse(v.state||'{}'))}catch(e){S=def()}}
    else{PSEUDO=PSEUDO||u.email.split('@')[0];let g=def();try{const r=localStorage.getItem(KEY);if(r)g=Object.assign(def(),JSON.parse(r))}catch(e){}S=g;await pushNow();try{localStorage.removeItem(KEY)}catch(e){}if(g.tot>0)toast('Progression importée','Ce que tu avais fait sur cet appareil est maintenant dans ton compte.')}
-   USERKEY=KEY+'-u-'+u.uid;try{localStorage.setItem(USERKEY,JSON.stringify(S))}catch(e){}duelT=0;setTimeout(()=>loadDuels(true),300);
+   USERKEY=KEY+'-u-'+u.uid;try{localStorage.setItem(USERKEY,JSON.stringify(S))}catch(e){}setTimeout(()=>loadDuels(),300);
   }catch(e){console.warn(e);toast('Mode hors ligne','La progression sera synchronisée plus tard.')}
   renderHome()});
 }catch(e){cloudState='off';renderHome()}})();
