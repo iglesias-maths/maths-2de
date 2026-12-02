@@ -98,6 +98,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--hl);outline-off
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(217,72,15,.5)}50%{box-shadow:0 0 0 12px rgba(217,72,15,0)}}
 .oheard{min-height:24px;text-align:center;margin:10px 0}.otype{margin:6px 0 4px}.otype summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}.ores{font-weight:600;color:#11643f;margin:2px 0 6px}:root[data-theme=dark] .ores{color:#7fdcaa}
 .orlv button{min-width:140px}.orlv button[aria-pressed=true]{background:#2a9d4b;color:#fff;border-color:#2a9d4b}
+.dlv{display:flex;gap:6px;margin:6px 0 4px}.dlv button{flex:1;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:inherit;font-weight:700;cursor:pointer}.dlv button[aria-pressed=true]{background:#2a9d4b;color:#fff;border-color:#2a9d4b}
+.modal select{width:100%;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:inherit;font:inherit;padding:0 10px;margin-top:4px}
+.dlist{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-direction:column;gap:8px}.dl{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:var(--card);border:1.5px solid var(--line)}
+.dl.todo{border-color:#e8590c;background:rgba(232,89,12,.08)}.dl.win{border-color:#2a9d4b}.dl.lose{border-color:#c92a2a}.dbtn{display:flex;gap:6px}.btn2.ghost{background:transparent}
 .chip{font-size:13px;border-radius:20px;padding:4px 10px;font-weight:600;white-space:nowrap}
 .c1{background:#f3d9c3;color:#7a4110}.c2{background:#e2e6ee;color:#3c4a66}.c3{background:#ffe9a3;color:#7a5c00}
 .dots{display:flex;gap:6px;margin:14px 0 0}
@@ -2125,6 +2129,8 @@ const BADGES=[
  ['esfbi','Agente FBI','Une étoile dans tous les points de grammaire',()=>CH.filter(c=>c.th===7).every(c=>stars(c.id)>=1),['es']],
  ['svtexp','Expérimentateur','Une étoile dans « Raisonner sur des expériences et des documents »',()=>stars('svt_exp')>=1,['svt']],
  ['svthor','Maître des hormones','3 étoiles dans « Le contrôle hypothalamo-hypophysaire »',()=>stars('svt_hormo')===3,['svt']],
+ ['duel1','Duelliste','Gagner un premier duel',()=>(S.duel||{}).w>=1,['maths','es','en']],
+ ['duel5','Champion des duels','Gagner 5 duels',()=>(S.duel||{}).w>=5,['maths','es','en']],
  ['tour','Tour du programme','Une étoile dans chaque chapitre',(P,s)=>CHS(s).every(c=>stars(c.id)>=1)],
  ['maitre','Maître','3 étoiles dans 5 chapitres',(P,s)=>CHS(s).filter(c=>stars(c.id)===3).length>=5],
  ['legende','Légende','3 étoiles dans tous les chapitres',(P,s)=>CHS(s).every(c=>stars(c.id)===3)]];
@@ -2147,7 +2153,7 @@ function toast(t,s){const d=document.createElement('div');d.className='toast';d.
 function checkBadges(){const nw=[],P=SP();for(const [id,n,d,f] of myB(SUB)){if(!P.badges.includes(id)){let ok=false;try{ok=f(P,SUB)}catch(e){}if(ok){SP().badges.push(id);nw.push(id);toast('Trophée : '+n,d)}}}if(nw.length)save();return nw}
 
 /* ---------- Accueil ---------- */
-function renderHome(){
+function renderHome(){if(USER&&FB&&Date.now()-duelT>60000)setTimeout(()=>loadDuels(),50);
  const L=lvl(SP().xp),a=lvXp(L),b=lvXp(L+1),p=(SP().xp-a)/(b-a),C=2*Math.PI*46,g=Math.min(1,todayOk()/GOAL);
  $('#player').innerHTML=`<div class="ring"><svg viewBox="0 0 108 108"><circle cx="54" cy="54" r="46" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="9"/><circle cx="54" cy="54" r="46" fill="none" stroke="#ffe14d" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}"/></svg><b>${L}</b><small>niveau</small></div>
  <div class="pinfo"><h2>${title(L)}</h2><div class="meta"><span><strong>${SP().xp}</strong> XP · encore ${b-SP().xp} pour le niveau ${L+1}</span><span><strong>${dayStreak()}</strong> jour${dayStreak()>1?'s':''} d’affilée</span><span>Meilleure série : <strong>${SP().best}</strong></span></div>
@@ -2157,8 +2163,9 @@ function renderHome(){
  const CS=CO.filter(s=>(s.sub||'maths')===SUB);
  $('#seqs').innerHTML=CS.length?`<h2 style="font-size:28px">Cours de la classe</h2><p class="pct" style="margin:4px 0 0">${SUB==='es'?'Fiches de synthèse construites à partir du cahier, et entraînement sur les chapitres de chaque unité.':SUB==='svt'?'Fiche de synthèse fidèle au cours, et entraînement inspiré des exercices du manuel : vocabulaire, mécanismes, expériences et documents.':'Fiches de synthèse fidèles au cours de la professeure, et entraînement sur les chapitres de chaque séquence.'}</p><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))">${CS.map(s=>`<article class="seq${s.hot?' hot':''}"><span class="tag">${s.t}${s.hot?' · '+s.hot:''}</span><h3>${s.n}</h3><span class="chs">${s.chaps.map(id=>CH.find(c=>c.id===id).n).join(' · ')}</span><button class="read" data-cours="${s.id}">Lire le cours</button><span class="pct">S’entraîner sur la séquence :</span><div class="lv">${[1,2,3].map(l=>`<button data-seq="${s.id}" data-l="${l}">${LVN[l]}</button>`).join('')}</div>${(s.sub||'maths')==='maths'&&AU?`<button class="autob" data-autoseq="${s.id}">${BOLT}Automatismes de la séquence</button>`:''}</article>`).join('')}</div>`:'';
 
- const autoBlk=SUB==='es'?oralBlk():SUB==='maths'&&AU?`<section class="autoall"><div><h2>${BOLT}Automatismes</h2><p>Calculs et réflexes à faire de tête, <strong>sans calculatrice</strong>, comme dans la partie « Automatismes » des interrogations. 10 questions mélangées sur toutes les notions, ${AUT} secondes par question.</p></div><button class="big" data-auto="*"><b>Lancer les automatismes</b></button></section>`:'';
- $('#themes').innerHTML=autoBlk+TH.map((t,i)=>{if(THS[i]!==SUB)return '';const cs2=CH.filter(c=>c.th===i),st=cs2.reduce((s,c)=>s+stars(c.id),0);
+ const autoBlk=(SUB==='es'?oralBlk():''+(SUB==='maths'&&AU?`<section class="autoall"><div><h2>${BOLT}Automatismes</h2><p>Calculs et réflexes à faire de tête, <strong>sans calculatrice</strong>, comme dans la partie « Automatismes » des interrogations. 10 questions mélangées sur toutes les notions, ${AUT} secondes par question.</p></div><button class="big" data-auto="*"><b>Lancer les automatismes</b></button></section>`:''));
+ const dB=duelBlk(),hasTodo=USER&&DUELS.some(d=>d.sub===SUB&&d.status==='open'&&d.to===USER.uid);
+ $('#themes').innerHTML=(hasTodo?dB+autoBlk:autoBlk+dB)+TH.map((t,i)=>{if(THS[i]!==SUB)return '';const cs2=CH.filter(c=>c.th===i),st=cs2.reduce((s,c)=>s+stars(c.id),0);
   return `<section class="theme"><h2>${t}<span>${st}/${cs2.length*3} étoiles</span></h2><div class="grid">${cs2.map(c=>{const d=S.ch[c.id],s=stars(c.id),r=d&&d.t?Math.round(100*d.ok/d.t):0;
    return `<article class="ch"><div class="row"><h3>${c.n}</h3><div class="stars" aria-label="${s} étoile${s>1?'s':''} sur 3">${star(s>=1)}${star(s>=2)}${star(s>=3)}</div></div>
    <div><div class="row pct"><span>${d&&d.t?`${r} % de réussite`:'Pas encore commencé'}</span><span>${d&&d.t?d.t+' exo'+(d.t>1?'s':''):''}</span></div><div class="bar"><i style="width:${r}%"></i></div></div>
@@ -2173,7 +2180,7 @@ let ses=null,ex=null,answered=false,hintUsed=false,timer=null,lastQ='';
 const qKey=e=>String(e.q).replace(/<svg[\s\S]*?<\/svg>/g,'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
 let chronoL=1;
 function show(v){$('#home').classList.toggle('hide',v!=='home');$('#play').classList.toggle('hide',v!=='play');window.scrollTo(0,0)}
-function start(mode,o={}){clearInterval(timer);clearInterval(qtimer);ses={mode,i:0,n:mode==='chrono'?Infinity:10,score:0,xp:0,streak:0,maxS:0,chap:o.chap,seq:o.seq,level:mode==='auto'?0:(o.level||1),t:90,res:[],newB:[],lives:3,t0:Date.now(),elim:0};
+function start(mode,o={}){clearInterval(timer);clearInterval(qtimer);ses={mode,i:0,n:mode==='chrono'?Infinity:10,score:0,xp:0,streak:0,maxS:0,chap:o.chap,seq:o.seq,level:mode==='auto'?0:(o.level||1),t:90,res:[],newB:[],lives:3,t0:Date.now(),elim:0,pre:o.pre,duel:o.duel};if(mode==='duel')ses.n=o.pre.length;
  if(mode==='review'){const now=Date.now(),all=errS().slice().sort((a,b)=>a.due-b.due),due=all.filter(x=>x.due<=now),td=new Date().toDateString(),fresh=all.filter(x=>x.okDay!==td);ses.queue=(due.length?due:fresh.length?fresh:all).slice(0,10).map(x=>x.k);ses.n=ses.queue.length;if(!ses.n){home();return}}
  show('play');if(mode==='chrono')timer=setInterval(tick,1000);next()}
 function pick(){if(ses.mode==='auto'){if(ses.chap)return ses.chap;const pool=ses.seq?CO.find(x=>x.id===ses.seq).chaps:CH.filter(c=>(c.sub||'maths')==='maths'&&AU[c.id]).map(c=>c.id);let id;do{id=pool[Math.floor(Math.random()*pool.length)]}while(pool.length>1&&id===ses.lastId);ses.lastId=id;return id}if(ses.mode==='train'||ses.mode==='boss')return ses.chap;if(ses.mode==='seq'){const s=CO.find(x=>x.id===ses.seq);return s.chaps[Math.floor(Math.random()*s.chaps.length)]}const pool=CH.filter(inSub);if(ses.mode==='chrono')return pool[Math.floor(Math.random()*pool.length)].id;
@@ -2181,6 +2188,7 @@ function pick(){if(ses.mode==='auto'){if(ses.chap)return ses.chap;const pool=ses
 const BOSSL=[1,1,1,2,2,2,2,3,3,3];
 const levelFor=id=>ses.mode==='auto'?0:ses.mode==='mission'?Math.min(3,stars(id)+1):ses.mode==='boss'?BOSSL[ses.i]:ses.level;
 function next(){if(ses.i>=ses.n)return end();if(ses.mode==='boss'&&ses.lives<=0)return end();
+ if(ses.mode==='duel'){ex=JSON.parse(JSON.stringify(ses.pre[ses.i]));if(ex.fig)ex.fig=unpackFig(ex.fig);lastQ=ex.q;answered=false;hintUsed=false;render();return}
  if(ses.mode==='review'){const it=(S.err||[]).find(x=>x.k===ses.queue[ses.i]);if(!it){ses.i++;return next()}ex=Object.assign({},it.ex,{id:it.id,L:it.L,fig:unpackFig(it.ex.fig),rk:it.k});lastQ=ex.q;answered=false;hintUsed=false;render();return}
  const id=pick(),L=levelFor(id);let e=null;
  if(!ses.seenQ){ses.seenQ=new Set();ses.seenK=new Set()}let e0=null;
@@ -2190,7 +2198,7 @@ function next(){if(ses.i>=ses.n)return end();if(ses.mode==='boss'&&ses.lives<=0)
  lastQ=e.q;ex=Object.assign(e,{id,L});answered=false;hintUsed=false;ses.qt=AUT;render()}
 function topBar(){const c=CH.find(c=>c.id===ex.id),sq=ses.mode==='seq'?CO.find(x=>x.id===ses.seq):null;
  if(ses.mode==='boss'){const hp=Math.max(0,10-ses.score);return `<div class="top"><button class="quit" id="bQuit">← Fuir</button><span class="ttl">Boss · ${c.n}</span><span class="chip c${ex.L}">${LVN[ex.L]}</span></div><div class="bosshud" id="hud">${bossSVG(c.th,false)}<div class="bh"><strong>${BN[c.th].charAt(0).toUpperCase()+BN[c.th].slice(1)}</strong><div class="hp" aria-label="Points de vie du boss"><i style="width:${hp*10}%"></i></div><div class="row"><span class="hearts" aria-label="${ses.lives} vies">${heart(ses.lives>=1)}${heart(ses.lives>=2)}${heart(ses.lives>=3)}</span><span class="pct">Question ${ses.i+1} / 10</span></div></div></div>`}
- return `<div class="top"><button class="quit" id="bQuit">← Quitter</button><span class="ttl">${ses.mode==='review'?'Rattrapage · ':ses.mode==='auto'?'':sq?sq.t+' · ':''}${c.n}</span><span class="chip c${ex.L}">${LVN[ex.L]}</span>${ses.mode==='auto'?`<span class="clock${ses.qt<=10?' low':''}" id="clock">${ses.qt}s</span>`:''}${ses.mode==='chrono'?`<span class="clock${ses.t<=15?' low':''}" id="clock">${ses.t}s</span>`:''}</div>
+ return `<div class="top"><button class="quit" id="bQuit">← Quitter</button><span class="ttl">${ses.mode==='review'?'Rattrapage · ':ses.mode==='duel'?'Duel · ':ses.mode==='auto'?'':sq?sq.t+' · ':''}${c.n}</span><span class="chip c${ex.L}">${LVN[ex.L]}</span>${ses.mode==='auto'?`<span class="clock${ses.qt<=10?' low':''}" id="clock">${ses.qt}s</span>`:''}${ses.mode==='chrono'?`<span class="clock${ses.t<=15?' low':''}" id="clock">${ses.t}s</span>`:''}</div>
  ${ses.mode==='chrono'?`<div class="row" style="margin-top:10px"><span>Score : <strong>${ses.score}</strong></span><span class="combo">${ses.streak>=2?'Série ×'+ses.streak:''}</span></div>`:`${ses.mode==='review'?'<p class="pct" style="margin:8px 0 0">Rattrapage : réussis la question pour faire reculer cette erreur.</p>':''}<div class="dots" aria-label="Question ${ses.i+1} sur ${ses.n}">${Array.from({length:ses.n},(_,i)=>`<i class="${ses.res[i]===1?'k':ses.res[i]===0?'x':i===ses.i?'c':''}"></i>`).join('')}</div>`}`}
 function render(){
  const isC=!!ex.choices;
@@ -2198,7 +2206,7 @@ function render(){
  <div class="q tscroll">${ex.q}</div>${ex.fig?`<div class="fig">${ex.fig}</div>`:''}
  <div class="ans">${isC?`<div class="opts">${ex.choices.map((c,i)=>`<button class="opt" data-i="${i}"><kbd>${i+1}</kbd><span>${c}</span></button>`).join('')}</div>`
  :`<form class="inrow" id="fAns" autocomplete="off"><input id="inp" inputmode="text" ${ex.t?`lang="${ex.lang||'es'}" autocapitalize="off" autocorrect="off" spellcheck="false"`:''} placeholder="${ex.ph||'Ta réponse (ex : -3 ; 2,5 ; 7/4)'}" aria-label="Ta réponse"><button class="go" type="submit">Valider</button></form>${ex.t?`<div class="accbar" aria-label="Caractères spéciaux">${(ex.accs||['á','é','í','ó','ú','ñ','ü','¿','¡']).map(c=>`<button type="button" data-acc="${c}">${c}</button>`).join('')}</div>`:''}`}</div>
- <div class="tools"><span class="tl">${ex.sayQ?`<button class="hintb sayb" data-say="${qa(ex.sayQ)}">${spk}Écouter</button>`:''}${ex.hint?`<button class="hintb" id="bHint">Coup de pouce (XP ÷ 2)</button>`:''}</span><span class="warn" id="warn"></span></div><div id="hintbox"></div><div id="fb"></div></div>`;
+ <div class="tools"><span class="tl">${ex.sayQ?`<button class="hintb sayb" data-say="${qa(ex.sayQ)}">${spk}Écouter</button>`:''}${ex.hint&&ses.mode!=='duel'?`<button class="hintb" id="bHint">Coup de pouce (XP ÷ 2)</button>`:''}</span><span class="warn" id="warn"></span></div><div id="hintbox"></div><div id="fb"></div></div>`;
  const i=$('#inp');if(i&&matchMedia('(pointer:fine)').matches)i.focus();
  if(ses.mode==='auto'){clearInterval(qtimer);qtimer=setInterval(()=>{if(!ses||ses.mode!=='auto'||answered){clearInterval(qtimer);return}ses.qt--;const c=$('#clock');if(c){c.textContent=Math.max(0,ses.qt)+'s';c.classList.toggle('low',ses.qt<=10)}if(ses.qt<=0){clearInterval(qtimer);submit(null,true)}},1000)}
  if(ex.autoSay&&ex.sayQ)say(ex.sayQ);
@@ -2233,7 +2241,7 @@ function submit(given,tout){if(answered)return;let ok;
  const n=$('#bNext');if(n)n.focus({preventScroll:true});$('#fb').scrollIntoView({block:'nearest',behavior:'smooth'})}
 function tick(){if(!ses)return;ses.t--;const c=$('#clock');if(c){c.textContent=Math.max(0,ses.t)+'s';c.classList.toggle('low',ses.t<=15)}if(ses.t<=0)end()}
 function end(){clearInterval(timer);clearInterval(qtimer);timer=null;const s=ses;
- if(s.mode==='boss')return endBoss();if(s.mode==='review')return endReview();
+ if(s.mode==='boss')return endBoss();if(s.mode==='review')return endReview();if(s.mode==='duel')return endDuel();
  if(s.mode==='mission'&&s.score>=8)SP().missions++;
  let rec=false;if(s.mode==='chrono'){if(s.score>SP().chrono[s.level]){SP().chrono[s.level]=s.score;rec=s.score>0}}
  save();s.newB.push(...checkBadges());
@@ -2310,9 +2318,64 @@ function oralEnd(){oralStop();const o=OR;const ch=checkBadges();save();
  <div class="dots">${o.res.map(r=>`<i class="${r?'k':'x'}"></i>`).join('')}</div>
  <div class="row" style="justify-content:center;gap:10px;margin-top:16px;flex-wrap:wrap"><button class="big" id="oAgain"><b>Recommencer</b></button><button class="hintb" id="bHome">Accueil</button></div></div>`;
  $('#oAgain').onclick=()=>{const id=o.T.id,L=o.L;oralOpen(id);OR.L=L;document.querySelectorAll('[data-ol]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.ol===L))};
- ch.forEach(b=>toast('Trophée débloqué',b));OR=null}
+ OR=null}
+
+/* ===== Duels à distance ===== */
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const SWORD='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M14.5 3H21v6.5l-9.3 9.3 1.4 1.4-1.4 1.4-2.1-2.1-3 3-1.4-1.4 3-3-2.1-2.1 1.4-1.4 1.4 1.4zM9.5 3H3v6.5l3.6 3.6 1.4-1.4L5 8.7V5h3.7l2.9 2.9 1.4-1.4z" fill="currentColor"/></svg>';
+const DKEEP=['q','choices','ans','a','t','tol','irr','absOk','ansH','unit','ph','hint','sol','sayA','sayQ','accs','lang','fig','id','L'];
+let DUELS=[],duelT=0,duelBusy=false;
+const dWin=(d)=>{if(!d.b)return null;const a=d.a,b=d.b;if(a.score!==b.score)return a.score>b.score?'a':'b';if(Math.abs(a.time-b.time)>=.1)return a.time<b.time?'a':'b';return 'n'};
+const fmtT=s=>{s=Math.round(s);return s>=60?`${Math.floor(s/60)} min ${String(s%60).padStart(2,'0')} s`:`${s} s`};
+async function loadDuels(force){if(!FB||!USER)return;if(!force&&Date.now()-duelT<30000)return;duelT=Date.now();
+ try{const qs=await FB.getDocs(FB.query(FB.collection(FB.db,'duels'),FB.where('parts','array-contains',USER.uid)));const L=[];qs.forEach(d=>L.push(Object.assign({_id:d.id},d.data())));L.sort((x,y)=>(y.updatedAt||0)-(x.updatedAt||0));DUELS=L;if(!window.__dN)window.__dN=new Set();L.filter(d=>d.status==='open'&&d.to===USER.uid&&!window.__dN.has(d._id)).forEach(d=>{window.__dN.add(d._id);toast('Nouveau défi !',`${d.fromP} te défie en ${d.title}${d.sub!==SUB?' ('+((SUBS.find(x=>x[0]===d.sub)||[0,d.sub])[1])+')':''}.`)});duelRewards();renderHome()}catch(e){console.warn('duels',e)}}
+function duelRewards(){if(!S.duel)S.duel={seen:[],w:0,l:0,n:0};const D=S.duel;let ch=false;
+ for(const d of DUELS){if(d.status!=='done'||D.seen.includes(d._id))continue;const me=d.from===USER.uid?'a':'b',w=dWin(d);D.seen.push(d._id);ch=true;
+  if(me==='b')continue;/* le joueur b a déjà été récompensé en fin de partie */
+  const sp=S.sp&&S.sp[d.sub]?S.sp[d.sub]:null;if(w==='a'){D.w++;if(sp)sp.xp+=60;toast('Duel gagné !',`${d.toP} n’a pas fait mieux que toi en ${d.title}. +60 XP`)}else if(w==='n'){D.n++;if(sp)sp.xp+=30;toast('Duel : égalité',`Avec ${d.toP} en ${d.title}. +30 XP`)}else{D.l++;if(sp)sp.xp+=15;toast('Duel perdu',`${d.toP} t’a battu en ${d.title}. +15 XP pour la participation`)}}
+ if(D.seen.length>200)D.seen=D.seen.slice(-200);if(ch){checkBadges();save()}}
+const DUEL_SUBS=['maths','es','en'];
+function duelBlk(){if(!DUEL_SUBS.includes(SUB))return '';
+ if(!USER)return `<section class="autoall duelblk"><div><h2>${SWORD}Duels</h2><p>Défie un camarade : vous jouez les <strong>mêmes 10 questions</strong>, chacun sur son appareil, quand vous voulez. Le meilleur score gagne, et en cas d’égalité, le plus rapide.</p></div><button class="big" id="aLogin"><b>Se connecter pour jouer</b></button></section>`;
+ const mine=DUELS.filter(d=>d.sub===SUB),todo=mine.filter(d=>d.status==='open'&&d.to===USER.uid),wait=mine.filter(d=>d.status==='open'&&d.from===USER.uid),done=mine.filter(d=>d.status==='done').slice(0,5),D=S.duel||{w:0,l:0,n:0};
+ const row=d=>{const me=d.from===USER.uid?'a':'b',op=me==='a'?d.toP:d.fromP;
+  if(d.status==='open'&&me==='b')return `<li class="dl todo"><span><strong>${esc(op)}</strong> te défie · ${esc(d.title)}</span><span class="dbtn"><button class="btn2" data-dplay="${d._id}">Relever le défi</button><button class="btn2 ghost" data-ddel="${d._id}" aria-label="Refuser le défi">Refuser</button></span></li>`;
+  if(d.status==='open')return `<li class="dl"><span>Défi envoyé à <strong>${esc(op)}</strong> · ${esc(d.title)} · ton score ${d.a.score}/10</span><span class="small">en attente</span></li>`;
+  const w=dWin(d),res=w==='n'?'Égalité':w===me?'Gagné':'Perdu',mine2=d[me],th=d[me==='a'?'b':'a'];
+  return `<li class="dl ${w==='n'?'':w===me?'win':'lose'}"><span><strong>${res}</strong> contre ${esc(op)} · ${esc(d.title)}</span><span class="small">${mine2.score}/10 (${fmtT(mine2.time)}) contre ${th.score}/10 (${fmtT(th.time)})</span></li>`};
+ return `<section class="autoall duelblk"><div style="flex:1;min-width:260px"><h2>${SWORD}Duels</h2><p>Mêmes 10 questions pour les deux joueurs, chacun sur son appareil. Meilleur score, puis le plus rapide. Bilan : <strong>${D.w} victoire${D.w>1?'s':''}</strong> · ${D.n} égalité${D.n>1?'s':''} · ${D.l} défaite${D.l>1?'s':''}.</p>
+ ${todo.length||wait.length||done.length?`<ul class="dlist">${[...todo,...wait,...done].map(row).join('')}</ul>`:''}</div><button class="big" id="dNew"><b>Lancer un défi</b></button></section>`}
+function duelNewModal(){const m=document.createElement('div');m.className='modal';const chs=CH.filter(c=>(c.sub||'maths')===SUB);
+ m.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="dt" class="mbox"><h3 id="dt" style="font-size:24px">Lancer un défi</h3><form id="fDuel" autocomplete="off"><label>Pseudo de ton adversaire<input id="dP" autocapitalize="off" maxlength="20" required></label>
+ <label>Chapitre<select id="dC">${TH.map((t,i)=>THS[i]===SUB?`<optgroup label="${esc(t)}">${chs.filter(c=>c.th===i).map(c=>`<option value="${c.id}">${esc(c.n)}</option>`).join('')}</optgroup>`:'').join('')}</select></label>
+ <span class="small" style="display:block;margin-top:6px">Niveau</span><div class="dlv" id="dL">${[1,2,3].map(l=>`<button type="button" data-dl="${l}" aria-pressed="${l===2}">${LVN[l]}</button>`).join('')}</div>
+ <p class="small">Tu joues d’abord tes 10 questions, sans coup de pouce ; ton adversaire recevra ensuite exactement les mêmes.</p><p class="warn" id="dE" role="alert"></p>
+ <button class="go" type="submit" style="width:100%">Jouer mes 10 questions</button><button type="button" class="btn2" data-a="no" style="width:100%;margin-top:8px">Annuler</button></form></div>`;document.body.appendChild(m);
+ let L=2;m.querySelectorAll('[data-dl]').forEach(b=>b.onclick=()=>{L=+b.dataset.dl;m.querySelectorAll('[data-dl]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+ m.addEventListener('click',e=>{if(e.target.dataset.a==='no'||e.target===m)m.remove()});m.querySelector('#dP').focus();
+ m.querySelector('#fDuel').addEventListener('submit',async e=>{e.preventDefault();const E=m.querySelector('#dE'),p=m.querySelector('#dP').value.trim(),s=slug(p);E.textContent='';if(!s){E.textContent='Écris un pseudo.';return}
+  try{const d=await FB.getDoc(FB.doc(FB.db,'pseudos',s));if(!d.exists()){E.textContent='Aucun compte avec ce pseudo.';return}const uid=d.data().uid;if(uid===USER.uid){E.textContent='Tu ne peux pas te défier toi-même !';return}
+   const id=m.querySelector('#dC').value;m.remove();duelStart({mode:'new',to:uid,toP:p,chap:id,L})}catch(err){E.textContent='Connexion impossible. Réessaie.'}})}
+function duelGen(id,L){const out=[],seen=new Set();for(let i=0;i<10;i++){let e=null;for(let k=0;k<60;k++){try{e=G[id](L)}catch(err){e=null}if(e&&!seen.has(qKey(e)))break}if(!e)continue;seen.add(qKey(e));const o={};DKEEP.forEach(f=>{if(e[f]!==undefined)o[f]=e[f]});o.id=id;o.L=L;if(o.fig)o.fig=packFig(o.fig);out.push(o)}return out}
+function duelStart(o){let pre,duel;
+ if(o.mode==='new'){pre=duelGen(o.chap,o.L);const c=CH.find(x=>x.id===o.chap);duel={mode:'new',to:o.to,toP:o.toP,chap:o.chap,L:o.L,title:`${c.n} · ${LVN[o.L]}`}}
+ else{const d=o.d;try{pre=JSON.parse(d.qs)}catch(e){toast('Défi illisible','Ce défi ne peut pas être joué.');return}duel={mode:'answer',d}}
+ start('duel',{pre,duel})}
+async function duelFinish(s){const score=s.score,time=Math.round((Date.now()-s.t0)/100)/10,du=s.duel;let msg='',ok=true;
+ if(du.mode==='new'){try{const qs=JSON.stringify(s.pre);if(qs.length>290000)throw new Error('size');
+   await FB.addDoc(FB.collection(FB.db,'duels'),{from:USER.uid,fromP:PSEUDO,to:du.to,toP:du.toP,parts:[USER.uid,du.to],sub:SUB,chap:du.chap,L:du.L,title:du.title,qs,a:{score,time},b:null,status:'open',created:Date.now(),updatedAt:Date.now()});
+   msg=`Défi envoyé à <strong>${esc(du.toP)}</strong> ! Il ou elle verra ton défi à sa prochaine connexion. Ton score : <strong>${score}/10</strong> en ${fmtT(time)}.`}catch(e){ok=false;msg='Le défi n’a pas pu être envoyé (connexion, ou règles Firebase pas encore mises à jour).'}}
+ else{const d=du.d;try{await FB.updateDoc(FB.doc(FB.db,'duels',d._id),{b:{score,time},status:'done',updatedAt:Date.now()});
+   if(!S.duel)S.duel={seen:[],w:0,l:0,n:0};S.duel.seen.push(d._id);const dd=Object.assign({},d,{b:{score,time}}),w=dWin(dd);let g=15;if(w==='b'){S.duel.w++;g=60}else if(w==='n'){S.duel.n++;g=30}else S.duel.l++;SP().xp+=g;
+   msg=`${w==='b'?'<strong>Victoire !</strong>':w==='n'?'<strong>Égalité !</strong>':'<strong>Défaite…</strong>'} Toi : ${score}/10 en ${fmtT(time)} · ${esc(d.fromP)} : ${d.a.score}/10 en ${fmtT(d.a.time)}. +${g} XP.`}catch(e){ok=false;msg='Le résultat n’a pas pu être enregistré. Vérifie ta connexion.'}}
+ checkBadges();save();duelT=0;loadDuels(true);return {msg,ok,score,time}}
 
 function home(){oralStop();OR=null;clearInterval(timer);clearInterval(qtimer);timer=null;ses=null;renderHome();show('home')}
+async function endDuel(){const s=ses;$('#playIn').innerHTML=`<div class="card sum"><h2>${SWORD} Duel terminé</h2><p>Enregistrement du résultat…</p></div>`;
+ const r=await duelFinish(s);s.newB.push(...checkBadges());
+ $('#playIn').innerHTML=`<div class="card sum"><h2>${SWORD} Duel · ${esc(s.duel.mode==='new'?s.duel.title:s.duel.d.title)}</h2><div class="score"><mark>${r.score}</mark>/10</div><p>${fmtT(r.time)}</p><div class="dots">${s.res.map(x=>`<i class="${x==='k'||x===1||x===true?'k':x==='c'?'c':'x'}"></i>`).join('')}</div><p class="${r.ok?'':'warn'}" style="margin-top:12px">${r.msg}</p>
+ <div class="row" style="justify-content:center;gap:10px;margin-top:16px;flex-wrap:wrap"><button class="big" id="bHome"><b>Retour à l’accueil</b></button></div></div>`;
+}
 function endBoss(){const s=ses,c=CH.find(x=>x.id===s.chap),win=s.lives>0&&s.i>=10,sec=Math.round((Date.now()-s.t0)/1000),b=S.boss[c.id]||(S.boss[c.id]={win:false,tries:0,best:0});b.tries++;b.best=Math.max(b.best||0,s.score);let bonus=0;
  if(win){const first=!b.win;b.win=true;b.time=b.time?Math.min(b.time,sec):sec;bonus=first?150:50;SP().xp+=bonus;s.xp+=bonus}
  save();s.newB.push(...checkBadges());const nm=BN[c.th].charAt(0).toUpperCase()+BN[c.th].slice(1),mm=Math.floor(sec/60)+' min '+String(sec%60).padStart(2,'0')+' s';
@@ -2328,7 +2391,7 @@ function endReview(){const s=ses;save();s.newB.push(...checkBadges());const left
 
 /* ---------- Événements ---------- */
 $('#seqs').addEventListener('click',e=>{const ba=e.target.closest('button[data-autoseq]');if(ba){start('auto',{seq:ba.dataset.autoseq});return}const b=e.target.closest('button[data-seq]');if(b)start('seq',{seq:b.dataset.seq,level:+b.dataset.l})});
-$('#themes').addEventListener('click',e=>{const bo=e.target.closest('button[data-oral]');if(bo){oralOpen(bo.dataset.oral);return}const ba=e.target.closest('button[data-auto]');if(ba){start('auto',{chap:ba.dataset.auto==='*'?undefined:ba.dataset.auto});return}const bb=e.target.closest('button[data-boss]');if(bb){start('boss',{chap:bb.dataset.boss});return}const b=e.target.closest('button[data-ch]');if(b)start('train',{chap:b.dataset.ch,level:+b.dataset.l})});
+$('#themes').addEventListener('click',e=>{if(e.target.closest('#dNew')){duelNewModal();return}const dp=e.target.closest('[data-dplay]');if(dp){const d=DUELS.find(x=>x._id===dp.dataset.dplay);if(d)duelStart({mode:'answer',d});return}const dd=e.target.closest('[data-ddel]');if(dd){FB.deleteDoc(FB.doc(FB.db,'duels',dd.dataset.ddel)).then(()=>{DUELS=DUELS.filter(x=>x._id!==dd.dataset.ddel);renderHome()}).catch(()=>toast('Impossible','Vérifie ta connexion.'));return}const bo=e.target.closest('button[data-oral]');if(bo){oralOpen(bo.dataset.oral);return}const ba=e.target.closest('button[data-auto]');if(ba){start('auto',{chap:ba.dataset.auto==='*'?undefined:ba.dataset.auto});return}const bb=e.target.closest('button[data-boss]');if(bb){start('boss',{chap:bb.dataset.boss});return}const b=e.target.closest('button[data-ch]');if(b)start('train',{chap:b.dataset.ch,level:+b.dataset.l})});
 $('#bMission').addEventListener('click',()=>start('mission'));
 $('#subs').addEventListener('click',e=>{const b=e.target.closest('[data-sub]');if(!b||b.disabled)return;SUB=b.dataset.sub;try{localStorage.setItem('maths2de-sub',SUB)}catch(e){}renderHome();$('#subs').scrollIntoView({block:'start',behavior:'smooth'})});
 document.addEventListener('click',e=>{const s=e.target.closest('[data-say]');if(s){e.preventDefault();say(s.dataset.say)}});
@@ -2405,7 +2468,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#aLogin'))loginModal(
   try{const d=await FB.getDoc(FB.doc(FB.db,'users',u.uid));
    if(d.exists()){const v=d.data();PSEUDO=v.pseudo||PSEUDO||u.email.split('@')[0];PARENTS=v.parents||[];try{S=Object.assign(def(),JSON.parse(v.state||'{}'))}catch(e){S=def()}}
    else{PSEUDO=PSEUDO||u.email.split('@')[0];let g=def();try{const r=localStorage.getItem(KEY);if(r)g=Object.assign(def(),JSON.parse(r))}catch(e){}S=g;await pushNow();try{localStorage.removeItem(KEY)}catch(e){}if(g.tot>0)toast('Progression importée','Ce que tu avais fait sur cet appareil est maintenant dans ton compte.')}
-   USERKEY=KEY+'-u-'+u.uid;try{localStorage.setItem(USERKEY,JSON.stringify(S))}catch(e){}
+   USERKEY=KEY+'-u-'+u.uid;try{localStorage.setItem(USERKEY,JSON.stringify(S))}catch(e){}duelT=0;setTimeout(()=>loadDuels(true),300);
   }catch(e){console.warn(e);toast('Mode hors ligne','La progression sera synchronisée plus tard.')}
   renderHome()});
 }catch(e){cloudState='off';renderHome()}})();
