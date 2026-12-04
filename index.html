@@ -2220,12 +2220,483 @@ Hypothalamus —<strong>GnRH</strong>→ hypophyse —<strong>FSH, LH</strong>�
 window.COURS.push({id:'svt-ch11',sub:'svt',t:'Chapitre 11',n:'Corps d’homme, corps de femme : de la fécondation à la puberté',chaps:['svt_sexe','svt_pub','svt_testi','svt_ovaire','svt_uterus','svt_hormo','svt_exp'],html:svt1});
 })();
 </script>
+<script>(()=>{
+/* ===== SNT — Sciences numériques et technologie (programme de seconde) ===== */
+const M=window.MG,G=M.G,fm=M.fm;
+const R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a,P=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const qcm=(good,bads)=>{const u=[];for(const b of bads){if(b!==good&&!u.includes(b))u.push(b)}const ch=shuf([good,...u.slice(0,3)]);return {choices:ch,ans:ch.indexOf(good)}};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const code=l=>`<pre class="code">${esc(l.join('\n'))}</pre>`;
+const ACC=['é','è','ê','à','ç'];
+const TX=(q,t,o)=>Object.assign({q,t,accs:ACC,lang:'fr',ph:'Écris ta réponse'},o);
+const MIX=arr=>{const tot=arr.reduce((s,a)=>s+a[0],0);let r=Math.random()*tot;for(const [w,f] of arr){if((r-=w)<0)return f()}return arr[0][1]()};
+const nb=n=>fm(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');/* 16 777 216 */
+const N=(v,o)=>Object.assign({a:v},o);
+const tab=(head,rows)=>`<table class="vt"><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
+
+/* ---------- banques : vocabulaire [mot, définition, réponses acceptées] et vrai/faux ---------- */
+const VOC={
+snt_bin:[
+ ['bit','plus petite unité d’information en informatique : il vaut 0 ou 1',['bit','un bit','le bit']],
+ ['octet','groupe de 8 bits',['octet','un octet','l octet',"l'octet",'byte']],
+ ['binaire','système de numération qui n’utilise que deux chiffres : 0 et 1',['binaire','le binaire','base 2','la base 2']],
+ ['hexadécimal','système de numération en base 16, qui utilise les chiffres 0 à 9 et les lettres A à F',['hexadécimal','l hexadécimal',"l'hexadécimal",'base 16']],
+ ['kilooctet','unité valant 1 000 octets (symbole ko)',['kilooctet','ko','un kilooctet','kilo-octet']],
+ ['gigaoctet','unité valant 1 000 000 000 octets, soit 1 000 Mo (symbole Go)',['gigaoctet','go','un gigaoctet','giga-octet']]],
+snt_internet:[
+ ['protocole','ensemble de règles qui permettent à des machines de communiquer entre elles',['protocole','un protocole','le protocole']],
+ ['adresse IP','numéro qui identifie une machine connectée à un réseau (par exemple 192.168.1.12)',['adresse ip','ip','une adresse ip','l adresse ip',"l'adresse ip"]],
+ ['paquet','petit morceau de données qui circule sur le réseau, avec l’adresse de l’expéditeur et celle du destinataire',['paquet','un paquet','paquets','le paquet']],
+ ['routeur','appareil qui relie plusieurs réseaux et oriente chaque paquet vers sa destination',['routeur','un routeur','le routeur']],
+ ['DNS','service qui traduit un nom de domaine (www.exemple.fr) en adresse IP, comme un annuaire',['dns','le dns','serveur dns']],
+ ['TCP','protocole qui découpe les données en paquets numérotés, vérifie qu’ils sont bien arrivés et les remet dans l’ordre',['tcp','le tcp','protocole tcp']],
+ ['débit','quantité de données transmise par seconde, mesurée en bits par seconde (bit/s)',['débit','le débit','bande passante']],
+ ['serveur','ordinateur qui fournit un service (pages web, mails, fichiers…) à d’autres machines appelées clients',['serveur','un serveur','le serveur']],
+ ['pair-à-pair','mode d’échange où les ordinateurs partagent directement des fichiers entre eux, sans serveur central',['pair-à-pair','pair à pair','peer-to-peer','peer to peer','p2p']]],
+snt_web:[
+ ['URL','adresse d’une ressource sur le Web, par exemple https://www.exemple.fr/page.html',['url','une url','l url',"l'url",'adresse web']],
+ ['HTML','langage qui décrit le contenu et la structure d’une page web à l’aide de balises',['html','le html','langage html']],
+ ['CSS','langage qui décrit la mise en forme d’une page web : couleurs, polices, marges…',['css','le css','feuille de style']],
+ ['HTTP','protocole utilisé par le navigateur pour demander une page à un serveur web et la recevoir',['http','le http','protocole http']],
+ ['HTTPS','version sécurisée du protocole HTTP, dans laquelle les échanges sont chiffrés',['https','le https','protocole https']],
+ ['navigateur','logiciel qui affiche les pages web (Firefox, Chrome, Safari…)',['navigateur','un navigateur','le navigateur','navigateur web']],
+ ['lien hypertexte','élément cliquable d’une page qui mène à une autre page ou ressource',['lien hypertexte','lien','un lien','hyperlien','lien hypertextes']],
+ ['moteur de recherche','service qui parcourt le Web avec des robots, indexe les pages et les classe pour répondre à une requête',['moteur de recherche','un moteur de recherche']],
+ ['cookie','petit fichier déposé par un site sur l’ordinateur de l’internaute pour mémoriser des informations',['cookie','un cookie','cookies','le cookie']]],
+snt_reseaux:[
+ ['graphe','ensemble de sommets reliés par des arêtes, qui sert à modéliser un réseau',['graphe','un graphe','le graphe']],
+ ['sommet','point d’un graphe ; dans un réseau social, il représente une personne',['sommet','un sommet','noeud','nœud']],
+ ['arête','lien entre deux sommets d’un graphe ; dans un réseau social, une relation d’amitié',['arête','une arête','arc','lien']],
+ ['degré','nombre d’arêtes qui partent d’un sommet (le nombre d’amis d’une personne)',['degré','le degré']],
+ ['distance','nombre minimal d’arêtes à parcourir pour aller d’un sommet à un autre',['distance','la distance']],
+ ['diamètre','plus grande distance entre deux sommets du graphe',['diamètre','le diamètre']],
+ ['centre','sommet dont l’écartement (la plus grande distance aux autres sommets) est le plus petit',['centre','le centre','centres']],
+ ['identité numérique','ensemble des traces qu’une personne laisse sur Internet (profils, publications, photos, commentaires…)',['identité numérique','l identité numérique',"l'identité numérique"]],
+ ['e-réputation','image d’une personne ou d’une entreprise sur Internet, telle que les autres la perçoivent',['e-réputation','e réputation','réputation numérique','ereputation']],
+ ['cyberharcèlement','harcèlement répété en ligne (moqueries, menaces, diffusion d’images…) ; c’est un délit',['cyberharcèlement','le cyberharcèlement','cyber harcèlement','cyber-harcèlement']]],
+snt_donnees:[
+ ['donnée','valeur qui décrit un objet, une personne ou un événement (un nom, un âge, une date…)',['donnée','une donnée','données']],
+ ['descripteur','caractéristique commune à tous les objets d’une table (le nom d’une colonne)',['descripteur','un descripteur','descripteurs','attribut']],
+ ['collection','ensemble d’objets décrits par les mêmes descripteurs (une table)',['collection','une collection','table','une table']],
+ ['CSV','format de fichier texte où chaque ligne est un objet et où les valeurs sont séparées par des virgules ou des points-virgules',['csv','le csv','format csv']],
+ ['métadonnées','données qui décrivent d’autres données (date, lieu et appareil d’une photo…)',['métadonnées','métadonnée','les métadonnées','exif']],
+ ['donnée personnelle','information qui permet d’identifier directement ou indirectement une personne',['donnée personnelle','données personnelles','une donnée personnelle']],
+ ['RGPD','règlement européen de 2018 qui protège les données personnelles',['rgpd','le rgpd']],
+ ['cloud','stockage des données sur des serveurs distants (datacenters), accessibles par Internet',['cloud','le cloud','nuage','informatique en nuage']],
+ ['open data','données publiques mises librement à disposition de tous',['open data','données ouvertes','l open data',"l'open data"]]],
+snt_geo:[
+ ['GPS','système américain de positionnement par satellites',['gps','le gps']],
+ ['Galileo','système européen de positionnement par satellites',['galileo','le galileo']],
+ ['trilatération','méthode qui détermine une position à partir des distances à plusieurs points connus (les satellites)',['trilatération','la trilatération']],
+ ['latitude','coordonnée qui indique la position au nord ou au sud de l’équateur, de −90° à +90°',['latitude','la latitude']],
+ ['longitude','coordonnée qui indique la position à l’est ou à l’ouest du méridien de Greenwich, de −180° à +180°',['longitude','la longitude']],
+ ['trame NMEA','ligne de texte envoyée par un récepteur GPS, qui contient l’heure, la latitude, la longitude…',['trame nmea','nmea','une trame nmea','trame']],
+ ['géolocalisation','détermination de la position d’un appareil ou d’une personne',['géolocalisation','la géolocalisation']]],
+snt_iot:[
+ ['système embarqué','système informatique intégré dans un objet pour le piloter (voiture, lave-linge, montre…)',['système embarqué','un système embarqué','systèmes embarqués']],
+ ['capteur','composant qui mesure une grandeur physique (température, lumière, distance…) et la transmet au programme',['capteur','un capteur','le capteur']],
+ ['actionneur','composant qui agit sur le monde réel sur ordre du programme (moteur, LED, haut-parleur…)',['actionneur','un actionneur','l actionneur',"l'actionneur"]],
+ ['microcontrôleur','petit ordinateur sur une seule puce qui exécute le programme d’un objet',['microcontrôleur','un microcontrôleur','microcontroleur']],
+ ['interface homme-machine','ce qui permet à l’utilisateur d’interagir avec l’objet (écran, boutons, voix…)',['interface homme-machine','ihm','interface homme machine','une ihm']],
+ ['objet connecté','objet capable d’échanger des données avec d’autres objets ou avec Internet',['objet connecté','un objet connecté','objets connectés','iot']]],
+snt_photo:[
+ ['pixel','plus petit élément d’une image numérique, d’une seule couleur',['pixel','un pixel','le pixel','pixels']],
+ ['définition','nombre total de pixels d’une image (largeur × hauteur)',['définition','la définition']],
+ ['résolution','nombre de pixels par unité de longueur, en pixels par pouce (ppp)',['résolution','la résolution']],
+ ['capteur','composant de l’appareil photo formé de millions de photosites qui transforment la lumière en signal électrique',['capteur','le capteur','capteur photo']],
+ ['RVB','codage d’une couleur par trois nombres de 0 à 255 : rouge, vert, bleu',['rvb','rgb','le rvb','codage rvb']],
+ ['EXIF','métadonnées enregistrées dans une photo : date, réglages, appareil, parfois position GPS',['exif','données exif','métadonnées exif','métadonnées']],
+ ['compression','réduction de la taille d’un fichier image, avec ou sans perte de qualité (JPEG, PNG…)',['compression','la compression']]]
+};
+const VF={
+snt_bin:[
+ ['Un octet est formé de 8 bits.',1,'1 octet = 8 bits.'],
+ ['Avec 8 bits, on peut coder 256 valeurs différentes.',1,'2⁸ = 256 valeurs, de 0 à 255.'],
+ ['Le plus grand nombre que l’on peut écrire sur un octet est 256.',0,'Sur 8 bits on code 256 valeurs, de 0 à 255 : le plus grand est 255.'],
+ ['1 Mo = 1 000 ko.',1,'Les préfixes kilo, méga, giga valent 10³, 10⁶, 10⁹.'],
+ ['Un ordinateur stocke textes, images et sons sous forme de 0 et de 1.',1,'Toute information est codée en binaire.'],
+ ['Le nombre binaire 100 vaut cent.',0,'100 en binaire vaut 1 × 2² = 4.'],
+ ['Ajouter un 0 à droite d’un nombre binaire multiplie ce nombre par 2.',1,'Comme ajouter un 0 en décimal multiplie par 10.']],
+snt_internet:[
+ ['Internet et le Web, c’est la même chose.',0,'Internet est le réseau physique et ses protocoles ; le Web n’est qu’un des services qui l’utilisent (comme le mail ou les jeux en ligne).'],
+ ['Internet est un réseau de réseaux.',1,'Il interconnecte des millions de réseaux grâce aux routeurs et aux protocoles TCP/IP.'],
+ ['Tous les paquets d’un même fichier empruntent forcément le même chemin.',0,'Chaque paquet est routé indépendamment : ils peuvent prendre des chemins différents.'],
+ ['Les paquets peuvent arriver dans le désordre.',1,'Le protocole TCP les remet dans l’ordre grâce à leur numéro.'],
+ ['Une adresse IPv4 est formée de 4 nombres compris entre 0 et 255.',1,'Chaque nombre est codé sur un octet : 4 × 8 = 32 bits.'],
+ ['Le DNS stocke les pages web des sites.',0,'Le DNS traduit seulement les noms de domaine en adresses IP.'],
+ ['IPv6 a été créé notamment parce que les adresses IPv4 ne suffisaient plus.',1,'IPv4 permet environ 4,3 milliards d’adresses, IPv6 bien plus.'],
+ ['La plupart des données échangées entre continents passent par des câbles sous-marins.',1,'Les satellites ne transportent qu’une petite part du trafic.'],
+ ['Internet n’a aucun impact sur l’environnement puisqu’il est « virtuel ».',0,'Câbles, routeurs, datacenters et appareils consomment de l’énergie et des ressources.'],
+ ['L’ancêtre d’Internet, ARPANET, est né aux États-Unis à la fin des années 1960.',1,'ARPANET relie ses premiers ordinateurs en 1969.']],
+snt_web:[
+ ['Le Web a été inventé en 1989 par Tim Berners-Lee, au CERN.',1,'Il a créé le HTML, les URL et le protocole HTTP.'],
+ ['Le Web existait avant Internet.',0,'Le Web (1989) utilise Internet, qui existait déjà.'],
+ ['Avec HTTPS, les échanges entre le navigateur et le serveur sont chiffrés.',1,'Le S signifie « sécurisé ».'],
+ ['Le HTML sert à choisir les couleurs et les polices de la page.',0,'C’est le rôle du CSS ; le HTML décrit le contenu et la structure.'],
+ ['À chaque recherche, le moteur parcourt tout le Web en direct.',0,'Il interroge un index construit à l’avance par des robots (crawlers).'],
+ ['Le code 404 signifie que la page demandée est introuvable.',1,'Le serveur répond 404 Not Found.'],
+ ['En navigation privée, on est anonyme pour les sites visités.',0,'La navigation privée n’efface que l’historique local ; l’adresse IP reste visible.'],
+ ['Un cookie peut servir à suivre un internaute pour lui proposer de la publicité ciblée.',1,'C’est le cas des cookies tiers ; on peut les refuser.'],
+ ['Un lien hypertexte se crée en HTML avec la balise <a>.',1,'Par exemple <a href="page.html">texte du lien</a>.']],
+snt_reseaux:[
+ ['Une photo publiée sur un réseau social peut toujours être supprimée définitivement.',0,'Elle a pu être copiée, partagée ou capturée : on perd le contrôle de sa diffusion.'],
+ ['Les réseaux sociaux gratuits se financent surtout par la publicité ciblée.',1,'Leur modèle économique repose sur les données des utilisateurs.'],
+ ['Le cyberharcèlement est puni par la loi.',1,'C’est un délit ; on peut appeler le 3018 pour obtenir de l’aide.'],
+ ['Les paramètres de confidentialité permettent de choisir qui voit ses publications.',1,'Il faut les vérifier régulièrement.'],
+ ['L’expérience de Milgram suggère que deux personnes sont reliées en moyenne par environ 6 intermédiaires.',1,'C’est l’idée du « petit monde » (six degrés de séparation).'],
+ ['Les algorithmes de recommandation montrent à chacun exactement les mêmes contenus.',0,'Ils personnalisent le fil selon ce que l’on regarde, ce qui peut enfermer dans une « bulle ».'],
+ ['Dans un graphe, le degré d’un sommet est le nombre de ses voisins.',1,'C’est le nombre d’arêtes qui partent du sommet.']],
+snt_donnees:[
+ ['CSV signifie « Comma-Separated Values » (valeurs séparées par des virgules).',1,'En France on utilise souvent le point-virgule comme séparateur.'],
+ ['Les données stockées « dans le cloud » ne sont sur aucun ordinateur physique.',0,'Elles sont sur des serveurs bien réels, dans des datacenters.'],
+ ['Une adresse mail est une donnée personnelle.',1,'Elle permet d’identifier une personne.'],
+ ['Le RGPD s’applique dans toute l’Union européenne depuis 2018.',1,'Il donne des droits : accès, rectification, effacement…'],
+ ['Les métadonnées d’une photo peuvent révéler le lieu où elle a été prise.',1,'Les données EXIF peuvent contenir les coordonnées GPS.'],
+ ['Dans une table, chaque ligne correspond à un descripteur.',0,'Chaque ligne est un objet ; chaque colonne est un descripteur.'],
+ ['Les datacenters consomment beaucoup d’électricité, notamment pour le refroidissement.',1,'Le stockage des données a un coût énergétique.']],
+snt_geo:[
+ ['Un récepteur GPS a besoin d’une connexion Internet pour calculer sa position.',0,'Il lui suffit de recevoir les signaux des satellites.'],
+ ['Le téléphone envoie sa position aux satellites GPS.',0,'Le récepteur ne fait que recevoir les signaux ; les satellites ne savent pas où il est.'],
+ ['Galileo est le système de positionnement européen.',1,'GPS (États-Unis), Galileo (Europe), GLONASS (Russie), Beidou (Chine).'],
+ ['Pour obtenir sa position en 3D avec précision, un récepteur utilise au moins 4 satellites.',1,'Trois pour la position, un de plus pour corriger l’horloge du récepteur.'],
+ ['La latitude est comprise entre −90° et +90°.',1,'0° à l’équateur, 90° aux pôles.'],
+ ['Une application de cartographie peut enregistrer l’historique de nos déplacements.',1,'On peut désactiver la localisation ou cet historique dans les réglages.'],
+ ['OpenStreetMap est une carte collaborative, libre et gratuite.',1,'Ce sont des contributeurs qui la complètent, comme Wikipédia.']],
+snt_iot:[
+ ['Un capteur agit sur l’environnement.',0,'Un capteur mesure ; c’est l’actionneur qui agit.'],
+ ['Une voiture récente contient de nombreux systèmes embarqués.',1,'Freinage ABS, injection, GPS, aide au stationnement…'],
+ ['Un objet connecté peut collecter des données personnelles.',1,'Montre, enceinte, caméra… peuvent enregistrer des informations sur nous.'],
+ ['Un haut-parleur est un actionneur.',1,'Il produit un son sur ordre du programme.'],
+ ['Un microphone est un actionneur.',0,'Il mesure un son : c’est un capteur.'],
+ ['Un objet connecté mal sécurisé peut être piraté.',1,'Il faut changer les mots de passe par défaut et faire les mises à jour.']],
+snt_photo:[
+ ['En RVB, (255 ; 255 ; 255) code le blanc.',1,'Les trois lumières au maximum donnent du blanc (synthèse additive).'],
+ ['En RVB, (0 ; 0 ; 0) code le noir.',1,'Aucune lumière : noir.'],
+ ['Le format JPEG compresse les images avec une perte de qualité.',1,'Le PNG, lui, compresse sans perte.'],
+ ['Plus une image a de pixels, plus la photo est forcément réussie.',0,'La qualité dépend aussi du capteur, de l’objectif, de la lumière…'],
+ ['En synthèse additive, rouge + vert donne du jaune.',1,'(255 ; 255 ; 0) est le jaune.'],
+ ['Un smartphone applique des traitements automatiques à chaque photo.',1,'Réduction du bruit, HDR, netteté… : c’est la photographie computationnelle.'],
+ ['On peut coder environ 16,7 millions de couleurs en RVB avec 8 bits par couleur.',1,'256 × 256 × 256 = 16 777 216.']]
+};
+const vocQ=(ch,txt)=>{const B=VOC[ch],w=P(B);if(txt)return TX(`Quel mot correspond à cette définition ?<br><em>${w[1]}</em>`,w[2],{ansH:w[0],hint:`Il commence par « ${w[0].slice(0,2)} ».`,sol:`<strong>${w[0]}</strong> : ${w[1]}.`});
+ return Math.random()<.5?{q:`Quel mot correspond à cette définition ?<br><em>${w[1]}</em>`,...qcm(w[0],shuf(B.filter(x=>x!==w).map(x=>x[0]))),hint:'Élimine d’abord les mots dont tu es sûr qu’ils ne conviennent pas.',sol:`<strong>${w[0]}</strong> : ${w[1]}.`}
+ :{q:`Que désigne le mot <strong>${w[0]}</strong> ?`,...qcm(w[1],shuf(B.filter(x=>x!==w).map(x=>x[1]))),hint:'Pense à un exemple concret.',sol:`<strong>${w[0]}</strong> : ${w[1]}.`}};
+const vfQ=ch=>{const it=P(VF[ch]);return {q:`Vrai ou faux ?<br>${esc(it[0])}`,choices:['Vrai','Faux'],ans:it[1]?0:1,hint:'Méfie-toi des mots « toujours », « forcément », « aucun ».',sol:`${it[1]?'Vrai':'Faux'}. ${esc(it[2])}`}};
+
+/* ---------- graphes (réseaux, routage, Web, itinéraires) ---------- */
+const NOMS=['Léa','Tom','Inès','Hugo','Jade','Nolan','Emma','Adam','Lina','Yanis','Zoé','Malo'];
+const mkGraph=(n,extra,near)=>{const E=new Set(),k=(a,b)=>a<b?a+'-'+b:b+'-'+a,ok=(a,b)=>a!==b&&(!near||Math.min(Math.abs(a-b),n-Math.abs(a-b))<=near);const In=[R(0,n-1)];while(In.length<n){const a=P(In),b=R(0,n-1);if(!In.includes(b)&&ok(a,b)){E.add(k(a,b));In.push(b)}}let t=0;while(E.size<n-1+extra&&t++<300){const a=R(0,n-1),b=R(0,n-1);if(ok(a,b))E.add(k(a,b))}return [...E].map(s=>s.split('-').map(Number))};
+const adj=(n,E)=>{const A=Array.from({length:n},()=>[]);E.forEach(([a,b,w])=>{A[a].push([b,w||1]);A[b].push([a,w||1])});return A};
+const bfs=(n,E,s)=>{const A=adj(n,E),d=Array(n).fill(Infinity);d[s]=0;const q=[s];while(q.length){const u=q.shift();for(const [v] of A[u])if(d[v]===Infinity){d[v]=d[u]+1;q.push(v)}}return d};
+const dij=(n,E,s,dir)=>{const A=Array.from({length:n},()=>[]);E.forEach(([a,b,w])=>{A[a].push([b,w||1]);if(!dir)A[b].push([a,w||1])});const d=Array(n).fill(Infinity),pr=Array(n).fill(-1),done=Array(n).fill(false);d[s]=0;for(let it=0;it<n;it++){let u=-1;for(let i=0;i<n;i++)if(!done[i]&&(u<0||d[i]<d[u]))u=i;if(u<0||d[u]===Infinity)break;done[u]=true;for(const [v,w] of A[u])if(d[u]+w<d[v]){d[v]=d[u]+w;pr[v]=u}}return {d,pr}};
+const LAY={6:[[150,20],[262,85],[262,195],[150,260],[38,195],[38,85]],7:[[150,18],[255,65],[285,170],[210,262],[90,262],[15,170],[45,65]],8:[[150,18],[250,52],[290,145],[250,238],[150,272],[50,238],[10,145],[50,52]]};
+const gSvg=(lab,E,o={})=>{const n=lab.length,pos=LAY[n]||LAY[8];const W=300,H=290;let g='';
+ E.forEach(([a,b,w])=>{const [x1,y1]=pos[a],[x2,y2]=pos[b];if(o.dir){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,ex=x2-ux*22,ey=y2-uy*22;g+=`<line x1="${x1+ux*22}" y1="${y1+uy*22}" x2="${ex}" y2="${ey}" stroke="currentColor" stroke-width="2" marker-end="url(#ar)"/>`}else g+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="currentColor" stroke-width="2"/>`;
+  if(w!=null&&o.w){const mx=(x1+x2)/2,my=(y1+y2)/2;g+=`<rect x="${mx-14}" y="${my-10}" width="28" height="19" rx="5" fill="var(--card)" stroke="var(--line)"/><text x="${mx}" y="${my+4}" font-size="12" text-anchor="middle" fill="currentColor">${w}</text>`}});
+ lab.forEach((l,i)=>{const [x,y]=pos[i];g+=`<circle cx="${x}" cy="${y}" r="20" fill="var(--card)" stroke="currentColor" stroke-width="2"/><text x="${x}" y="${y+4}" font-size="${l.length>3?10.5:13}" font-weight="600" text-anchor="middle" fill="currentColor">${l}</text>`});
+ return `<svg viewBox="-6 -6 ${W+12} ${H+12}" style="max-width:320px;width:100%;height:auto;display:block;margin:8px auto;color:var(--ink)" role="img" aria-label="${o.dir?'Graphe orienté':'Graphe'}"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker></defs>${g}</svg>`};
+
+/* ================= 1. Coder l'information : binaire, octets ================= */
+const bits=(v,n)=>v.toString(2).padStart(n,'0');
+const decomp=s=>{const n=s.length,t=[];for(let i=0;i<n;i++)if(s[i]==='1')t.push(2**(n-1-i));return t};
+const b2d=L=>{const n=L===1?4:8,v=L===1?R(5,15):R(70,255),s=bits(v,n),t=decomp(s);return N(v,{q:`Convertir en décimal le nombre binaire <strong>${s}</strong>.`,hint:`Les rangs valent, de droite à gauche : 1, 2, 4, 8${n>4?', 16, 32, 64, 128':''}. Additionne ceux où il y a un 1.`,sol:`${s} = ${t.join(' + ')} = ${v}.`})};
+const d2b=L=>{const v=L===1?R(5,15):R(40,255),s=v.toString(2),t=decomp(s);return TX(`Écrire en binaire le nombre <strong>${v}</strong>.`,[s,bits(v,8)],{lang:'fr',accs:[],ph:'Ex. : 1011',ansH:s,hint:'Cherche la plus grande puissance de 2 inférieure ou égale au nombre (128, 64, 32, 16, 8, 4, 2, 1), retire-la et recommence.',sol:`${v} = ${t.join(' + ')}, donc ${v} s’écrit <strong>${s}</strong> en binaire.`})};
+const nVal=L=>{if(L===1){const n=P([2,3,4,5,8]);return N(2**n,{q:`Combien de valeurs différentes peut-on coder avec <strong>${n} bits</strong> ?`,hint:'Chaque bit double le nombre de possibilités.',sol:`2<sup>${n}</sup> = ${2**n} valeurs (de 0 à ${2**n-1}).`})}
+ const v=R(20,1000),k=Math.ceil(Math.log2(v));return N(k,{q:`On veut attribuer un code binaire différent à chacun des <strong>${nb(v)}</strong> élèves d’un lycée. Combien de bits faut-il au minimum ?`,hint:'Cherche la plus petite puissance de 2 supérieure ou égale au nombre d’élèves.',sol:`2<sup>${k-1}</sup> = ${2**(k-1)} < ${v} ≤ 2<sup>${k}</sup> = ${2**k} : il faut ${k} bits.`})};
+const unit=L=>MIX([
+ [1,()=>{const g=P([2,3.5,8,16,0.5,1.2]);return N(g*1000,{q:`Combien de mégaoctets (Mo) y a-t-il dans <strong>${fm(g)} Go</strong> ?`,unit:'Mo',hint:'1 Go = 1 000 Mo.',sol:`${fm(g)} × 1 000 = ${nb(g*1000)} Mo.`})}],
+ [1,()=>{const c=P([16,32,64,128]),p=P([2,4,5,8]);return N(c*1000/p,{q:`Une carte mémoire de <strong>${c} Go</strong> stocke des photos de <strong>${p} Mo</strong> chacune. Combien de photos peut-elle contenir au maximum ?`,hint:'Convertis d’abord la capacité en Mo.',sol:`${c} Go = ${nb(c*1000)} Mo ; ${nb(c*1000)} ÷ ${p} = ${nb(c*1000/p)} photos.`})}],
+ [L>1?1:0,()=>{const c=P([70,140,160,280]);return N(c*8,{q:`Un message contient <strong>${c} caractères</strong>, chacun codé sur un octet. Combien de bits occupe-t-il ?`,unit:'bits',hint:'1 octet = 8 bits.',sol:`${c} octets × 8 = ${nb(c*8)} bits.`})}]]);
+const HX='0123456789ABCDEF';
+const hexQ=()=>MIX([
+ [2,()=>{const v=R(16,255),h=HX[v>>4]+HX[v&15];return N(v,{q:`En hexadécimal (base 16), A = 10, B = 11, … F = 15. Que vaut <strong>${h}</strong> en décimal ?`,hint:`Le chiffre de gauche compte pour 16 : ${h} = ${HX.indexOf(h[0])} × 16 + ${HX.indexOf(h[1])}.`,sol:`${h} = ${HX.indexOf(h[0])} × 16 + ${HX.indexOf(h[1])} = ${v}.`})}],
+ [2,()=>{const c=[R(0,255),R(0,255),R(0,255)],h=c.map(v=>HX[v>>4]+HX[v&15]).join(''),i=R(0,2),nm=['rouge','vert','bleu'][i];return N(c[i],{q:`En HTML, la couleur <strong>#${h}</strong> s’écrit #RRVVBB en hexadécimal. Quelle est la valeur décimale de la composante <strong>${nm}</strong> ?`,hint:`La composante ${nm} est le ${['1er','2e','3e'][i]} groupe de deux chiffres : ${h.substr(2*i,2)}.`,sol:`${h.substr(2*i,2)} = ${HX.indexOf(h[2*i])} × 16 + ${HX.indexOf(h[2*i+1])} = ${c[i]}.`})}],
+ [1,()=>{const a=R(20,120),b=R(20,120);return TX(`Calculer en binaire ${bits(a,8)} + ${bits(b,8)}, et donner le résultat en binaire.`,[(a+b).toString(2),bits(a+b,8)],{accs:[],ph:'Ex. : 10110',ansH:(a+b).toString(2),hint:'Tu peux convertir en décimal, additionner, puis reconvertir en binaire.',sol:`${bits(a,8)} = ${a} et ${bits(b,8)} = ${b} ; ${a} + ${b} = ${a+b} = <strong>${(a+b).toString(2)}</strong>.`})}]]);
+G.snt_bin=L=>L===1?MIX([[3,()=>b2d(1)],[2,()=>d2b(1)],[2,()=>nVal(1)],[1,()=>vocQ('snt_bin')],[1,()=>vfQ('snt_bin')]]):L===2?MIX([[3,()=>b2d(2)],[3,()=>d2b(2)],[2,()=>unit(2)],[1,()=>vfQ('snt_bin')]]):MIX([[3,hexQ],[2,()=>nVal(3)],[2,()=>unit(3)],[1,()=>d2b(3)]]);
+
+/* ================= 2. Internet ================= */
+const ipQ=()=>{const ok=[R(1,223),R(0,255),R(0,255),R(1,254)].join('.');const bads=[[R(1,223),R(256,320),R(0,255),R(1,254)].join('.'),[R(1,223),R(0,255),R(1,254)].join('.'),[R(1,223),R(0,255),R(0,255),R(1,254),R(1,99)].join('.'),[R(1,223),R(0,255),R(0,255),R(300,999)].join('.')];
+ return {q:'Laquelle de ces adresses IPv4 est valide ?',...qcm(ok,shuf(bads)),hint:'Une adresse IPv4 = exactement 4 nombres, chacun entre 0 et 255.',sol:`${ok} est valide : 4 nombres compris entre 0 et 255. Les autres ont un nombre trop grand ou le mauvais nombre de parties.`}};
+const lanQ=()=>{const base=[192,168,R(0,9)],me=[...base,R(2,250)].join('.'),same=[...base,R(2,250)].join('.'),bads=[[192,168,base[2]+1,R(2,250)].join('.'),[192,169,base[2],R(2,250)].join('.'),[10,0,base[2],R(2,250)].join('.')];if(same===me)return lanQ();
+ return {q:`Sur un réseau local, deux machines peuvent communiquer directement si les <strong>trois premiers nombres</strong> de leur adresse IP sont identiques (masque 255.255.255.0). L’ordinateur de Léa a l’adresse <strong>${me}</strong>. Quelle machine est sur le même réseau local ?`,...qcm(same,bads),hint:'Compare les trois premiers nombres, un par un.',sol:`${same} commence comme ${me} par ${base.join('.')} : même réseau. Pour les autres, il faut passer par un routeur.`}};
+const transQ=L=>{if(L===1){const t=P([10,20,25,40,50,100]),d=P([8,16,40,80,100]);return N(t*8/d,{q:`On télécharge un fichier de <strong>${t} Mo</strong> avec une connexion de débit <strong>${d} Mbit/s</strong>. Combien de secondes dure le téléchargement ?`,unit:'s',hint:'Attention : le débit est en mégabits, la taille en mégaoctets. 1 octet = 8 bits.',sol:`${t} Mo = ${t} × 8 = ${t*8} Mbit ; ${t*8} ÷ ${d} = ${fm(t*8/d)} s.`})}
+ const g=P([1.5,2,4,4.5,6]),d=P([20,50,100,300]);const tm=g*8000/d;return N(Math.round(tm*10)/10,{tol:.11,q:`Un film de <strong>${fm(g)} Go</strong> est téléchargé avec un débit de <strong>${d} Mbit/s</strong>. Combien de secondes faut-il (arrondi au dixième) ?`,unit:'s',hint:'Convertis : 1 Go = 1 000 Mo et 1 Mo = 8 Mbit.',sol:`${fm(g)} Go = ${nb(g*1000)} Mo = ${nb(g*8000)} Mbit ; ${nb(g*8000)} ÷ ${d} ≈ ${fm(Math.round(tm*10)/10)} s (environ ${fm(Math.round(tm/6)/10)} min).`})};
+const pqQ=()=>{const p=P([500,1000,1500]),f=R(3,40)*p+P([0,R(1,p-1)]);const k=Math.ceil(f/p);return N(k,{q:`Un fichier de <strong>${nb(f)} octets</strong> est découpé en paquets contenant chacun au maximum <strong>${nb(p)} octets</strong> de données. Combien de paquets faut-il ?`,hint:'Divise, puis arrondis à l’entier supérieur s’il reste des octets.',sol:`${nb(f)} ÷ ${nb(p)} ≈ ${fm(Math.round(f/p*100)/100)} : il faut ${k} paquets${f%p?' (le dernier est incomplet)':''}.`})};
+const routeQ=()=>{const n=P([6,7]),lab=Array.from({length:n},(_,i)=>'R'+(i+1));let E=mkGraph(n,R(2,4),2).map(([a,b])=>[a,b,R(1,9)]);const s=0,t=R(Math.floor(n/2),n-1);const {d,pr}=dij(n,E,s);
+ const path=[];for(let v=t;v>=0;v=pr[v])path.unshift(lab[v]);const ty=R(0,1);
+ if(ty)return N(d[t],{q:`Le graphe représente des routeurs ; le nombre sur chaque liaison est son <strong>coût</strong> (temps en ms). Quel est le coût minimal pour envoyer un paquet de <strong>${lab[s]}</strong> à <strong>${lab[t]}</strong> ?`,fig:gSvg(lab,E,{w:1}),unit:'ms',hint:'Teste les différents chemins possibles en additionnant les coûts, ou avance de proche en proche en notant le meilleur coût de chaque routeur.',sol:`Meilleur chemin : ${path.join(' → ')}, de coût ${d[t]} ms.`});
+ const bd=bfs(n,E,s);if(bd[t]<2)return routeQ();return N(bd[t]-1,{q:`Un paquet va de <strong>${lab[s]}</strong> à <strong>${lab[t]}</strong> en passant par le moins de liaisons possible. Combien de routeurs intermédiaires traverse-t-il (sans compter ${lab[s]} et ${lab[t]}) ?`,fig:gSvg(lab,E),hint:'Cherche le chemin qui utilise le moins de liaisons.',sol:`Il faut au minimum ${bd[t]} liaison${bd[t]>1?'s':''}, donc ${bd[t]-1} routeur${bd[t]-1>1?'s':''} intermédiaire${bd[t]-1>1?'s':''}.`})};
+const tcpQ=()=>{const w=P(['OCTET','ROUTE','PAQUET','SERVEUR','RESEAU','CLIENT','DONNEES']).split(''),n=w.length,o=shuf([...Array(n).keys()].map(i=>i+1));const arr=o.map(k=>`[${k}|${w[k-1]}]`).join(' ');return TX(`Le protocole TCP numérote les paquets. Ils arrivent dans cet ordre : ${arr}. Quel mot obtient-on une fois les paquets remis dans l’ordre ?`,[w.join('').toLowerCase()],{accs:[],ansH:w.join(''),hint:'Range les paquets par numéro croissant.',sol:`Dans l’ordre 1, 2, 3… : <strong>${w.join('')}</strong>.`})};
+G.snt_internet=L=>L===1?MIX([[3,()=>vocQ('snt_internet')],[2,()=>vfQ('snt_internet')],[2,ipQ],[1,()=>transQ(1)]]):L===2?MIX([[2,()=>vocQ('snt_internet',true)],[2,()=>vfQ('snt_internet')],[2,()=>transQ(1)],[2,pqQ],[1,tcpQ],[1,lanQ]]):MIX([[3,routeQ],[2,()=>transQ(3)],[2,lanQ],[1,pqQ]]);
+
+/* ================= 3. Le Web ================= */
+const DOM=[['www.lycee-bastide.fr','fr'],['fr.wikipedia.org','org'],['www.meteo-bordeaux.com','com'],['snt.education.gouv.fr','fr'],['www.musee-aquitaine.fr','fr'],['www.velo-club.org','org']];
+const urlQ=()=>{const [d]=P(DOM),pr=P(['https','http']),path=P(['/actualites/agenda.html','/cours/snt/internet.html','/images/logo.png','/wiki/Internet','/contact.php','/clubs/robotique.html']);const u=`${pr}://${d}${path}`;const ask=R(0,2);
+ const G1=[['le protocole',pr],['le nom de domaine',d],['le chemin vers la ressource',path]][ask];
+ return {q:`Dans l’URL <strong>${u}</strong>, quel est ${G1[0]} ?`,...qcm(G1[1],shuf([pr,d,path,d.split('.').slice(-1)[0],u.split('/').slice(-1)[0]])),hint:'Une URL se lit : protocole :// nom de domaine / chemin.',sol:`${pr} = protocole ; ${d} = nom de domaine ; ${path} = chemin vers la ressource sur le serveur.`}};
+const TAGS=[['un lien hypertexte','<a>'],['une image','<img>'],['le titre principal de la page','<h1>'],['un paragraphe','<p>'],['un élément de liste','<li>'],['un tableau','<table>']];
+const tagQ=()=>{const t=P(TAGS);return {q:`Quelle balise HTML sert à insérer ${t[0]} ?`,...qcm(esc(t[1]),shuf(TAGS.filter(x=>x!==t).map(x=>esc(x[1])))),hint:'a = anchor (ancre), img = image, h = heading (titre), p = paragraph.',sol:`${esc(t[1])} insère ${t[0]}.`}};
+const htmlQ=()=>{const pg=P(['horaires.html','menu-cantine.html','club-theatre.html','galerie.html']),tx=P(['Voir les horaires','Menu de la semaine','Rejoindre le club','Les photos du voyage']),ty=R(0,2);const src=[`<h1>Lycée Bastide</h1>`,`<p>Bienvenue sur le site.</p>`,`<a href="${pg}">${tx}</a>`];
+ if(ty===0)return {q:'Que voit l’internaute à l’écran pour le lien ?',fig:code(src),...qcm(tx,[pg,esc(`<a href="${pg}">`),'Lycée Bastide']),hint:'Le texte affiché est entre la balise ouvrante <a …> et la balise fermante </a>.',sol:`Le texte cliquable est « ${tx} » ; l’adresse ${pg} est cachée dans l’attribut href.`};
+ if(ty===1)return {q:'Quelle page s’ouvre si l’internaute clique sur le lien ?',fig:code(src),...qcm(pg,[tx,'index.html','Lycée Bastide']),hint:'Regarde la valeur de l’attribut href.',sol:`L’attribut href indique la destination : ${pg}.`};
+ const col=P([['red','rouge'],['blue','bleu'],['green','vert']]),el=P([['h1','les titres principaux'],['p','les paragraphes']]);return {q:'Quel est l’effet de ce code ?',fig:code([`${el[0]} {`,`  color: ${col[0]};`,'}']),...qcm(`Il écrit en ${col[1]} ${el[1]}`,[`Il ajoute un titre ${col[1]}`,`Il colore le fond de la page en ${col[1]}`,`Il crée un lien vers la page ${col[0]}`]),hint:'C’est du CSS : un sélecteur, puis des propriétés entre accolades.',sol:`Code CSS : la propriété color change la couleur du texte de tous les éléments ${el[0]} (${el[1]}).`}};
+const codeQ=()=>{const C=[['200','la page a été trouvée et envoyée'],['404','la page demandée est introuvable'],['403','l’accès à la page est interdit'],['500','le serveur a rencontré une erreur interne']];const c=P(C);return {q:`Le serveur web répond avec le code HTTP <strong>${c[0]}</strong>. Que signifie-t-il ?`,...qcm(c[1],C.filter(x=>x!==c).map(x=>x[1])),hint:'2xx = succès, 4xx = erreur côté client (mauvaise demande), 5xx = erreur du serveur.',sol:`${c[0]} : ${c[1]}.`}};
+const linkG=()=>{const n=6,lab='ABCDEF'.split('');let E,ok=false,t=0;while(!ok&&t++<100){E=[];for(let a=0;a<n;a++)for(let b=0;b<n;b++)if(a!==b&&Math.random()<.22)E.push([a,b]);const inc=lab.map((_,i)=>E.filter(e=>e[1]===i).length),mx=Math.max(...inc);ok=E.length>=6&&inc.filter(x=>x===mx).length===1&&E.every(([a,b])=>!E.some(([c,d])=>c===b&&d===a))}return {E,lab,n}};
+const prQ=()=>{const {E,lab,n}=linkG();const inc=lab.map((_,i)=>E.filter(e=>e[1]===i).length),mx=Math.max(...inc),best=lab[inc.indexOf(mx)];
+ if(Math.random()<.5)return {q:'Chaque flèche représente un lien d’une page vers une autre. Un moteur de recherche considère qu’une page est populaire si beaucoup de pages pointent vers elle. Quelle est la page la plus populaire ?',fig:gSvg(lab,E,{dir:1}),...qcm(best,lab.filter(x=>x!==best)),hint:'Compte, pour chaque page, le nombre de flèches qui arrivent sur elle.',sol:`Flèches reçues : ${lab.map((l,i)=>l+' : '+inc[i]).join(', ')}. La page ${best} est la plus citée.`};
+ const {d}=dij(n,E,0,true);const cand=[1,2,3,4,5].filter(i=>d[i]>=2&&d[i]<Infinity);if(!cand.length)return prQ();const t=P(cand);return N(d[t],{q:`Chaque flèche est un lien hypertexte. En partant de la page <strong>A</strong>, combien de clics faut-il au minimum pour arriver sur la page <strong>${lab[t]}</strong> ?`,fig:gSvg(lab,E,{dir:1}),hint:'On ne peut suivre une flèche que dans son sens.',sol:`Le plus court chemin en suivant les flèches fait ${d[t]} clics.`})};
+G.snt_web=L=>L===1?MIX([[3,()=>vocQ('snt_web')],[2,()=>vfQ('snt_web')],[2,urlQ],[2,tagQ]]):L===2?MIX([[2,()=>vocQ('snt_web',true)],[2,()=>vfQ('snt_web')],[3,htmlQ],[2,codeQ],[1,urlQ]]):MIX([[4,prQ],[3,htmlQ],[1,codeQ]]);
+
+/* ================= 4. Réseaux sociaux ================= */
+const socG=()=>{const n=P([6,7,8]),lab=shuf(NOMS).slice(0,n),E=mkGraph(n,R(1,3));return {n,lab,E}};
+const ecc=(n,E)=>[...Array(n).keys()].map(i=>Math.max(...bfs(n,E,i)));
+const socQ=L=>{const {n,lab,E}=socG(),fig=gSvg(lab,E),deg=lab.map((_,i)=>E.filter(e=>e.includes(i)).length);
+ if(L===1){if(Math.random()<.5){const i=R(0,n-1);return N(deg[i],{q:`Dans ce réseau d’amis, quel est le <strong>degré</strong> de ${lab[i]} (son nombre d’amis) ?`,fig,hint:'Compte les traits qui partent de ce sommet.',sol:`${lab[i]} est relié(e) à ${E.filter(e=>e.includes(i)).map(e=>lab[e[0]===i?e[1]:e[0]]).join(', ')} : degré ${deg[i]}.`})}
+  const mx=Math.max(...deg);if(deg.filter(x=>x===mx).length>1)return socQ(1);const b=lab[deg.indexOf(mx)];return {q:'Qui a le plus d’amis dans ce réseau ?',fig,...qcm(b,lab.filter(x=>x!==b)),hint:'Compte le degré de chaque sommet.',sol:`${b} a ${mx} amis, plus que tous les autres.`}}
+ if(L===2){const a=R(0,n-1),d=bfs(n,E,a);const far=[...Array(n).keys()].filter(i=>d[i]>=2);if(!far.length)return socQ(2);const b=P(far);return N(d[b],{q:`Quelle est la <strong>distance</strong> entre ${lab[a]} et ${lab[b]} dans ce réseau ?`,fig,hint:'Compte le nombre minimal de liens à parcourir.',sol:`Le plus court chemin entre ${lab[a]} et ${lab[b]} utilise ${d[b]} liens : distance ${d[b]}.`})}
+ const ec=ecc(n,E),ty=R(0,2);
+ if(ty===0){const i=R(0,n-1);return N(ec[i],{q:`L’<strong>écartement</strong> d’un sommet est sa plus grande distance aux autres sommets. Quel est l’écartement de ${lab[i]} ?`,fig,hint:'Calcule la distance de ce sommet à chacun des autres, puis garde la plus grande.',sol:`Distances depuis ${lab[i]} : ${bfs(n,E,i).map((v,j)=>j===i?null:lab[j]+' '+v).filter(Boolean).join(', ')}. Écartement : ${ec[i]}.`})}
+ if(ty===1)return N(Math.max(...ec),{q:'Quel est le <strong>diamètre</strong> de ce graphe (la plus grande distance entre deux de ses sommets) ?',fig,hint:'Cherche les deux personnes les plus « éloignées » : c’est le plus grand écartement.',sol:`Écartements : ${lab.map((l,i)=>l+' '+ec[i]).join(', ')}. Diamètre = ${Math.max(...ec)}.`});
+ const mn=Math.min(...ec);if(ec.filter(x=>x===mn).length>1)return socQ(3);const c=lab[ec.indexOf(mn)];return {q:'Quel sommet est le <strong>centre</strong> de ce graphe (celui dont l’écartement est le plus petit) ?',fig,...qcm(c,shuf(lab.filter(x=>x!==c))),hint:'Calcule l’écartement de quelques sommets « au milieu » du réseau.',sol:`Écartements : ${lab.map((l,i)=>l+' '+ec[i]).join(', ')}. Le centre est ${c} (écartement ${mn} : c’est le rayon du graphe).`}};
+const sitQ=()=>{const S=[['Une camarade reçoit chaque jour des messages moqueurs de plusieurs élèves sur un groupe de discussion. De quoi s’agit-il ?','de cyberharcèlement',['d’une simple blague entre amis','d’usurpation d’identité','de phishing (hameçonnage)'],'C’est du cyberharcèlement : répété et blessant. On en parle à un adulte et on peut appeler le 3018.'],
+ ['Quelqu’un crée un faux compte avec la photo et le nom d’un élève pour publier à sa place. De quoi s’agit-il ?','d’usurpation d’identité',['d’e-réputation','de cyberharcèlement uniquement','d’un compte parodique autorisé'],'Se faire passer pour quelqu’un en ligne est un délit (usurpation d’identité).'],
+ ['Pourquoi les réseaux sociaux peuvent-ils être gratuits ?','Ils vendent de la publicité ciblée grâce aux données des utilisateurs',['L’État les finance','Les utilisateurs paient à chaque publication','Ils ne coûtent rien à faire fonctionner'],'« Si c’est gratuit, c’est vous le produit » : les données servent à cibler la publicité.'],
+ ['Pourquoi le fil d’actualité de deux personnes est-il différent ?','Un algorithme de recommandation choisit les contenus selon les goûts de chacun',['Les contenus sont tirés au hasard','Il n’y a pas assez de publications pour tous','Le réseau montre seulement les publications récentes'],'L’algorithme analyse ce que l’on regarde, aime, partage… et personnalise le fil.'],
+ ['Avant de publier une photo de groupe, que faut-il faire ?','Demander l’accord des personnes qui y apparaissent',['Rien, si la photo est réussie','Flouter son propre visage','La publier en privé, cela suffit toujours'],'Chacun a un droit à l’image : il faut l’accord des personnes photographiées.']];
+ const s=P(S);return {q:s[0],...qcm(s[1],s[2]),hint:'Pense à la loi et au respect des autres.',sol:s[3]}};
+G.snt_reseaux=L=>L===1?MIX([[3,()=>socQ(1)],[2,()=>vocQ('snt_reseaux')],[1,()=>vfQ('snt_reseaux')],[1,sitQ]]):L===2?MIX([[4,()=>socQ(2)],[2,()=>vfQ('snt_reseaux')],[2,sitQ],[1,()=>vocQ('snt_reseaux',true)]]):MIX([[6,()=>socQ(3)],[1,()=>socQ(2)]]);
+
+/* ================= 5. Données structurées ================= */
+const TIT=['Soleil d’hiver','Nuit blanche','Sur la route','Écho','Paris 2050','Vague','Lumière','Mistral','Horizon','Comète','Rêve bleu','Cœur battant'];
+const ART=['Lou','Nayo','Kesta','Mira','Sölen','Bastien K.'];
+const GEN=['Rap','Pop','Rock','Électro'];
+const mkTab=n=>shuf(TIT).slice(0,n).map(t=>({t,a:P(ART),g:P(GEN),d:R(140,280),e:R(2,95)}));
+const HEAD=['Titre','Artiste','Genre','Durée (s)','Écoutes (millions)'];
+const rowsOf=T=>T.map(o=>[o.t,o.a,o.g,o.d,o.e]);
+const dataQ=L=>{const T=mkTab(L===1?5:L===2?6:7),fig=tab(HEAD,rowsOf(T));
+ if(L===1){const ty=R(0,2);if(ty===0)return N(5,{q:'Combien de <strong>descripteurs</strong> cette table contient-elle ?',fig,hint:'Les descripteurs sont les noms des colonnes.',sol:'5 descripteurs : Titre, Artiste, Genre, Durée, Écoutes. Chaque ligne est un objet (un morceau).'});
+  if(ty===1){const o=P(T);return N(o.d,{q:`Quelle est la durée du morceau « ${o.t} » ?`,fig,unit:'s',hint:'Cherche la ligne du morceau, puis la colonne Durée.',sol:`Ligne « ${o.t} », colonne Durée : ${o.d} s.`})}
+  const o=P(T);const csv=['titre;artiste;genre;duree;ecoutes',...T.map(x=>[x.t,x.a,x.g,x.d,x.e].join(';'))];return {q:`Voici un extrait de fichier CSV. Quel est le genre du morceau « ${o.t} » ?`,fig:code(csv),...qcm(o.g,GEN.filter(g=>g!==o.g)),hint:'Sur chaque ligne, les valeurs sont dans le même ordre que dans la première ligne (l’en-tête), séparées par des points-virgules.',sol:`Sur la ligne de « ${o.t} », la 3ᵉ valeur (genre) est ${o.g}.`}}
+ if(L===2){const ty=R(0,2);if(ty===0){const k=P([20,30,40,50]);const c=T.filter(o=>o.e>k).length;return N(c,{q:`Combien de morceaux ont plus de <strong>${k} millions</strong> d’écoutes ?`,fig,hint:'Parcours la colonne Écoutes et compte les valeurs strictement supérieures.',sol:`Morceaux concernés : ${T.filter(o=>o.e>k).map(o=>o.t).join(', ')||'aucun'} → ${c}.`})}
+  if(ty===1){const mx=Math.max(...T.map(o=>o.d));if(T.filter(o=>o.d===mx).length>1)return dataQ(2);const b=T.find(o=>o.d===mx).t;return {q:'Quel est le morceau le plus long ?',fig,...qcm(b,T.filter(o=>o.t!==b).map(o=>o.t)),hint:'Compare les valeurs de la colonne Durée.',sol:`« ${b} » dure ${mx} s, c’est le maximum.`}}
+  const g=P(T).g,c=T.filter(o=>o.g===g).length;return N(c,{q:`Combien de morceaux sont du genre <strong>${g}</strong> ?`,fig,hint:'Filtre la colonne Genre.',sol:`${T.filter(o=>o.g===g).map(o=>'« '+o.t+' »').join(', ')} : ${c}.`})}
+ const ty=R(0,2);
+ if(ty===0){const s=[...T].sort((a,b)=>b.e-a.e);if(s[1].e===s[2].e||s[2].e===s[3].e)return dataQ(3);return {q:'On trie la table par nombre d’écoutes <strong>décroissant</strong>. Quel morceau arrive en 3ᵉ position ?',fig,...qcm(s[2].t,[s[0].t,s[1].t,s[3].t,s[s.length-1].t]),hint:'Repère les trois plus grandes valeurs de la colonne Écoutes.',sol:`Ordre décroissant : ${s.slice(0,4).map(o=>o.t+' ('+o.e+')').join(' > ')}… → 3ᵉ : « ${s[2].t} ».`}}
+ if(ty===1){const g=P(T).g,F=T.filter(o=>o.g===g),m=F.reduce((s,o)=>s+o.d,0)/F.length;return N(Math.round(m*10)/10,{tol:.11,q:`Quelle est la durée moyenne des morceaux du genre <strong>${g}</strong> (arrondie au dixième) ?`,fig,unit:'s',hint:'Filtre d’abord le genre, puis fais la moyenne de la colonne Durée.',sol:`${F.map(o=>o.d).join(' + ')} = ${F.reduce((s,o)=>s+o.d,0)} ; ÷ ${F.length} ≈ ${fm(Math.round(m*10)/10)} s.`})}
+ const a=P(T).a,F=T.filter(o=>o.a===a),s=F.reduce((x,o)=>x+o.e,0);return N(s,{q:`Combien d’écoutes (en millions) cumulent tous les morceaux de l’artiste <strong>${a}</strong> ?`,fig,hint:'Sélectionne les lignes de cet artiste, puis additionne la colonne Écoutes.',sol:`${F.map(o=>o.e).join(' + ')} = ${s} millions.`})};
+const persQ=()=>{const P1=[['son adresse mail','oui'],['son numéro de téléphone','oui'],['la plaque d’immatriculation de sa voiture','oui'],['sa photo de profil','oui'],['son adresse IP','oui'],['la température moyenne à Bordeaux en juillet','non'],['le nombre d’habitants de la France','non'],['la capitale de l’Espagne','non']];const it=P(P1);return {q:`Est-ce une donnée personnelle : ${it[0]} ?`,choices:['Oui','Non'],ans:it[1]==='oui'?0:1,hint:'Une donnée est personnelle si elle permet d’identifier une personne, même indirectement.',sol:it[1]==='oui'?`Oui : ${it[0]} permet d’identifier une personne (directement ou indirectement).`:`Non : c’est une donnée générale, qui ne concerne aucune personne en particulier.`}};
+G.snt_donnees=L=>L===1?MIX([[3,()=>dataQ(1)],[2,()=>vocQ('snt_donnees')],[1,()=>vfQ('snt_donnees')],[1,persQ]]):L===2?MIX([[4,()=>dataQ(2)],[1,()=>vfQ('snt_donnees')],[1,persQ],[1,()=>vocQ('snt_donnees',true)]]):MIX([[5,()=>dataQ(3)],[1,()=>dataQ(2)]]);
+
+/* ================= 6. Localisation, cartographie, mobilité ================= */
+const dmsQ=L=>{const d=R(1,60);if(L===1){const m=P([6,12,15,30,45]);return N(d+m/60,{q:`Convertir <strong>${d}° ${m}′</strong> en degrés décimaux.`,unit:'°',hint:'1° = 60′ (minutes d’angle).',sol:`${d} + ${m} ÷ 60 = ${fm(d+m/60)}°.`})}
+ const m=R(1,59),s=P([0,12,18,24,36,48]);const v=d+m/60+s/3600;return N(Math.round(v*1e4)/1e4,{tol:.0006,q:`Convertir <strong>${d}° ${m}′ ${s}″</strong> en degrés décimaux (4 chiffres après la virgule).`,unit:'°',hint:'1° = 60′ et 1′ = 60″, donc 1° = 3 600″.',sol:`${d} + ${m} ÷ 60 + ${s} ÷ 3 600 ≈ ${fm(Math.round(v*1e4)/1e4)}°.`})};
+const nmea=()=>{const h=[R(6,21),R(0,59),R(0,59)],la=[R(42,50),R(0,59),R(0,999)],lo=[R(0,6),R(0,59),R(0,999)],ew=P(['W','E']);const p2=x=>String(x).padStart(2,'0'),p3=x=>String(x).padStart(3,'0');
+ const tr=`$GPGGA,${p2(h[0])}${p2(h[1])}${p2(h[2])}.00,${p2(la[0])}${p2(la[1])}.${p3(la[2])},N,${p3(lo[0])}${p2(lo[1])}.${p3(lo[2])},${ew},1,08,0.9,${R(10,300)}.0,M,,,,*${HX[R(0,15)]}${HX[R(0,15)]}`;
+ const ty=R(0,1),latd=la[0]+(la[1]+la[2]/1000)/60;
+ if(ty===0)return {q:'Cette trame NMEA a été envoyée par un récepteur GPS. À quelle heure (UTC) la position a-t-elle été mesurée ?',fig:code([tr]),...qcm(`${h[0]} h ${p2(h[1])} min ${p2(h[2])} s`,[`${h[1]} h ${p2(h[2])} min ${p2(h[0])} s`,`${la[0]} h ${p2(la[1])} min`,`${h[0]} h ${p2(h[1])} min ${p2((h[2]+30)%60)} s`]),hint:'Après $GPGGA, le premier champ est l’heure au format hhmmss.',sol:`Le champ ${p2(h[0])}${p2(h[1])}${p2(h[2])}.00 se lit ${h[0]} h ${p2(h[1])} min ${p2(h[2])} s (heure UTC).`};
+ return N(Math.round(latd*1e4)/1e4,{tol:.0006,q:'Dans cette trame NMEA, la latitude est notée ddmm.mmm (degrés, puis minutes). Quelle est la latitude en degrés décimaux (4 chiffres après la virgule) ?',fig:code([tr]),unit:'°',hint:`Le 3ᵉ champ ${p2(la[0])}${p2(la[1])}.${p3(la[2])} se lit ${la[0]}° et ${la[1]},${p3(la[2])}′. Divise les minutes par 60.`,sol:`${la[0]} + ${la[1]}.${p3(la[2])} ÷ 60 ≈ ${fm(Math.round(latd*1e4)/1e4)}° Nord.`})};
+const sigQ=()=>{const t=P([0.067,0.07,0.072,0.075,0.08]);return N(Math.round(300000*t),{q:`Le signal d’un satellite GPS voyage à la vitesse de la lumière, environ <strong>300 000 km/s</strong>. Il met <strong>${fm(t)} s</strong> pour arriver au récepteur. À quelle distance est le satellite ?`,unit:'km',hint:'distance = vitesse × durée.',sol:`300 000 × ${fm(t)} = ${nb(Math.round(300000*t))} km.`})};
+const VIL=['Bordeaux','Libourne','Arcachon','Langon','Blaye','Lesparre','Cadillac','Pauillac'];
+const AB=['Bx','Lib','Arc','Lgn','Bla','Les','Cad','Pau'];
+const itiQ=()=>{const n=P([6,7]),lab=AB.slice(0,n),full=VIL.slice(0,n);let E=mkGraph(n,R(2,4),2).map(([a,b])=>[a,b,R(2,9)*5]);const s=0,t=R(2,n-1);const {d,pr}=dij(n,E,s);const path=[];for(let v=t;v>=0;v=pr[v])path.unshift(full[v]);
+ return N(d[t],{q:`Ce graphe représente des routes (distances en km). Quelle est la plus courte distance pour aller de <strong>${full[s]}</strong> (${lab[s]}) à <strong>${full[t]}</strong> (${lab[t]}) ?`,fig:gSvg(lab,E,{w:1}),unit:'km',hint:'Compare plusieurs itinéraires, ou avance de ville en ville en retenant la plus petite distance trouvée pour chacune (c’est ce que fait un GPS).',sol:`Plus court chemin : ${path.join(' → ')}, soit ${d[t]} km.`})};
+const vitQ=()=>{const d=R(4,40)*5,v=P([30,50,80,90,110,130]);const m=d/v*60;return N(Math.round(m),{tol:.6,q:`Une application calcule un trajet de <strong>${d} km</strong> à la vitesse moyenne de <strong>${v} km/h</strong>. Combien de minutes dure le trajet (arrondi à la minute) ?`,unit:'min',hint:'durée (en h) = distance ÷ vitesse, puis × 60 pour avoir des minutes.',sol:`${d} ÷ ${v} = ${fm(Math.round(d/v*1000)/1000)} h, soit environ ${Math.round(m)} min.`})};
+G.snt_geo=L=>L===1?MIX([[3,()=>vocQ('snt_geo')],[2,()=>vfQ('snt_geo')],[2,()=>dmsQ(1)],[1,sigQ]]):L===2?MIX([[3,nmea],[2,()=>dmsQ(2)],[2,vitQ],[1,sigQ],[1,()=>vfQ('snt_geo')]]):MIX([[4,itiQ],[2,nmea],[1,()=>dmsQ(2)]]);
+
+/* ================= 7. Informatique embarquée et objets connectés ================= */
+const CA=[['un thermomètre','capteur'],['un microphone','capteur'],['un capteur de lumière','capteur'],['un bouton-poussoir','capteur'],['un accéléromètre','capteur'],['un détecteur de présence','capteur'],['un moteur','actionneur'],['une LED','actionneur'],['un haut-parleur','actionneur'],['un écran','actionneur'],['une électrovanne','actionneur'],['un buzzer','actionneur']];
+const caQ=()=>{const it=P(CA);return {q:`Dans un objet connecté, ${it[0]} est-il un capteur ou un actionneur ?`,choices:['Capteur','Actionneur'],ans:it[1]==='capteur'?0:1,hint:'Un capteur mesure (il renseigne le programme) ; un actionneur agit (il exécute un ordre).',sol:`${it[0].charAt(0).toUpperCase()+it[0].slice(1)} est un ${it[1]} : il ${it[1]==='capteur'?'mesure une grandeur et la transmet au programme':'agit sur le monde réel sur ordre du programme'}.`}};
+const chainQ=()=>{const S=[['Une lampe s’allume automatiquement quand il fait sombre.','le capteur de lumière','la lampe'],['Un arrosage se déclenche quand la terre est sèche.','le capteur d’humidité','l’électrovanne'],['Une alarme sonne si quelqu’un entre.','le détecteur de présence','la sirène'],['Un ventilateur démarre quand il fait trop chaud.','le thermomètre','le moteur du ventilateur']];const s=P(S),ty=R(0,1);
+ return ty?{q:`${s[0]} Quel élément est le <strong>capteur</strong> ?`,...qcm(s[1],[s[2],'le microcontrôleur','l’interface homme-machine']),hint:'Le capteur prend l’information dans l’environnement.',sol:`Chaîne : ${s[1]} (capteur) → microcontrôleur (programme) → ${s[2]} (actionneur).`}
+ :{q:`${s[0]} Dans quel ordre l’information circule-t-elle ?`,...qcm('capteur → programme → actionneur',['actionneur → programme → capteur','programme → capteur → actionneur','capteur → actionneur → programme']),hint:'D’abord on mesure, ensuite on décide, enfin on agit.',sol:`${s[1]} mesure, le programme du microcontrôleur décide, ${s[2]} agit.`}};
+const progQ=L=>{if(L<3){const t=R(15,35),s=R(20,28);const on=t>s;return {q:`Quel est l’état du ventilateur à la fin de ce programme ?`,fig:code([`temperature = ${t}`,`if temperature > ${s}:`,'    ventilateur = "marche"','else:','    ventilateur = "arrêt"']),choices:['marche','arrêt'],ans:on?0:1,hint:`Compare ${t} et ${s}.`,sol:`${t} ${on?'>':'≤'} ${s} : la condition est ${on?'vraie':'fausse'}, le ventilateur est en ${on?'marche':'arrêt'}.`}}
+ if(Math.random()<.5){const sl=R(60,80),m=Array.from({length:R(6,8)},()=>R(40,99));const c=m.filter(x=>x>sl).length;return N(c,{q:'Un sonomètre connecté mesure le bruit (en dB) dans une cantine. Que vaut <code>alertes</code> à la fin du programme ?',fig:code([`mesures = [${m.join(', ')}]`,'alertes = 0','for m in mesures:',`    if m > ${sl}:`,'        alertes = alertes + 1']),hint:`Compte les mesures strictement supérieures à ${sl}.`,sol:`Mesures > ${sl} : ${m.filter(x=>x>sl).join(', ')||'aucune'} → alertes = ${c}.`})}
+ const m=Array.from({length:R(6,8)},()=>R(16,24));let ch=false,sw=0;for(const t of m){if(t<19&&!ch){ch=true;sw++}else if(t>21&&ch){ch=false;sw++}}
+ return N(sw,{q:'Un thermostat connecté lit la température toutes les heures. Combien de fois le chauffage change-t-il d’état (allumage ou extinction) ?',fig:code([`temperatures = [${m.join(', ')}]`,'chauffage = False','changements = 0','for t in temperatures:','    if t < 19 and not chauffage:','        chauffage = True','        changements = changements + 1','    elif t > 21 and chauffage:','        chauffage = False','        changements = changements + 1']),hint:'Fais un tableau : pour chaque température, note l’état du chauffage. Entre 19 et 21, rien ne change.',sol:`${m.map(t=>t+'°').join(', ')} → ${sw} changement${sw>1?'s':''} d’état.`})};
+G.snt_iot=L=>L===1?MIX([[3,caQ],[2,()=>vocQ('snt_iot')],[1,()=>vfQ('snt_iot')],[1,chainQ]]):L===2?MIX([[3,()=>progQ(2)],[2,chainQ],[2,()=>vfQ('snt_iot')],[1,caQ],[1,()=>vocQ('snt_iot',true)]]):MIX([[5,()=>progQ(3)],[1,chainQ]]);
+
+/* ================= 8. La photographie numérique ================= */
+const COLS=[[[255,0,0],'rouge'],[[0,255,0],'vert'],[[0,0,255],'bleu'],[[255,255,0],'jaune'],[[0,255,255],'cyan'],[[255,0,255],'magenta'],[[255,255,255],'blanc'],[[0,0,0],'noir'],[[128,128,128],'gris']];
+const rvb=c=>`(${c.join(' ; ')})`;
+const colQ=()=>{const c=P(COLS);return {q:`Quelle couleur est codée en RVB par <strong>${rvb(c[0])}</strong> ?`,...qcm(c[1],shuf(COLS.filter(x=>x!==c).map(x=>x[1]))),hint:'Rouge + vert = jaune, vert + bleu = cyan, rouge + bleu = magenta (synthèse additive).',sol:`${rvb(c[0])} : ${c[1]}.`}};
+const defQ=L=>{const D=[[4000,3000],[6000,4000],[3264,2448],[4032,3024],[1920,1080],[8000,6000]];const [w,h]=P(D);const px=w*h;
+ if(L===1)return N(Math.round(px/1e5)/10,{tol:.06,q:`Une photo mesure <strong>${nb(w)} × ${nb(h)} pixels</strong>. Quelle est sa définition en mégapixels (arrondie au dixième) ?`,unit:'Mpx',hint:'Multiplie largeur et hauteur ; 1 mégapixel = 1 000 000 pixels.',sol:`${nb(w)} × ${nb(h)} = ${nb(px)} pixels ≈ ${fm(Math.round(px/1e5)/10)} Mpx.`});
+ const o=px*3;return N(Math.round(o/1e5)/10,{tol:.06,q:`Une image non compressée de <strong>${nb(w)} × ${nb(h)} pixels</strong> code chaque pixel sur 3 octets (R, V, B). Quel est son poids en Mo (arrondi au dixième) ?`,unit:'Mo',hint:'Nombre de pixels × 3 octets, puis 1 Mo = 1 000 000 octets.',sol:`${nb(px)} × 3 = ${nb(o)} octets ≈ ${fm(Math.round(o/1e5)/10)} Mo.`})};
+const resQ=()=>{const ty=R(0,1);if(ty){const p=P([150,200,300]),l=P([4,5,6,8,10]);return N(p*l,{q:`On veut imprimer une photo de <strong>${l} pouces</strong> de large avec une résolution de <strong>${p} ppp</strong> (pixels par pouce). Combien de pixels doit-elle avoir en largeur ?`,unit:'pixels',hint:'nombre de pixels = résolution × longueur en pouces.',sol:`${p} × ${l} = ${nb(p*l)} pixels.`})}
+ const w=P([3000,2400,4500,1800]),cm=P([25.4,20.32,15.24,10.16]);const ppp=Math.round(w/(cm/2.54));return N(ppp,{tol:.6,q:`Une image de <strong>${nb(w)} pixels</strong> de large est imprimée sur <strong>${fm(cm)} cm</strong>. Quelle est la résolution obtenue en ppp ? (1 pouce = 2,54 cm)`,unit:'ppp',hint:'Convertis la largeur en pouces, puis divise le nombre de pixels par ce nombre de pouces.',sol:`${fm(cm)} ÷ 2,54 = ${fm(cm/2.54)} pouces ; ${nb(w)} ÷ ${fm(cm/2.54)} = ${ppp} ppp.`})};
+const pixQ=()=>{const c=[R(0,255),R(0,255),R(0,255)],ty=R(0,2);
+ if(ty===0){const g=Math.round((c[0]+c[1]+c[2])/3);return N(g,{tol:.6,q:`Pour passer une image en niveaux de gris, un programme remplace chaque pixel par la moyenne de ses trois composantes. Quelle valeur de gris obtient le pixel <strong>${rvb(c)}</strong> (arrondie à l’unité) ?`,hint:'Additionne R, V et B, puis divise par 3.',sol:`(${c.join(' + ')}) ÷ 3 ≈ ${g} : le pixel devient (${g} ; ${g} ; ${g}).`})}
+ if(ty===1){const n=c.map(v=>255-v);return {q:`Le filtre « négatif » remplace chaque composante v par 255 − v. Que devient le pixel <strong>${rvb(c)}</strong> ?`,...qcm(rvb(n),[rvb(c.map(v=>v-255)),rvb([n[2],n[1],n[0]]),rvb(c.map(v=>Math.min(255,v+100)))]),hint:'Applique 255 − v à chacune des trois valeurs.',sol:`255 − ${c[0]} = ${n[0]}, 255 − ${c[1]} = ${n[1]}, 255 − ${c[2]} = ${n[2]} → ${rvb(n)}.`}}
+ const k=P([40,50,80,100]),n=c.map(v=>Math.min(255,v+k));return {q:`Pour éclaircir une photo, un programme ajoute ${k} à chaque composante, sans dépasser 255. Que devient le pixel <strong>${rvb(c)}</strong> ?`,...qcm(rvb(n),[rvb(c.map(v=>v+k)),rvb(c.map(v=>Math.max(0,v-k))),rvb(c.map(v=>Math.min(255,v*2)))]),hint:'Ajoute, puis remplace par 255 toute valeur qui dépasse 255.',sol:`On ajoute ${k} et on plafonne à 255 : ${rvb(n)}.`}};
+const compQ=()=>{const w=P([4000,6000]),h=w*3/4,t=P([5,8,10,20]);const o=w*h*3/1e6;return N(Math.round(o/t*10)/10,{tol:.06,q:`Une photo de <strong>${nb(w)} × ${nb(h)} pixels</strong> (3 octets par pixel) est compressée en JPEG avec un taux de compression de <strong>${t}</strong> (le fichier est ${t} fois plus petit). Quel est le poids du fichier JPEG en Mo (arrondi au dixième) ?`,unit:'Mo',hint:'Calcule le poids non compressé, puis divise par le taux.',sol:`Non compressée : ${nb(w*h)} × 3 = ${nb(w*h*3)} octets = ${fm(o)} Mo ; ÷ ${t} ≈ ${fm(Math.round(o/t*10)/10)} Mo.`})};
+G.snt_photo=L=>L===1?MIX([[3,colQ],[2,()=>vocQ('snt_photo')],[2,()=>defQ(1)],[1,()=>vfQ('snt_photo')]]):L===2?MIX([[3,()=>defQ(2)],[3,pixQ],[2,resQ],[1,()=>vfQ('snt_photo')]]):MIX([[3,pixQ],[3,compQ],[2,resQ],[1,()=>defQ(2)]]);
+
+/* ================= 9. Programmer en Python ================= */
+/* calé sur le cours du professeur : variables, if/elif/else, boucles bornées for … in range(…) */
+const V3=['x','y','z'],tr=o=>Object.entries(o).map(([k,v])=>`${k} = ${fm(v)}`).join(' ; ');
+const affQ=L=>{const nv=L===1?2:3,vs=V3.slice(0,nv),val={},lines=[];vs.forEach(v=>{val[v]=R(-9,12)||3;lines.push(`${v}=${val[v]}`)});const naive={...val},init={...val},steps=[];
+ const nOps=L===1?2:R(3,4);for(let k=0;k<nOps;k++){const v=P(vs),a=P(vs),b=P(vs.filter(x=>x!==a)),op=P(['+','-','+','-','*']),kk=R(2,4);let e,f,fn;
+  if(op==='*'&&Math.random()<.5){e=`${kk}*${a}`;fn=o=>kk*o[a]}else if(op==='*'){e=`${a}*${b}`;fn=o=>o[a]*o[b]}else{e=`${a}${op}${b}`;fn=o=>op==='+'?o[a]+o[b]:o[a]-o[b]}
+  const nvv=fn(val);if(Math.abs(nvv)>200){k--;continue}lines.push(`${v}=${e}`);val[v]=nvv;naive[v]=fn(init);steps.push(`${v} = ${e} → ${fm(nvv)}`)}
+ const sol=`Ligne par ligne : ${steps.join(' ; ')}. À la fin : ${tr(val)}.`;
+ if(L===1){const v=P(vs.filter(x=>val[x]!==init[x]).concat(vs.slice(0,1)));return N(val[v],{q:`Quelle est la valeur de <code>${v}</code> à la fin du programme ?`,fig:code(lines),hint:'Exécute les lignes une par une : chaque affectation utilise les valeurs <em>actuelles</em> des variables, puis remplace l’ancienne valeur.',sol})}
+ const good=tr(val),bads=[tr(naive),tr(Object.fromEntries(vs.map(v=>[v,val[v]+(v===vs[0]?1:0)]))),tr(Object.fromEntries(vs.map(v=>[v,init[v]])))];if(bads.includes(good))return affQ(L);
+ return {q:'Quelles sont les valeurs des différentes variables à la fin du programme ?',fig:code(lines),...qcm(good,bads),hint:'Fais un tableau avec une colonne par variable et mets-le à jour après chaque ligne.',sol}};
+const CND=[['Age',[10,25],18,['majeur','mineur','jeune adulte'],['enfant','adolescent','adulte'],[12,18]],['note',[5,18],10,['admis','refusé','juste la moyenne'],['insuffisant','assez bien','très bien'],[10,15]],['temperature',[12,30],20,['chaud','froid','tempéré'],['froid','doux','chaud'],[15,25]]];
+const condQ=L=>{const [nm,[lo,hi],s,msg,m3,[s1,s2]]=P(CND),v=Math.random()<.3?s:R(lo,hi),ty=L===1?R(0,2):3;let lines,out;
+ if(ty===0){lines=[`${nm} = ${v}`,`if ${nm} > ${s} :`,`    print("${msg[0]}")`,`elif ${nm} < ${s} :`,`    print("${msg[1]}")`,'else :',`    print("${msg[2]}")`];out=v>s?msg[0]:v<s?msg[1]:msg[2]}
+ else if(ty===1){lines=[`${nm} = ${v}`,`if ${nm} > ${s} :`,`    print("${msg[0]}")`,'else :',`    print("${msg[1]}")`];out=v>s?msg[0]:msg[1]}
+ else if(ty===2){lines=[`${nm} = ${v}`,`if ${nm} > ${s} :`,`    print("${msg[0]}")`];out=v>s?msg[0]:null}
+ else{const a=R(lo,hi),b=R(-4,6)||2,op=P(['<','<=']);const w=a+b;lines=[`${nm} = ${a}`,`${nm} = ${nm} ${b<0?'-':'+'} ${Math.abs(b)}`,`if ${nm} ${op} ${s1} :`,`    print("${m3[0]}")`,`elif ${nm} ${op} ${s2} :`,`    print("${m3[1]}")`,'else :',`    print("${m3[2]}")`];
+  const c1=op==='<'?w<s1:w<=s1,c2=op==='<'?w<s2:w<=s2;out=c1?m3[0]:c2?m3[1]:m3[2];
+  return {q:'Qu’affiche ce programme ?',fig:code(lines),...qcm(out,m3.filter(x=>x!==out).concat(['Rien ne s’affiche'])),hint:`Calcule d’abord la nouvelle valeur de ${nm}, puis teste les conditions dans l’ordre : dès qu’une est vraie, les suivantes ne sont pas regardées.`,sol:`${nm} vaut ${a} ${b<0?'−':'+'} ${Math.abs(b)} = ${w}. « ${nm} ${op} ${s1} » est ${c1?'VRAIE':'FAUSSE'}${c1?'':` ; « ${nm} ${op} ${s2} » est ${c2?'VRAIE':'FAUSSE'}`}. Le programme affiche ${out}.`}}
+ const NONE='Rien ne s’affiche',o=out||NONE;return {q:'Qu’affiche ce programme ?',fig:code(lines),...qcm(o,msg.slice(0,ty===0?3:2).filter(x=>x!==o).concat([NONE])),hint:v===s?`Attention : ${v} > ${s} et ${v} < ${s} sont toutes les deux FAUSSES quand ${nm} vaut exactement ${s}.`:'Évalue chaque condition dans l’ordre : vraie ou fausse ?',sol:`« ${nm} > ${s} » est ${v>s?'VRAIE':'FAUSSE'}${ty===0&&v<=s?` ; « ${nm} < ${s} » est ${v<s?'VRAIE':'FAUSSE'}`:''}. ${out?`Le programme affiche ${out}.`:'Il n’y a pas de else : rien ne s’affiche.'}`}};
+const rangeQ=()=>{const ty=R(0,3);
+ if(ty===0){const n=R(3,12),fin=Math.random()<.5;const lines=[`for i in range(${n}) :`,'    print("Bonjour")'].concat(fin?['print("Fin")']:[]);return N(fin?n+1:n,{q:fin?'Combien de lignes ce programme affiche-t-il au total ?':'Combien de fois « Bonjour » est-il affiché ?',fig:code(lines),hint:'Seules les lignes décalées (indentées) sous le for sont répétées.',sol:`range(${n}) fait ${n} tours : « Bonjour » s’affiche ${n} fois${fin?' ; print("Fin"), aligné avec le for, ne s’exécute qu’une fois à la fin : '+(n+1)+' lignes':''}.`})}
+ if(ty===1){const n=R(3,9),w=R(0,1);return N(w?n-1:0,{q:`Quelle est la ${w?'dernière':'première'} valeur affichée ?`,fig:code([`for i in range(${n}) :`,'    print("La boucle est", i)']),hint:'Avec range(n), i commence à 0.',sol:`i prend les valeurs 0, 1, …, ${n-1} (${n} tours). ${w?'Dernière':'Première'} valeur : ${w?n-1:0}.`})}
+ const a=R(1,6),b=a+R(2,7);if(ty===2)return N(b-1,{q:'Quelle est la dernière valeur affichée ?',fig:code([`for i in range(${a},${b}) :`,'    print("La boucle est", i)']),hint:'Dans range(a,b), a est pris en compte mais b est exclu.',sol:`i va de ${a} à ${b} − 1 = ${b-1}.`});
+ return N(b-a,{q:'Combien de fois la boucle s’exécute-t-elle ?',fig:code([`for i in range(${a},${b}) :`,'    print("La boucle est", i)']),hint:'i prend les entiers de a à b − 1 : compte-les.',sol:`i prend les valeurs ${Array.from({length:b-a},(_,k)=>a+k).join(', ')} : ${b-a} tours (b − a).`})};
+const accQ=()=>{const ty=R(0,3);
+ if(ty===0){const m=P([2,3]),k=R(3,6),n0=P([1,2]);return N(n0*m**k,{q:'Quelle valeur de <code>n</code> sera affichée ?',fig:code([`n=${n0}`,`for _ in range(${k}):`,`    n=n*${m}`,'print(n)']),hint:'La variable _ est muette : elle sert seulement à compter les tours.',sol:`La boucle fait ${k} tours ; à chaque tour n est multiplié par ${m} : n = ${n0}${Array(k).fill(' × '+m).join('')} = ${n0*m**k}.`})}
+ if(ty===1){const c0=R(1,6),d=R(2,5),k=R(4,8);return N(c0+k*d,{q:'Quelle est la valeur de <code>C</code> à la fin du programme ?',fig:code([`C=${c0}`,`for i in range(${k}):`,`    C=C+${d}`]),hint:`On ajoute ${d} à chaque tour : combien y a-t-il de tours ?`,sol:`${k} tours : C = ${c0} + ${k} × ${d} = ${c0+k*d}.`})}
+ if(ty===2){const c0=R(0,4),a=R(1,3),b=a+R(3,5),m=R(2,3);let C=c0;const t=[];for(let i=a;i<b;i++){C+=i*m;t.push(`${i}×${m}`)}return N(C,{q:'Quelle est la valeur de <code>C</code> à la fin du programme ?',fig:code([`C=${c0}`,`for i in range(${a},${b}):`,`    C=C+i*${m}`]),hint:`i prend les valeurs de ${a} à ${b-1}. Fais un tableau i / C.`,sol:`C = ${c0} + ${t.join(' + ')} = ${C}.`})}
+ const a=R(1,2),b=a+R(3,4);let p=1;for(let i=a;i<b;i++)p*=i;return N(p,{q:'Quelle est la valeur de <code>p</code> à la fin du programme ?',fig:code(['p=1',`for i in range(${a},${b}):`,'    p=p*i']),hint:'On multiplie p par i à chaque tour ; b est exclu.',sol:`p = ${Array.from({length:b-a},(_,k)=>a+k).join(' × ')} = ${p}.`})};
+const suiteQ=()=>{const a0=R(1,3),b0=R(1,4),k=R(3,7);let a=a0,b=b0,c;const t=[a0,b0];for(let i=0;i<k;i++){c=a+b;a=b;b=c;t.push(c)}
+ return N(c,{q:'Quelle est la valeur de <code>c</code> à la fin du programme ?',fig:code([`a=${a0}`,`b=${b0}`,`for _ in range(${k}):`,'    c=a+b','    a=b','    b=c']),hint:'Chaque nouveau nombre est la somme des deux précédents. Note a, b et c après chaque tour.',sol:`Les nombres successifs sont ${t.join(', ')} : à la fin, c = ${c}.`})};
+const writeQ=()=>{const ty=R(0,1);
+ if(ty===0){const N2=P([10,12,16,20,30]),h=N2/2;const C=(r,e,i0)=>`s=${i0}<br>for i in range(${r}):<br>&nbsp;&nbsp;&nbsp;&nbsp;s=s+${e}`;const good=C(`1,${h+1}`,'2*i',0);
+  return {q:`Quel programme calcule la somme des nombres pairs de 2 à ${N2} ?`,...qcm(`<code>${good}</code>`,[`<code>${C(`1,${h}`,'2*i',0)}</code>`,`<code>${C(`1,${h+1}`,'i',0)}</code>`,`<code>${C(`2,${N2}`,'i',0)}</code>`]),hint:`Les nombres pairs s’écrivent 2 × i avec i de 1 à ${h}. Attention : dans range(a,b), b est exclu.`,sol:`Il faut i = 1, 2, …, ${h}, donc range(1,${h+1}), et ajouter 2*i. La somme vaut ${h*(h+1)}.`}}
+ const m=P([7,9,11,13]),k=(m+1)/2;const C=(i0,r,e)=>`p=${i0}<br>for i in range(${r}):<br>&nbsp;&nbsp;&nbsp;&nbsp;p=p*${e}`;let pr=1;for(let i=0;i<k;i++)pr*=2*i+1;
+ return {q:`Quel programme calcule le produit des nombres impairs de 1 à ${m} ?`,...qcm(`<code>${C(1,k,'(2*i+1)')}</code>`,[`<code>${C(0,k,'(2*i+1)')}</code>`,`<code>${C(1,k-1,'(2*i+1)')}</code>`,`<code>${C(1,k,'2*i')}</code>`]),hint:'Pour un produit, on part de 1 (avec 0, le résultat resterait 0). Les impairs s’écrivent 2 × i + 1 avec i à partir de 0.',sol:`Avec range(${k}), i va de 0 à ${k-1} et 2*i+1 donne 1, 3, …, ${m}. Le produit vaut ${nb(pr)}.`}};
+const mixQ=()=>{const c0=R(0,5),s=R(2,4),b=s+R(2,4);let C=c0;const t=[];for(let i=1;i<b;i++){if(i<s)C=C+i;else if(i===s)C=C*2;else C=C-1;t.push(`i=${i} → C=${C}`)}
+ return N(C,{q:'Quelle est la valeur de <code>C</code> à la fin du programme ?',fig:code([`C=${c0}`,`for i in range(1,${b}):`,`    if i < ${s} :`,'        C=C+i',`    elif i == ${s} :`,'        C=C*2','    else :','        C=C-1']),hint:'À chaque tour, une seule des trois branches est exécutée. Fais un tableau i / C.',sol:`${t.join(' ; ')}. À la fin, C = ${C}.`})};
+const pyQ=L=>L===1?MIX([[3,()=>affQ(1)],[3,()=>condQ(1)],[3,rangeQ]]):L===2?MIX([[3,accQ],[2,()=>affQ(2)],[2,()=>condQ(2)],[1,rangeQ]]):MIX([[3,suiteQ],[3,mixQ],[2,writeQ],[1,accQ]]);
+G.snt_python=L=>pyQ(L);
+
+/* ---------- chapitres et thèmes ---------- */
+const T0=M.TH.length;
+const SN=[['snt_bin',0,'Le numérique en 0 et 1 : bits, octets, binaire'],['snt_python',0,'Python : variables, conditions, boucles bornées'],
+ ['snt_internet',1,'Internet'],['snt_web',1,'Le Web'],
+ ['snt_reseaux',2,'Les réseaux sociaux'],['snt_donnees',2,'Les données structurées et leur traitement'],
+ ['snt_geo',3,'Localisation, cartographie et mobilité'],['snt_iot',3,'Informatique embarquée et objets connectés'],['snt_photo',3,'La photographie numérique']];
+SN.forEach(([id,t,n])=>M.CH.push({id,th:T0+t,n,sub:'snt'}));
+M.TH.push('Coder et programmer','Internet et le Web','Réseaux sociaux et données','Le numérique dans le monde réel');M.THS.push('snt','snt','snt','snt');
+})();
+</script>
+<script>(()=>{
+const intro='<div class="tip"><b>Fiche provisoire, d’après le programme officiel de SNT.</b> Elle sera remplacée par une synthèse fidèle au cours du professeur dès que les cours seront disponibles.</div>';
+const s1=intro+`
+<h2 id="n-1">1. L’information en binaire</h2>
+<div class="box def"><b>Bit et octet.</b> Un ordinateur ne manipule que des 0 et des 1. Un <strong>bit</strong> vaut 0 ou 1 ; un <strong>octet</strong> est un groupe de <strong>8 bits</strong>. Avec n bits, on peut coder <strong>2<sup>n</sup></strong> valeurs différentes : 256 valeurs (de 0 à 255) sur un octet.</div>
+<h3>1.1 Du binaire au décimal</h3>
+<p>Chaque rang vaut une puissance de 2 : de droite à gauche 1, 2, 4, 8, 16, 32, 64, 128. On additionne les rangs où il y a un 1 : 1011 0010 = 128 + 32 + 16 + 2 = 178.</p>
+<h3>1.2 Du décimal au binaire</h3>
+<p>On retire la plus grande puissance de 2 possible et on recommence : 45 = 32 + 8 + 4 + 1, donc 45 s’écrit 101101.</p>
+<h3>1.3 Les unités</h3>
+<p>1 ko = 1 000 octets, 1 Mo = 1 000 ko, 1 Go = 1 000 Mo, 1 To = 1 000 Go. Attention : les débits s’expriment en <strong>bits</strong> par seconde (1 octet = 8 bits).</p>
+<div class="box meth"><b>L’hexadécimal.</b> En base 16, on utilise 0 à 9 puis A = 10 … F = 15. Deux chiffres hexadécimaux codent un octet : C8 = 12 × 16 + 8 = 200. Les couleurs du Web s’écrivent ainsi : #FF8000 = rouge 255, vert 128, bleu 0.</div>
+`;
+const sp=`
+<div class="tip"><b>Le fil du chapitre.</b> Trois outils de base en Python : les <strong>variables</strong> pour mémoriser des valeurs, les <strong>conditions</strong> pour faire des choix, les <strong>boucles bornées</strong> pour répéter une instruction un nombre fixé de fois.</div>
+<h2 id="p-1">1. Les variables</h2>
+<div class="box def"><b>Affectation.</b> <code>x=2</code> range la valeur 2 dans la variable x. Une variable a un <strong>nom</strong>, une <strong>valeur</strong> et un <strong>type</strong> (par exemple un entier, <em>integer</em>).</div>
+<p>Dans <code>x=x+y</code>, Python calcule d’abord x + y avec les valeurs <strong>actuelles</strong>, puis remplace l’ancienne valeur de x. Les lignes s’exécutent dans l’ordre, de haut en bas.</p>
+<div class="box meth"><b>Suivre un programme sur papier.</b> On fait un tableau avec une colonne par variable et on le met à jour après chaque ligne. Exemple : x=−1, y=5, x=x−y donne x = −6, puis y=x−y donne y = −6 − 5 = −11.</div>
+<h2 id="p-2">2. Les conditions : if … elif … else</h2>
+<pre class="code">if condition1 :
+    traitement 1
+elif condition2 :
+    traitement 2
+else :
+    traitement 3</pre>
+<p>Une <strong>condition</strong> est une expression vraie ou fausse. Si la condition 1 est vraie, le traitement 1 est exécuté et le reste est ignoré. Sinon, on évalue la condition 2 ; si elle est vraie, c’est le traitement 2. Si aucune n’est vraie, c’est le traitement du <code>else</code>.</p>
+<p>Les instructions <code>elif</code> et <code>else</code> ne sont pas obligatoires. Avec seulement un <code>if</code> dont la condition est fausse, le programme n’affiche rien.</p>
+<div class="box meth"><b>Attention aux cas limites.</b> Avec Age = 18, « Age &gt; 18 » est FAUSSE et « Age &lt; 18 » est FAUSSE aussi : c’est le <code>else</code> qui s’exécute (« jeune adulte »). Les signes <code>&gt;</code> et <code>&lt;</code> sont stricts ; <code>&gt;=</code> et <code>&lt;=</code> incluent l’égalité, <code>==</code> teste l’égalité.</div>
+<h2 id="p-3">3. Les boucles bornées : for</h2>
+<p>Une boucle bornée répète une partie du code un <strong>nombre fini de fois</strong>. Les lignes répétées sont celles qui sont décalées vers la droite : c’est l’<strong>indentation</strong>. Une ligne alignée avec le <code>for</code> n’est exécutée qu’une fois, quand la boucle est terminée.</p>
+<pre class="code">for i in range(10) :
+    print("Bonjour")
+print("Fin")</pre>
+<p>Ce programme affiche 10 fois « Bonjour », puis une seule fois « Fin ». Si i ne sert à rien dans la boucle, c’est une variable <strong>muette</strong> : on peut écrire <code>for _ in range(10):</code>.</p>
+<div class="box def"><b>range.</b> <code>range(3)</code> : i prend les valeurs 0, 1, 2 (3 tours, on commence à <strong>0</strong> et non à 1 !). <code>range(1,4)</code> : i prend les valeurs 1, 2, 3 ; dans <code>range(a,b)</code>, a est pris en compte mais <strong>b est exclu</strong> : i va de a à b − 1.</div>
+<h3>3.1 Accumuler dans une boucle</h3>
+<p><code>n=1</code> puis 5 fois <code>n=n*2</code> donne n = 2<sup>5</sup> = 32. <code>C=2</code> puis <code>for i in range(1,6): C=C+i*2</code> donne C = 2 + 2 + 4 + 6 + 8 + 10 = 32.</p>
+<div class="box meth"><b>Somme et produit.</b> Pour une somme, on part de 0 ; pour un produit, on part de 1. Somme des pairs de 2 à 20 : <code>for i in range(1,11): s=s+2*i</code> → 110. Produit des impairs de 1 à 11 : <code>for i in range(6): p=p*(2*i+1)</code> → 10 395.</div>
+<h3>3.2 Une suite où chaque nombre est la somme des deux précédents</h3>
+<p>Avec a=1, b=1 et à chaque tour <code>c=a+b</code>, <code>a=b</code>, <code>b=c</code>, on obtient 1, 1, 2, 3, 5, 8, 13… Le 10ᵉ nombre est 55, le 20ᵉ est 6 765.</p>`;
+const s2=intro+`
+<h2 id="n-1">1. Internet</h2>
+<div class="box def"><b>Internet</b> est un <strong>réseau de réseaux</strong> qui relie des milliards de machines dans le monde. Son ancêtre, ARPANET, naît aux États-Unis en 1969.</div>
+<h3>1.1 Adresses IP et paquets</h3>
+<p>Chaque machine a une <strong>adresse IP</strong> : en IPv4, quatre nombres de 0 à 255 (par exemple 192.168.1.12), soit 32 bits. IPv6 a été créé car les adresses IPv4 ne suffisaient plus. Les données sont découpées en <strong>paquets</strong> qui portent l’adresse de l’expéditeur et du destinataire.</p>
+<h3>1.2 Protocoles TCP/IP</h3>
+<p>Le protocole <strong>IP</strong> achemine les paquets de routeur en routeur ; chaque paquet peut prendre un chemin différent. Le protocole <strong>TCP</strong> numérote les paquets, vérifie leur arrivée, redemande ceux qui sont perdus et les remet dans l’ordre.</p>
+<h3>1.3 Routeurs et DNS</h3>
+<p>Un <strong>routeur</strong> relie des réseaux et choisit par où envoyer chaque paquet. Le <strong>DNS</strong> est l’annuaire d’Internet : il traduit un nom de domaine en adresse IP.</p>
+<div class="box meth"><b>Temps de transfert.</b> durée = taille ÷ débit, en convertissant la taille en bits : 50 Mo à 20 Mbit/s → 50 × 8 = 400 Mbit, 400 ÷ 20 = 20 s.</div>
+<h3>1.4 Enjeux</h3>
+<p>Les données intercontinentales passent surtout par des câbles sous-marins. Réseaux, datacenters et appareils consomment beaucoup d’énergie. Le <strong>pair-à-pair</strong> permet d’échanger directement entre ordinateurs, sans serveur central.</p>
+<h2 id="n-2">2. Le Web</h2>
+<div class="box def"><b>Le Web</b>, inventé en 1989 par Tim Berners-Lee au CERN, est un ensemble de pages reliées par des <strong>liens hypertextes</strong>. C’est un service qui utilise Internet, comme le mail.</div>
+<h3>2.1 URL et HTTP</h3>
+<p>Une <strong>URL</strong> se lit : protocole :// nom de domaine / chemin, par exemple https://www.lycee.fr/cours/snt.html. Le navigateur (client) envoie une requête <strong>HTTP</strong> au serveur, qui répond avec un code (200 : succès, 404 : page introuvable, 500 : erreur du serveur). <strong>HTTPS</strong> chiffre les échanges.</p>
+<h3>2.2 HTML et CSS</h3>
+<p>Le <strong>HTML</strong> décrit le contenu avec des balises : &lt;h1&gt; titre, &lt;p&gt; paragraphe, &lt;img&gt; image, &lt;a href="page.html"&gt;texte&lt;/a&gt; lien. Le <strong>CSS</strong> décrit la mise en forme : <code>h1 { color: red; }</code>.</p>
+<h3>2.3 Moteurs de recherche</h3>
+<p>Des robots parcourent le Web en suivant les liens, puis le moteur <strong>indexe</strong> les pages et les classe. Une page vers laquelle pointent beaucoup de pages est jugée plus populaire.</p>
+<h3>2.4 Traces et cookies</h3>
+<p>Un <strong>cookie</strong> est un petit fichier déposé par un site ; certains servent à suivre l’internaute pour la publicité. La navigation privée efface l’historique local mais ne rend pas anonyme.</p>`;
+const s3=intro+`
+<h2 id="n-1">1. Les réseaux sociaux</h2>
+<h3>1.1 Modéliser par un graphe</h3>
+<div class="box def">Un <strong>graphe</strong> est formé de <strong>sommets</strong> (les personnes) reliés par des <strong>arêtes</strong> (les relations). Le <strong>degré</strong> d’un sommet est son nombre de voisins. La <strong>distance</strong> entre deux sommets est le nombre minimal d’arêtes pour aller de l’un à l’autre.</div>
+<p>L’<strong>écartement</strong> d’un sommet est sa plus grande distance aux autres. Le <strong>diamètre</strong> est le plus grand écartement ; le <strong>centre</strong> est le sommet d’écartement le plus petit (cet écartement est le <strong>rayon</strong>).</p>
+<p>L’expérience de Milgram (1967) suggère qu’environ six intermédiaires séparent deux personnes : c’est le « petit monde ».</p>
+<h3>1.2 Modèle économique et algorithmes</h3>
+<p>Les réseaux gratuits vivent de la <strong>publicité ciblée</strong> grâce aux données des utilisateurs. Des <strong>algorithmes de recommandation</strong> personnalisent le fil, au risque d’enfermer dans une « bulle ».</p>
+<h3>1.3 Identité numérique et cyberharcèlement</h3>
+<p>Notre <strong>identité numérique</strong> est l’ensemble de nos traces en ligne ; notre <strong>e-réputation</strong> est l’image qu’elles donnent. Une publication peut être copiée et ne jamais disparaître. Le <strong>cyberharcèlement</strong> est un délit : on en parle à un adulte, on peut appeler le <strong>3018</strong>.</p>
+<h2 id="n-2">2. Les données structurées</h2>
+<div class="box def">Une <strong>collection</strong> (table) regroupe des <strong>objets</strong> (les lignes) décrits par les mêmes <strong>descripteurs</strong> (les colonnes). Le format <strong>CSV</strong> est un fichier texte où chaque ligne est un objet et les valeurs sont séparées par des virgules ou des points-virgules.</div>
+<h3>2.1 Traiter une table</h3>
+<p>On peut <strong>sélectionner</strong> des lignes (filtrer selon une condition), <strong>trier</strong> selon un descripteur, et <strong>calculer</strong> (somme, moyenne, maximum). C’est ce que fait un tableur ou un programme Python.</p>
+<h3>2.2 Données personnelles et stockage</h3>
+<p>Une <strong>donnée personnelle</strong> permet d’identifier une personne (nom, mail, adresse IP, photo…). Le <strong>RGPD</strong> (2018) les protège dans l’Union européenne. Les <strong>métadonnées</strong> décrivent d’autres données (date, lieu d’une photo). Le <strong>cloud</strong> stocke les données dans des datacenters bien réels, gourmands en énergie. L’<strong>open data</strong> met des données publiques à disposition de tous.</p>`;
+const s4=intro+`
+<h2 id="n-1">1. Localisation, cartographie et mobilité</h2>
+<h3>1.1 Se repérer sur Terre</h3>
+<div class="box def">Une position est donnée par sa <strong>latitude</strong> (de −90° à +90°, nord/sud de l’équateur) et sa <strong>longitude</strong> (de −180° à +180°, est/ouest du méridien de Greenwich). Conversion : 1° = 60′ et 1′ = 60″, donc 44° 30′ = 44,5°.</div>
+<h3>1.2 Le GPS</h3>
+<p>Le récepteur <strong>reçoit</strong> les signaux datés de plusieurs satellites (il n’émet rien). Le signal voyage à environ 300 000 km/s : distance = vitesse × durée. Par <strong>trilatération</strong>, avec au moins 4 satellites, il calcule sa position. Systèmes : GPS (États-Unis), Galileo (Europe), GLONASS, Beidou.</p>
+<p>Le récepteur produit des <strong>trames NMEA</strong> : $GPGGA,123519.00,4448.120,N,00034.680,W,… donne l’heure 12 h 35 min 19 s et la latitude 44° 48,120′ N, soit 44 + 48,120 ÷ 60 ≈ 44,802°.</p>
+<h3>1.3 Calculer un itinéraire</h3>
+<p>Le réseau routier est modélisé par un graphe pondéré (villes = sommets, routes = arêtes avec une distance ou une durée). Un algorithme cherche le chemin de poids minimal. Durée = distance ÷ vitesse.</p>
+<h2 id="n-2">2. Informatique embarquée et objets connectés</h2>
+<div class="box def">Un <strong>système embarqué</strong> est un système informatique intégré à un objet. Il suit la chaîne : <strong>capteur</strong> (mesure) → <strong>programme</strong> sur un microcontrôleur (décide) → <strong>actionneur</strong> (agit). L’utilisateur interagit par une <strong>interface homme-machine</strong>.</div>
+<p>Capteurs : thermomètre, microphone, capteur de lumière, accéléromètre, bouton… Actionneurs : moteur, LED, haut-parleur, écran, électrovanne… Un <strong>objet connecté</strong> échange en plus des données via un réseau, ce qui pose des questions de sécurité et de vie privée.</p>
+<h2 id="n-3">3. La photographie numérique</h2>
+<h3>3.1 Pixels et couleurs</h3>
+<div class="box def">Une image est une grille de <strong>pixels</strong>. Sa <strong>définition</strong> est le nombre de pixels (largeur × hauteur, en mégapixels) ; sa <strong>résolution</strong> est le nombre de pixels par pouce (ppp), avec 1 pouce = 2,54 cm.</div>
+<p>En <strong>RVB</strong>, chaque pixel est codé par trois nombres de 0 à 255 (rouge, vert, bleu), soit 3 octets et 256³ ≈ 16,7 millions de couleurs. Synthèse additive : rouge + vert = jaune, (255 ; 255 ; 255) = blanc, (0 ; 0 ; 0) = noir.</p>
+<h3>3.2 Poids et compression</h3>
+<p>Image non compressée : nombre de pixels × 3 octets. Le <strong>JPEG</strong> compresse avec perte, le <strong>PNG</strong> sans perte.</p>
+<h3>3.3 Traitements et métadonnées</h3>
+<p>Des algorithmes transforment les pixels : niveaux de gris (moyenne des trois composantes), négatif (255 − v), luminosité. Les smartphones appliquent automatiquement de nombreux traitements. Les données <strong>EXIF</strong> enregistrent la date, les réglages et parfois la position GPS.</p>`;
+window.COURS.push(
+ {id:'snt-py',sub:'snt',t:'Programmation',n:'Python : variables, conditions et boucles bornées',chaps:['snt_python'],html:sp},
+ {id:'snt-code',sub:'snt',prov:1,t:'Thème transversal',n:'Coder l’information en binaire',chaps:['snt_bin'],html:s1},
+ {id:'snt-net',sub:'snt',prov:1,t:'Thèmes 1 et 2',n:'Internet et le Web',chaps:['snt_internet','snt_web'],html:s2},
+ {id:'snt-soc',sub:'snt',prov:1,t:'Thèmes 3 et 4',n:'Réseaux sociaux et données structurées',chaps:['snt_reseaux','snt_donnees'],html:s3},
+ {id:'snt-reel',sub:'snt',prov:1,t:'Thèmes 5, 6 et 7',n:'Localisation, objets connectés, photographie',chaps:['snt_geo','snt_iot','snt_photo'],html:s4});
+})();
+</script>
 <script>{
 const {G,CH,TH,THS,check,checkT,fm,AU}=window.MG;
 const AUT=60,BOLT='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="currentColor"/></svg>';let qtimer=null;
 const CO=window.COURS||[];
 let SUB='maths';try{SUB=localStorage.getItem('maths2de-sub')||'maths'}catch(e){}
-const SUBS=[['maths','Maths','π',1],['es','Espagnol','ñ',1],['en','Anglais','Aa',0],['pc','Physique-Chimie','H₂O',0],['svt','SVT','ADN',1],['hg','Histoire-Géo','HG',0],['ses','SES','SES',0]];
+const SUBS=[['maths','Maths','π',1],['es','Espagnol','ñ',1],['en','Anglais','Aa',0],['pc','Physique-Chimie','H₂O',0],['svt','SVT','ADN',1],['snt','SNT','01',1],['hg','Histoire-Géo','HG',0],['ses','SES','SES',0]];
 const inSub=c=>(c.sub||'maths')===SUB,MCH=CH.filter(c=>(c.sub||'maths')==='maths');
 const say=t=>{try{const s=window.speechSynthesis;if(!s)return;const x=new SpeechSynthesisUtterance(t);x.lang='es-ES';const v=s.getVoices().find(v=>/^es/i.test(v.lang));if(v)x.voice=v;x.rate=.9;s.cancel();s.speak(x)}catch(e){}};
 const spk='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
@@ -2244,7 +2715,7 @@ const save=()=>{try{localStorage.setItem(USERKEY||KEY,JSON.stringify(S))}catch(e
 const cs=id=>S.ch[id]||(S.ch[id]={t:0,ok:0,lv:[0,0,0,0,0]});
 const stars=id=>{const c=S.ch[id];if(!c)return 0;let s=0;for(let l=1;l<=3;l++)if(c.lv[l]>=5)s++;return s};
 const lvl=xp=>Math.floor(Math.sqrt(xp/40))+1,lvXp=l=>40*(l-1)**2;
-const TIT={maths:['Apprenti','Calculateur','Algébriste','Géomètre','Analyste','Stratège','Virtuose','Grand Maître'],es:['Principiante','Aprendiz','Viajero','Explorador','Conversador','Hablante','Experto','Maestro'],svt:['Curieux','Observateur','Naturaliste','Expérimentateur','Biologiste','Chercheur','Expert','Prix Nobel']};
+const TIT={maths:['Apprenti','Calculateur','Algébriste','Géomètre','Analyste','Stratège','Virtuose','Grand Maître'],es:['Principiante','Aprendiz','Viajero','Explorador','Conversador','Hablante','Experto','Maestro'],svt:['Curieux','Observateur','Naturaliste','Expérimentateur','Biologiste','Chercheur','Expert','Prix Nobel'],snt:['Débutant','Bidouilleur','Codeur','Hacker éthique','Développeur','Architecte','Ingénieur','Génie du numérique']};
 const title=l=>{const T=TIT[SUB]||TIT.maths;return T[Math.min(T.length-1,Math.floor((l-1)/3))]};
 const todayOk=()=>SP().day===today()?SP().todayOk:0;
 const dayStreak=()=>SP().day===today()||SP().day===yest()?SP().dayN:0;
@@ -2272,6 +2743,9 @@ const BADGES=[
  ['espas','Maître du passé','3 étoiles en imparfait, passé simple et « Imparfait ou passé simple ? »',()=>['es_imp','es_ps','es_ipps'].every(id=>stars(id)===3),['es']],
  ['esvoc','Diccionario','100 bonnes réponses en vocabulaire',()=>['es_vocr','es_voc1','es_voc2'].reduce((s,id)=>s+(S.ch[id]?S.ch[id].ok:0),0)>=100,['es']],
  ['esfbi','Agente FBI','Une étoile dans tous les points de grammaire',()=>CH.filter(c=>c.th===7).every(c=>stars(c.id)>=1),['es']],
+ ['sntbin','Binaire vivant','3 étoiles dans « Le numérique en 0 et 1 »',()=>stars('snt_bin')===3,['snt']],
+ ['sntgraph','Maître des graphes','Une étoile en réseaux sociaux, en Web et en localisation',()=>['snt_reseaux','snt_web','snt_geo'].every(id=>stars(id)>=1),['snt']],
+ ['sntall','Citoyen numérique','Une étoile dans tous les chapitres de SNT',()=>CH.filter(c=>c.sub==='snt').every(c=>stars(c.id)>=1),['snt']],
  ['svtexp','Expérimentateur','Une étoile dans « Raisonner sur des expériences et des documents »',()=>stars('svt_exp')>=1,['svt']],
  ['svthor','Maître des hormones','3 étoiles dans « Le contrôle hypothalamo-hypophysaire »',()=>stars('svt_hormo')===3,['svt']],
  ['duel1','Duelliste','Gagner un premier duel',()=>(S.duel||{}).w>=1,['maths','es','en']],
@@ -2282,7 +2756,7 @@ const BADGES=[
 const myB=s=>BADGES.filter(b=>!b[4]||b[4].includes(s));
 const errS=()=>(S.err||[]).filter(x=>{const c=CH.find(c=>c.id===x.id);return c&&(c.sub||'maths')===SUB});
 const DAY=864e5,INT=[1,3,7];
-const BC=['#6c4ab6','#d63b3b','#1f8a70','#1f56c9','#e07b00','#3a3f58','#c2410c','#9f1239','#0f766e','#7c3aed','#be185d','#0369a1'],BSYM=['ℕ','x','f','→','%','</>','ñ','¿?','Aa','XY','♀♂','⇄'],BN=['le Golem des Nombres','l’Hydre des Équations','le Spectre des Fonctions','le Titan des Vecteurs','l’Oracle du Hasard','le Bug Suprême','el Dragón del Pasado','la Esfinge Gramatical','el Monstruo de las Palabras','la Chimère des Chromosomes','le Gardien des Gonades','le Pharaon des Hormones'];
+const BC=['#6c4ab6','#d63b3b','#1f8a70','#1f56c9','#e07b00','#3a3f58','#c2410c','#9f1239','#0f766e','#7c3aed','#be185d','#0369a1','#334155','#0e7490','#a21caf','#15803d'],BSYM=['ℕ','x','f','→','%','</>','ñ','¿?','Aa','XY','♀♂','⇄','01','@','#','GPS'],BN=['le Golem des Nombres','l’Hydre des Équations','le Spectre des Fonctions','le Titan des Vecteurs','l’Oracle du Hasard','le Bug Suprême','el Dragón del Pasado','la Esfinge Gramatical','el Monstruo de las Palabras','la Chimère des Chromosomes','le Gardien des Gonades','le Pharaon des Hormones','le Virus Binaire','le Troll du Réseau','l’Algorithme Fou','le Drone Détraqué'];
 const bossSVG=(th,ko)=>`<svg viewBox="0 0 120 112" class="bsvg" aria-hidden="true"><ellipse cx="60" cy="104" rx="44" ry="6" fill="rgba(0,0,0,.18)"/><path d="M20 100 Q8 62 26 36 L16 8 L40 26 Q60 16 80 26 L104 8 L94 36 Q112 62 100 100 Z" fill="${BC[th]}" stroke="#1d2b6b" stroke-width="3" stroke-linejoin="round"/>${ko?`<path d="M36 46l14 12m0-12l-14 12M70 46l14 12m0-12l-14 12" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/>`:`<circle cx="44" cy="54" r="10" fill="#fff"/><circle cx="76" cy="54" r="10" fill="#fff"/><circle cx="47" cy="57" r="4.5" fill="#1d2b6b"/><circle cx="73" cy="57" r="4.5" fill="#1d2b6b"/><path d="M30 38l22 9M90 38l-22 9" stroke="#1d2b6b" stroke-width="4.5" stroke-linecap="round"/>`}<path d="M40 76l6.7 6 6.7-6 6.6 6 6.7-6 6.6 6 6.7-6" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><text x="60" y="97" text-anchor="middle" font-family="Baloo 2,system-ui,sans-serif" font-weight="800" font-size="14" fill="#ffe14d">${BSYM[th]}</text></svg>`;
 const crown=`<svg viewBox="0 0 24 18" class="crown" aria-hidden="true"><path d="M2 16h20l1-11-6 5-5-8-5 8-6-5z" fill="#f4c400" stroke="#b08d00" stroke-width="1.3" stroke-linejoin="round"/></svg>`;
 const heart=on=>`<svg viewBox="0 0 24 22" class="heart${on?'':' lost'}" aria-hidden="true"><path d="M12 21C5 15.5 1 11.8 1 7.2 1 3.8 3.7 1 7 1c2 0 3.8 1 5 2.6C13.2 2 15 1 17 1c3.3 0 6 2.8 6 6.2 0 4.6-4 8.3-11 13.8z"/></svg>`;
@@ -2306,7 +2780,7 @@ function renderHome(){if(USER&&FB&&!duelUnsub)setTimeout(()=>loadDuels(),50);
  const sb=SUBS.find(s=>s[0]===SUB)||SUBS[0];$('#subN').textContent=sb[1];
  $('#subs').innerHTML=SUBS.map(([id,n,g,on])=>{const cs=CH.filter(c=>(c.sub||'maths')===id),st=cs.reduce((a,c)=>a+stars(c.id),0);return `<button class="subc${id===SUB?' on':''}" data-sub="${id}" ${on?'':'disabled'}><span class="sg">${g}</span><span><b>${n}</b><small>${on?`${st}/${cs.length*3} étoiles`:'Bientôt'}</small></span></button>`}).join('');
  const CS=CO.filter(s=>(s.sub||'maths')===SUB);
- $('#seqs').innerHTML=CS.length?`<h2 style="font-size:28px">Cours de la classe</h2><p class="pct" style="margin:4px 0 0">${SUB==='es'?'Fiches de synthèse construites à partir du cahier, et entraînement sur les chapitres de chaque unité.':SUB==='svt'?'Fiche de synthèse fidèle au cours, et entraînement inspiré des exercices du manuel : vocabulaire, mécanismes, expériences et documents.':'Fiches de synthèse fidèles au cours de la professeure, et entraînement sur les chapitres de chaque séquence.'}</p><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))">${CS.map(s=>`<article class="seq${s.hot?' hot':''}"><span class="tag">${s.t}${s.hot?' · '+s.hot:''}</span><h3>${s.n}</h3><span class="chs">${s.chaps.map(id=>CH.find(c=>c.id===id).n).join(' · ')}</span><button class="read" data-cours="${s.id}">Lire le cours</button><span class="pct">S’entraîner sur la séquence :</span><div class="lv${(s.sub||'maths')==='maths'?' lv4':''}">${LVS(s.sub||'maths').map(l=>`<button class="${l===4?'dia':''}" data-seq="${s.id}" data-l="${l}">${LVN[l]}</button>`).join('')}</div>${(s.sub||'maths')==='maths'&&AU?`<button class="autob" data-autoseq="${s.id}">${BOLT}Automatismes de la séquence</button>`:''}</article>`).join('')}</div>`:'';
+ $('#seqs').innerHTML=CS.length?`<h2 style="font-size:28px">Cours de la classe</h2><p class="pct" style="margin:4px 0 0">${SUB==='es'?'Fiches de synthèse construites à partir du cahier, et entraînement sur les chapitres de chaque unité.':SUB==='snt'?'Fiches de synthèse d’après le programme officiel, en attendant les cours du professeur, et entraînement sur chaque thème : binaire, Internet, Web, réseaux sociaux, données, GPS, objets connectés, photo numérique et Python.':SUB==='svt'?'Fiche de synthèse fidèle au cours, et entraînement inspiré des exercices du manuel : vocabulaire, mécanismes, expériences et documents.':'Fiches de synthèse fidèles au cours de la professeure, et entraînement sur les chapitres de chaque séquence.'}</p><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))">${CS.map(s=>`<article class="seq${s.hot?' hot':''}"><span class="tag">${s.t}${s.hot?' · '+s.hot:''}</span><h3>${s.n}</h3><span class="chs">${s.chaps.map(id=>CH.find(c=>c.id===id).n).join(' · ')}</span><button class="read" data-cours="${s.id}">Lire le cours</button><span class="pct">S’entraîner sur la séquence :</span><div class="lv${(s.sub||'maths')==='maths'?' lv4':''}">${LVS(s.sub||'maths').map(l=>`<button class="${l===4?'dia':''}" data-seq="${s.id}" data-l="${l}">${LVN[l]}</button>`).join('')}</div>${(s.sub||'maths')==='maths'&&AU?`<button class="autob" data-autoseq="${s.id}">${BOLT}Automatismes de la séquence</button>`:''}</article>`).join('')}</div>`:'';
 
  const autoBlk=(SUB==='es'?oralBlk()+lexBlk():''+(SUB==='maths'&&AU?`<section class="autoall"><div><h2>${BOLT}Automatismes</h2><p>Calculs et réflexes à faire de tête, <strong>sans calculatrice</strong>, comme dans la partie « Automatismes » des interrogations. 10 questions mélangées sur toutes les notions, ${AUT} secondes par question.</p></div><button class="big" data-auto="*"><b>Lancer les automatismes</b></button></section>`:''));
  const dB=duelBlk(),hasTodo=USER&&DUELS.some(d=>d.sub===SUB&&d.status==='open'&&d.to===USER.uid);
@@ -2670,7 +3144,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#aLogin'))loginModal(
 $('#bReset').addEventListener('click',()=>{const m=document.createElement('div');m.className='modal';m.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="mt"><h3 id="mt" style="font-size:24px">Tout remettre à zéro ?</h3><p>XP, étoiles, trophées et records seront effacés de cet appareil. Impossible de revenir en arrière.</p><div class="btns"><button class="btn2" data-a="no">Annuler</button><button class="btn2 danger" data-a="yes">Effacer</button></div></div>`;document.body.appendChild(m);
  m.addEventListener('click',e=>{const a=e.target.dataset.a;if(a==='yes'){S=def();save();renderHome()}if(a||e.target===m)m.remove()});m.querySelector('[data-a=no]').focus()});
 function openCours(id){const s=CO.find(x=>x.id===id);if(!s)return;const tmp=document.createElement('div');tmp.innerHTML=s.html;const heads=[...tmp.querySelectorAll('h2[id]')];
- $('#coursIn').innerHTML=`<div class="top"><button class="quit" id="cClose">← Fermer le cours</button><span class="ttl"></span></div><div class="card"><span class="qn">${s.t} · synthèse du cours de la classe</span><h1>${s.n}</h1><nav class="toc">${heads.map(h=>`<a href="#${h.id}">${h.textContent}</a>`).join('')}</nav>${s.html}<div class="tr"><strong>S’entraîner sur cette séquence</strong><div class="lv${(s.sub||'maths')==='maths'?' lv4':''}">${LVS(s.sub||'maths').map(l=>`<button class="${l===4?'dia':''}" data-seq2="${s.id}" data-l="${l}">${LVN[l]}</button>`).join('')}</div></div></div>`;
+ $('#coursIn').innerHTML=`<div class="top"><button class="quit" id="cClose">← Fermer le cours</button><span class="ttl"></span></div><div class="card"><span class="qn">${s.t} · ${s.prov?'fiche d’après le programme officiel':'synthèse du cours de la classe'}</span><h1>${s.n}</h1><nav class="toc">${heads.map(h=>`<a href="#${h.id}">${h.textContent}</a>`).join('')}</nav>${s.html}<div class="tr"><strong>S’entraîner sur cette séquence</strong><div class="lv${(s.sub||'maths')==='maths'?' lv4':''}">${LVS(s.sub||'maths').map(l=>`<button class="${l===4?'dia':''}" data-seq2="${s.id}" data-l="${l}">${LVN[l]}</button>`).join('')}</div></div></div>`;
  $('#cov').classList.remove('hide');$('#cov').scrollTop=0;document.body.style.overflow='hidden';$('#cClose').focus({preventScroll:true})}
 function closeCours(){$('#cov').classList.add('hide');document.body.style.overflow=''}
 document.addEventListener('click',e=>{const c=e.target.closest('[data-cours]');if(c){e.preventDefault();openCours(c.dataset.cours);return}
